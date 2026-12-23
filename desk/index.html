@@ -17,7 +17,7 @@ header b{font-size:17px;flex:1}
 #st{font-size:13px;opacity:.9}
 #st i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7fe0b0;margin-right:6px;vertical-align:1px}
 #st.off i{background:#ffb4a8}
-#nbtn{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit}
+#nbtn,#rbtn{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit}
 main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.3fr);gap:16px;padding:16px 18px;max-width:1100px;margin:auto}
 @media(max-width:760px){main{grid-template-columns:1fr}}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -44,6 +44,14 @@ ul{list-style:none;margin:0;padding:0}
 #mj .t{color:var(--mute);width:44px;flex:none}
 #mj .kd{font-weight:700;width:64px;flex:none}
 #mj .w{flex:1}
+#mj .pb{flex:none;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff;background:#c0392b}
+#mj .pb.c{background:#e67e22}
+#mj li.p1{border-color:#e3a39b}
+#mj li.p2{border-color:#f0c48f}
+body.room #lkcard{display:none}
+body.room main{grid-template-columns:1fr;max-width:760px}
+#mj .w{min-width:0}
+#rbtn{background:#ffffff22;color:#fff;border:1px solid #ffffff88}
 #dlg{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px}
 #dlg .in{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
 #dlg .hd{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex;gap:10px;align-items:center}
@@ -55,7 +63,7 @@ ul{list-style:none;margin:0;padding:0}
 </style>
 </head>
 <body>
-<header><b>브라운동물병원 접수</b><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button></header>
+<header><b id="hdt">브라운동물병원 접수</b><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="rbtn">진료실 보기</button></header>
 <div id="pinv" class="card" hidden>
  <h2>병원 비밀번호</h2>
  <p class="mute" style="margin:0 0 10px">처음 한 번만 넣으면 이 컴퓨터에 기억됩니다.</p>
@@ -64,7 +72,7 @@ ul{list-style:none;margin:0;padding:0}
  <p class="mute" id="pinmsg"></p>
 </div>
 <main id="app" hidden>
- <section class="card">
+ <section class="card" id="lkcard">
   <h2>건강검진 안내 링크 <span class="mute">· 14일 · 기기 3대</span></h2>
   <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
   <div id="res"><pre id="msg"></pre><span class="ok" id="okm"></span> <button class="btn o" id="again" style="flex:none;padding:6px 12px;font-size:13px;margin-left:6px">다시 복사</button></div>
@@ -111,11 +119,13 @@ $("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
  $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
+function prio(r){const m=/^(우선 진료|우선 확인) · (.+)$/m.exec(r.text||"");return m?{lv:m[1],why:m[2].trim(),n:m[1]==="우선 진료"?1:2}:null}
+function sorted(){return rows.map((r,i)=>[r,i]).sort((a,b)=>{const pa=prio(a[0]),pb=prio(b[0]);return (pa?pa.n:9)-(pb?pb.n:9)||a[1]-b[1]}).map(x=>x[0])}
 function unseen(){return rows.filter(r=>!seen[r.id])}
 function paint(){const u=unseen().length;
  document.title=(u?"("+u+") ":"")+"브라운 접수";
  try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}
- $("mj").innerHTML=rows.length?rows.map(r=>`<li data-id="${r.id}" class="${seen[r.id]?"":"new"}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${esc(r.who)}</span></li>`).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
+ $("mj").innerHTML=rows.length?sorted().map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${esc(r.who)}</span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
  $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>openRow(+li.dataset.id))}
 function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;seen[id]=1;LS.s("desk_seen",JSON.stringify(seen));paint();
  $("dt").textContent=cur.at+" · "+cur.kind+" · "+cur.who;
@@ -125,7 +135,7 @@ $("dx").onclick=()=>$("dlg").style.display="none";
 $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
 $("cpr").onclick=async()=>{if(cur)$("cpr").textContent=(await copy(cur.text,cur.html))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpr").textContent="서식 포함 복사",1500)};
 $("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
-function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const n=new Notification(r.kind+" 문진표 도착",{body:r.at+" · "+r.who,tag:"mj"+r.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
+function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+r.who,tag:"mj"+r.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
 async function poll(){const today=new Date().toDateString();if(LS.g("desk_day")!==today){seen={};LS.s("desk_seen","{}");LS.s("desk_day",today)}
  try{const r=await api(MJ,{act:"today"});
  if(r.ok===false&&r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.");return}
@@ -137,6 +147,9 @@ async function poll(){const today=new Date().toDateString();if(LS.g("desk_day")!
 /* 알림 권한 */
 function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}b.hidden=Notification.permission==="granted";
  b.onclick=()=>Notification.requestPermission().then(nbtn)}
+/* 진료실 보기 */
+function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수 보기":"진료실 보기";$("hdt").textContent=on?"브라운동물병원 진료실":"브라운동물병원 접수"}
+$("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room()};room();
 let timers=[];
 function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();
  timers.forEach(clearInterval);timers=[setInterval(poll,30000),setInterval(loadLinks,300000)]}
