@@ -799,8 +799,9 @@ const TODAY=()=>{const d=new Date();return d.getFullYear()+"."+String(d.getMonth
 const OX=l=>["있어요","네","네, 맞아요","해당하는 모습이 있어요","달라진 모습이 있어요"].includes(l)?`<span class="ox o" aria-hidden="true"></span>`:["없어요","아니요","해당하는 모습이 없어요","평소와 다름없어요"].includes(l)?`<span class="ox x" aria-hidden="true"></span>`:"";
 const one=(key,v,lab)=>`<button class="opt${S[key]===v?" on":""}${OX(lab)?" oxb":""}" data-o="${key}" data-v="${esc(v)}">${OX(lab)}${esc(lab)}</button>`;
 const V={
-qintro:()=>`${QBAS()}<div class="greet${S.greetDone?" done":""}" id="greet">${["아이의 시간은 생각보다 빠릅니다.","지금의 아이에게 알맞은 검진을 안내해 드립니다."].map((t,i)=>`<p class="gl" style="animation-delay:${0.3+i*1.1}s">${t}</p>`).join("")}<p class="gl gs" style="animation-delay:2.4s">브라운동물병원</p></div>
+qintro:()=>`${QBAS()}${IMGH}
  <h1>건강검진 안내</h1>
+ <div class="greet${S.greetDone?" done":""}" id="greet">${["아이의 시간은 생각보다 빠릅니다.","어제와 같아 보이는 하루에도, 아이는 조용히 다음 계절로 건너갑니다.","지나가는 그 시간 속에서, 지금의 아이에게 알맞은 보살핌을 건네고 싶습니다."].map((t,i)=>`<p class="gl" style="animation-delay:${0.3+i*1.1}s">${t}</p>`).join("")}<p class="gl gs" style="animation-delay:3.6s">브라운동물병원</p></div>
  <p>나이와 품종에 맞춰 권하는 <mark>기본 구성과 예상 비용</mark>을 안내합니다.</p>
  <p class="mute" style="font-size:15px">진단받은 질환이나 이전 병력, 먹는 약이 있다면 필요한 검사가 달라질 수 있습니다. 이런 부분은 진료 때 함께 확인하고 최종 구성을 정합니다.</p>
  <p class="urg" style="margin:14px 0"><b>지금 아프거나 평소와 다른 점이 있다면, 건강검진보다 진료를 먼저 권합니다.</b></p>
