@@ -84,6 +84,7 @@ const CK="https://script.google.com/macros/s/AKfycby_C8YTZF-N-Mc8AD3B5-xKa1vgj-0
 const MJ="https://script.google.com/macros/s/AKfycbzTE9RKlPi2Ttftzr4fKg31DllJn7FbDfG8RDhOhYUAwxF9ksjxSdRD9TK82z1RDVJa/exec";
 const $=id=>document.getElementById(id);
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const bytes=t=>[...t].reduce((n,ch)=>n+(ch.charCodeAt(0)>127?2:ch==="\n"?2:1),0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let PIN=LS.g("desk_pin")||"",rows=[],seen=JSON.parse(LS.g("desk_seen")||"{}"),lastMsg="",cur=null,first=true;
 function api(u,p){const q=Object.entries({...p,pin:PIN}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
@@ -102,7 +103,7 @@ $("pin").onkeydown=e=>{if(e.key==="Enter")$("pinok").click()};
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=async()=>{
  const bs=document.querySelectorAll("[data-kind]");bs.forEach(x=>x.disabled=true);
  try{const r=await api(CK,{act:"new",kind:b.dataset.kind,memo:$("memo").value.trim()});
-  if(r.ok){lastMsg=r.msg;$("msg").textContent=r.msg;$("res").style.display="block";$("okm").textContent=(await copy(r.msg))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다."):"만들었습니다. 위 문구를 직접 복사해 주세요.";$("memo").value="";loadLinks()}
+  if(r.ok){const sms="브라운건강검진 링크\n"+r.url;lastMsg=sms;$("msg").textContent=sms;$("res").style.display="block";$("okm").textContent=(await copy(sms))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다 ("+bytes(sms)+"바이트, "+r.until+"까지)."):"만들었습니다. 위 문구를 직접 복사해 주세요.";$("memo").value="";loadLinks()}
   else if(r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.")}
   else{$("res").style.display="block";$("msg").textContent="";$("okm").textContent="링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요."}}
  catch(e){$("res").style.display="block";$("msg").textContent="";$("okm").textContent="연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
