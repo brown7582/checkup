@@ -66,7 +66,6 @@ ul{list-style:none;margin:0;padding:0}
 <main id="app" hidden>
  <section class="card">
   <h2>건강검진 안내 링크 <span class="mute">· 14일 · 기기 3대</span></h2>
-  <input type="text" id="memo" maxlength="60" placeholder="메모 (선택) — 예: 콩이 보호자">
   <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
   <div id="res"><pre id="msg"></pre><span class="ok" id="okm"></span> <button class="btn o" id="again" style="flex:none;padding:6px 12px;font-size:13px;margin-left:6px">다시 복사</button></div>
   <h2 style="margin-top:20px">최근 만든 링크</h2>
@@ -102,15 +101,15 @@ $("pin").onkeydown=e=>{if(e.key==="Enter")$("pinok").click()};
 /* 링크 */
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=async()=>{
  const bs=document.querySelectorAll("[data-kind]");bs.forEach(x=>x.disabled=true);
- try{const r=await api(CK,{act:"new",kind:b.dataset.kind,memo:$("memo").value.trim()});
-  if(r.ok){const sms="브라운건강검진 링크\n"+r.url;lastMsg=sms;$("msg").textContent=sms;$("res").style.display="block";$("okm").textContent=(await copy(sms))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다 ("+bytes(sms)+"바이트, "+r.until+"까지)."):"만들었습니다. 위 문구를 직접 복사해 주세요.";$("memo").value="";loadLinks()}
+ try{const r=await api(CK,{act:"new",kind:b.dataset.kind});
+  if(r.ok){const sms="브라운건강검진 링크\n"+r.url;lastMsg=sms;$("msg").textContent=sms;$("res").style.display="block";$("okm").textContent=(await copy(sms))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다 ("+bytes(sms)+"바이트, "+r.until+"까지)."):"만들었습니다. 위 문구를 직접 복사해 주세요.";loadLinks()}
   else if(r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.")}
   else{$("res").style.display="block";$("msg").textContent="";$("okm").textContent="링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요."}}
  catch(e){$("res").style.display="block";$("msg").textContent="";$("okm").textContent="연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
  bs.forEach(x=>x.disabled=false)});
 $("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg))?"다시 복사했습니다.":"복사하지 못했습니다."};
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
- $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m">${esc(x.memo||"-")}</span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
+ $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
 function unseen(){return rows.filter(r=>!seen[r.id])}
 function paint(){const u=unseen().length;
