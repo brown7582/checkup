@@ -140,6 +140,7 @@ function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}
 let timers=[];
 function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();
  timers.forEach(clearInterval);timers=[setInterval(poll,30000),setInterval(loadLinks,300000)]}
+addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 PIN?start():askPin();
 </script>
