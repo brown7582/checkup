@@ -64,7 +64,7 @@ ul{list-style:none;margin:0;padding:0}
 #lb .strip img{width:50px;height:50px;object-fit:cover;border-radius:6px;opacity:.5;cursor:pointer;border:2px solid transparent;background:#334}
 #lb .strip img.on{opacity:1;border-color:#fff}
 #lb .hint{text-align:center;color:#cfdadd;font-size:12.5px;padding:0 0 10px}
-body.room #lkcard{display:none}
+body.room #lkcard{display:none}#mjcard{grid-row:span 2}body.room #mjcard{grid-row:auto}#apq{margin:0 0 10px;padding:9px 11px;font-size:14px}#ap{max-height:420px;overflow:auto}#ap li{display:flex;gap:8px;align-items:center;padding:9px 8px;border-top:1px solid #eef3f3;cursor:pointer;font-size:14px}#ap li:hover{background:#f6fafa}#ap li.td{font-weight:700}#ap li.pv{opacity:.55}#ap .d{color:var(--mute);width:84px;flex:none;font-weight:400}#ap .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ap .n{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:2px 8px}#ap .c{color:var(--mute);flex:none;font-weight:400;font-size:13px}.apd p{margin:0 0 6px;line-height:1.6}.apd h4{margin:14px 0 6px;font-size:14px;color:var(--brand)}.apd pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
 body.room main{grid-template-columns:1fr;max-width:760px}
 #mj .w{min-width:0}
 #rbtn{background:#ffffff22;color:#fff;border:1px solid #ffffff88}
@@ -95,9 +95,14 @@ body.room main{grid-template-columns:1fr;max-width:760px}
   <h2 style="margin-top:20px">최근 만든 링크</h2>
   <ul id="links"><li class="mute">불러오는 중</li></ul>
  </section>
- <section class="card">
+ <section class="card" id="mjcard">
   <h2>오늘 들어온 문진표</h2>
   <ul id="mj"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
+ </section>
+ <section class="card" id="apcard">
+  <h2>받은 건강검진 안내문 <span class="mute">· 최근 14일</span></h2>
+  <input type="text" id="apq" placeholder="아이 이름이나 휴대폰 뒤 4자리로 찾기" autocomplete="off">
+  <ul id="ap"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
  </section>
 </main>
 <div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
@@ -187,6 +192,22 @@ async function poll(){const today=new Date().toDateString();if(LS.g("desk_day")!
  rows=r.rows;
  if(first){first=false}else fresh.slice().reverse().forEach(notify);
  paint()}catch(e){status(false)}}
+/* 건강검진 안내문 (최근 14일, 윈도우 알림 없음) */
+let aps=[],apSeen=JSON.parse(LS.g("desk_apseen")||"{}");
+const won=v=>{const n=Number(String(v).replace(/[^\d]/g,""));return n?n.toLocaleString("ko-KR")+"원":String(v||"")};
+function apPaint(){const q=($("apq").value||"").trim().replace(/\s/g,"");
+ const L=aps.filter(a=>!q||(a.pet+a.owner).replace(/\s/g,"").includes(q)||a.ph.includes(q));
+ $("ap").innerHTML=L.length?L.map(a=>`<li data-ap="${a.id}" class="${a.today?"td":""}${a.prev?" pv":""}"><span class="d">${esc(a.today?"오늘 "+a.at:a.day+" "+a.at)}</span><span class="w">${esc(a.pet)} · ${esc(a.owner)} (뒤 ${esc(a.ph)}) · ${esc(a.plan)}</span>${a.today&&!apSeen[a.id]?'<span class="n">새로</span>':""}<span class="c">${esc(won(a.cost))}</span></li>`).join("")
+  :`<li class="mute" style="border:0;cursor:default">${aps.length?"찾는 안내문이 없습니다.":"최근 14일 동안 받은 안내문이 없습니다."}</li>`;
+ $("ap").querySelectorAll("li[data-ap]").forEach(li=>li.onclick=()=>openAp(+li.dataset.ap))}
+function openAp(id){const a=aps.find(x=>x.id===id);if(!a)return;apSeen[id]=1;LS.s("desk_apseen",JSON.stringify(apSeen));apPaint();
+ const sec=(t,v)=>v&&String(v).trim()?`<h4>${t}</h4><pre>${esc(v)}</pre>`:"";
+ const html=`<div class="apd"><p><b>${esc(a.pet)}</b> · ${esc(a.info)}</p><p>보호자 ${esc(a.owner)} · 뒤 ${esc(a.ph)} · 안내문 번호 <b>${esc(a.no)}</b>${a.prev?" (이후 다시 작성함)":""}</p><p>${esc(a.plan)} · 예상 ${esc(won(a.cost))}</p>${sec("보호자 요청",a.req)}${sec("진찰 전 확인",a.jin)}${sec("준비·검체",a.prep)}${sec("차트용 요약",a.chart)}</div>`;
+ const text=[`${a.pet} · ${a.info}`,`보호자 ${a.owner} · 뒤 ${a.ph} · 안내문 번호 ${a.no}`,`${a.plan} · 예상 ${won(a.cost)}`,a.req&&"[보호자 요청]\n"+a.req,a.jin&&"[진찰 전 확인]\n"+a.jin,a.prep&&"[준비·검체]\n"+a.prep,a.chart&&"[차트용 요약]\n"+a.chart].filter(Boolean).join("\n\n");
+ cur={id:a.id,at:a.day+" "+a.at,kind:"건강검진 안내문",who:a.pet,text,html,ph:[]};
+ $("dt").textContent=`${a.day} ${a.at} · 건강검진 안내문 · ${a.pet}`;$("db").innerHTML=html;$("dlg").style.display="flex"}
+async function loadApps(){try{const r=await api(CK,{act:"apps"});if(!r||!r.ok||!Array.isArray(r.rows)){if(!aps.length)$("ap").innerHTML='<li class="mute" style="border:0;cursor:default">안내문 목록을 불러오지 못했습니다.</li>';return}aps=r.rows;apPaint()}catch(e){}}
+$("apq").oninput=apPaint;
 /* 알림 권한 */
 function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}b.hidden=Notification.permission==="granted";
  b.onclick=()=>Notification.requestPermission().then(nbtn)}
@@ -194,8 +215,8 @@ function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}
 function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수 보기":"진료실 보기";$("hdt").textContent=on?"브라운동물병원 진료실":"브라운동물병원 접수"}
 $("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room()};room();
 let timers=[];
-function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();
- timers.forEach(clearInterval);timers=[setInterval(poll,30000),setInterval(loadLinks,300000)]}
+function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();
+ timers.forEach(clearInterval);timers=[setInterval(poll,30000),setInterval(loadApps,60000),setInterval(loadLinks,300000)]}
 addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 PIN?start():askPin();
