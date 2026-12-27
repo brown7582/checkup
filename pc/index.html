@@ -67,7 +67,7 @@ ul{list-style:none;margin:0;padding:0}
 #lb .hint{text-align:center;color:#cfdadd;font-size:12.5px;padding:0 0 10px}
 body.room #lkcard{display:none}#mjcard{grid-row:span 2}body.room #mjcard{grid-row:auto}#apq{margin:0 0 10px;padding:9px 11px;font-size:14px}#ap{max-height:420px;overflow:auto}#ap li{display:flex;gap:8px;align-items:center;padding:9px 8px;border-top:1px solid #eef3f3;cursor:pointer;font-size:14px}#ap li:hover{background:#f6fafa}#ap li.td{font-weight:700}#ap li.pv{opacity:.55}#ap .d{color:var(--mute);width:84px;flex:none;font-weight:400}#ap .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ap .c{color:var(--mute);flex:none;font-weight:400;font-size:13px}.apd p{margin:0 0 6px;line-height:1.6}.apd h4{margin:14px 0 6px;font-size:14px;color:var(--brand)}.apd pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
 body.room main{grid-template-columns:1fr;max-width:760px}
-#mj .w{min-width:0}
+#mj .w{min-width:0}#mj .w small,#ap .w small{font-size:13px;font-weight:400;color:var(--mute);margin-left:7px}#mj .w small{display:inline-block}#mj .w b{white-space:nowrap}#ap .w b{font-weight:600}#ap li.td .w b{font-weight:700}.sg{font-style:normal;color:var(--brand)}
 #rbtn{background:#ffffff22;color:#fff;border:1px solid #ffffff88}
 #dlg{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px}
 #dlg .in{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
@@ -209,6 +209,13 @@ $("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
  $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
+/* 이름·나이·성별. 문진표는 요약 글의 "콩이 강아지 6y SF" 줄에서, 안내문은 "강아지 · 만 6세 · 말티즈 · 암컷 (중성화)"에서 꺼낸다 */
+function sigM(r){if(r._s)return r._s;const P=String(r.who||"").split("/"),sp=/^(강아지|고양이)$/.test(P[0])?P.shift():"",old=P.length&&/^\d+(살|개월)$/.test(P[P.length-1])?P.pop():"",nm=P.join("/").trim();
+ let ag="",sx="";for(const l of String(r.text||"").split("\n").slice(0,14).map(x=>x.replace(/\s+/g," "))){const h=[nm.replace(/\s+/g," "),sp].filter(Boolean).join(" ");if(!h||!l.startsWith(h))continue;const m=/^\s*((?:\d+y)?(?: ?\d+mo)?)\s*(CM|SF|M|F)?(?= ·|\s*$)/.exec(l.slice(h.length));if(m&&(m[1]||m[2])){ag=m[1].trim();sx=m[2]||"";break}}
+ if(!ag&&old)ag=old.replace("살","y").replace("개월","mo");return r._s={nm:nm||"이름 없음",sp,sg:[ag,sx].filter(Boolean).join(" ")}}
+function sigA(a){if(a._s)return a._s;const t=String(a.info||""),sp=/고양이/.test(t)?"고양이":/^(개|강아지)( |$)/.test(t)?"강아지":"",y=/(\d+)\s*(?:세|살)/.exec(t),m=/(\d+)\s*개월/.exec(t),x=/(암컷|수컷)(\s*\(중성화\))?/.exec(t),yy=y?+y[1]:0,mm=m?+m[1]:0;
+ return a._s={nm:a.pet||"이름 없음",sp,sg:[[yy?yy+"y":"",mm?mm+"mo":""].filter(Boolean).join(" "),x?(x[1]==="암컷"?(x[2]?"SF":"F"):(x[2]?"CM":"M")):""].filter(Boolean).join(" ")}}
+const sigH=g=>`<b>${esc(g.nm)}${g.sg?` <em class="sg">${esc(g.sg)}</em>`:""}</b>`,sigT=g=>[g.nm+(g.sg?" "+g.sg:""),g.sp].filter(Boolean).join(" · ");
 function prio(r){const m=/^(우선 진료|우선 확인) · (.+)$/m.exec(r.text||"");return m?{lv:m[1],why:m[2].trim(),n:m[1]==="우선 진료"?1:2}:null}
 const LN=5;let mjOpen=false,apOpen=false;
 const moreBtn=(id,open,n,t)=>{const b=$(id);b.hidden=!n;b.textContent=open?"접기":"더보기 "+n+"건"+(t||"")};
@@ -216,14 +223,16 @@ const moreBtn=(id,open,n,t)=>{const b=$(id);b.hidden=!n;b.textContent=open?"접�
 function mjTop(all){const nw=new Set([...rows].sort((a,b)=>b.id-a.id).slice(0,LN).map(r=>r.id));return all.filter(r=>nw.has(r.id)||(prio(r)&&!seen[r.id]))}
 function sorted(){return rows.map((r,i)=>[r,i]).sort((a,b)=>{const pa=prio(a[0]),pb=prio(b[0]);return (pa?pa.n:9)-(pb?pb.n:9)||a[1]-b[1]}).map(x=>x[0])}
 function unseen(){return rows.filter(r=>!seen[r.id])}
-function paint(){const u=unseen().length;
- document.title=(u?"("+u+") ":"")+"브라운 PC앱";
- try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}
+const wait=new Set();
+async function sendDone(id){wait.add(id);try{await api(MJ,{act:"done",id});wait.delete(id)}catch(e){}}
+function badge(){const u=unseen().length+aps.filter(apNew).length;document.title=(u?"("+u+") ":"")+"브라운 PC앱";
+ try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}}
+function paint(){badge();
  const all=sorted(),top=mjTop(all),hid=all.filter(r=>!top.includes(r)),nu=hid.filter(r=>!seen[r.id]).length;moreBtn("mjm",mjOpen,hid.length,nu?" · 새로 온 것 "+nu+"건":"");
- $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${esc(r.who)}</span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
+ $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${sigH(sigM(r))}<small>${esc(sigM(r).sp)}</small></span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
  $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>openRow(+li.dataset.id))}
 function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;
- $("dt").textContent=cur.at+" · "+cur.kind+" · "+cur.who;
+ $("dt").textContent=cur.at+" · "+cur.kind+" · "+sigT(sigM(cur));
  $("db").innerHTML=cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
  phList();
  $("dlg").style.display="flex"}
@@ -254,13 +263,14 @@ addEventListener("keydown",e=>{if($("lb").style.display!=="flex")return;if(e.key
 $("lbg").addEventListener("wheel",e=>{e.preventDefault();const m=$("lbi"),r=m.getBoundingClientRect();LB.z=Math.min(5,Math.max(1,LB.z*(e.deltaY<0?1.2:1/1.2)));m.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;m.style.transform=LB.z>1?`scale(${LB.z.toFixed(2)})`:""},{passive:false});
 $("dx").onclick=()=>$("dlg").style.display="none";
 $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
-$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,c.html);$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint()}}setTimeout(()=>$("cpr").textContent="서식 포함 복사",1500)};
+$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,c.html);$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사",1500)};
 $("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
-function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+r.who,tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
+function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+sigT(sigM(r)),tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
 /* 크롬은 가려진 창의 시계를 1분에 한 번으로 늦춘다. 별도 일꾼(Worker)의 시계는 늦추지 않으므로 그 신호로 확인한다 */
 let tk=null,lastP=0;
-function tick(){if(tk)return;try{tk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(1),30000)"],{type:"text/javascript"})));tk.onmessage=()=>poll();tk.onerror=()=>{tk=null;setInterval(poll,30000)}}catch(e){setInterval(poll,30000)}}
-const wake=()=>{if(!$("app").hidden&&Date.now()-lastP>5000)poll()};
+function tick(){if(tk)return;try{tk=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(1),30000)"],{type:"text/javascript"})));let n=0;tk.onmessage=()=>{poll();if(++n%2===0)loadApps()};tk.onerror=()=>{tk=null;slow()}}catch(e){slow()}}
+function slow(){setInterval(poll,30000);setInterval(loadApps,60000)}
+const wake=()=>{if(!$("app").hidden&&Date.now()-lastP>5000){poll();loadApps()}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});addEventListener("online",wake);document.addEventListener("resume",wake);
 /* 5분 넘게 이어지지 않으면 한 번 알린다 */
 let badAt=0,badSaid=false;
@@ -271,18 +281,19 @@ async function poll(){lastP=Date.now();const today=new Date().toDateString();if(
  try{const r=await api(MJ,{act:"today"});
  if(r.ok===false&&r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.");return}
  if(!r.ok)throw 0;status(true);link(true);
- const fresh=r.rows.filter(x=>!told.has(x.id)&&!seen[x.id]);r.rows.forEach(x=>told.add(x.id));
- rows=r.rows;
+ const fresh=r.rows.filter(x=>!told.has(x.id)&&!seen[x.id]&&!x.dn);r.rows.forEach(x=>told.add(x.id));
+ rows=r.rows;{let ch=0;rows.forEach(x=>{if(x.dn&&!seen[x.id]){seen[x.id]=1;ch=1}});if(ch)LS.s("pc_done",JSON.stringify(seen))}[...wait].forEach(sendDone);
  if(first){first=false}else fresh.slice().reverse().forEach(notify);
  paint()}catch(e){status(false);link(false)}}
-/* 건강검진 안내문 (최근 14일, 윈도우 알림 없음) */
-let aps=[],apSeen=JSON.parse(LS.g("pc_apseen")||"null");
+function notifyAp(a){try{if(window.Notification&&Notification.permission==="granted"){const n=new Notification("건강검진 안내문 도착",{body:a.at+" · "+sigT(sigA(a))+" · 보호자 "+a.owner,tag:"ap"+a.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openAp(a.id);n.close()}}}catch(e){}}
+/* 건강검진 안내문 (최근 14일. 새로 오면 알림을 띄우고 아이콘 숫자에 넣는다 — 12/27 21:08 원장) */
+let apTold=null,aps=[],apSeen=JSON.parse(LS.g("pc_apseen")||"null");
 const apNew=a=>!!apSeen&&!a.prev&&!apSeen[a.id];
 const won=v=>{const n=Number(String(v).replace(/[^\d]/g,""));return n?n.toLocaleString("ko-KR")+"원":String(v||"")};
-function apPaint(){const q=($("apq").value||"").trim().replace(/\s/g,"");
+function apPaint(){badge();const q=($("apq").value||"").trim().replace(/\s/g,"");
  const L=aps.filter(a=>!q||(a.pet+a.owner).replace(/\s/g,"").includes(q)||a.ph.includes(q));
  const cutL=q?[]:L.slice(LN),nu=cutL.filter(apNew).length;moreBtn("apm",apOpen,cutL.length,nu?" · 새로 온 것 "+nu+"건":"");
- $("ap").innerHTML=L.length?(q||apOpen?L:L.slice(0,LN)).map(a=>`<li data-ap="${a.id}" class="${a.today?"td":""}${a.prev?" pv":""}${apNew(a)?" new":""}"><span class="d">${esc(a.today?"오늘 "+a.at:a.day+" "+a.at)}</span><span class="w">${esc(a.pet)} · ${esc(a.owner)} (뒤 ${esc(a.ph)}) · ${esc(a.plan)}</span><span class="c">${esc(won(a.cost))}</span></li>`).join("")
+ $("ap").innerHTML=L.length?(q||apOpen?L:L.slice(0,LN)).map(a=>`<li data-ap="${a.id}" class="${a.today?"td":""}${a.prev?" pv":""}${apNew(a)?" new":""}"><span class="d">${esc(a.today?"오늘 "+a.at:a.day+" "+a.at)}</span><span class="w">${sigH(sigA(a))}<small>${esc([a.owner+" (뒤 "+a.ph+")",sigA(a).sp].filter(Boolean).join(" · "))}</small></span><span class="c">${esc(won(a.cost))}</span></li>`).join("")
   :`<li class="mute" style="border:0;cursor:default">${aps.length?"찾는 안내문이 없습니다.":"최근 14일 동안 받은 안내문이 없습니다."}</li>`;
  $("ap").querySelectorAll("li[data-ap]").forEach(li=>li.onclick=()=>openAp(+li.dataset.ap))}
 function openAp(id){const a=aps.find(x=>x.id===id);if(!a)return;(apSeen=apSeen||{})[id]=1;LS.s("pc_apseen",JSON.stringify(apSeen));apPaint();
@@ -290,8 +301,8 @@ function openAp(id){const a=aps.find(x=>x.id===id);if(!a)return;(apSeen=apSeen||
  const html=`<div class="apd"><p><b>${esc(a.pet)}</b> · ${esc(a.info)}</p><p>보호자 ${esc(a.owner)} · 뒤 ${esc(a.ph)} · 안내문 번호 <b>${esc(a.no)}</b>${a.prev?" (이후 다시 작성함)":""}</p><p>${esc(a.plan)} · 예상 ${esc(won(a.cost))}</p>${sec("보호자 요청",a.req)}${sec("진찰 전 확인",a.jin)}${sec("준비·검체",a.prep)}${sec("차트용 요약",a.chart)}</div>`;
  const text=[`${a.pet} · ${a.info}`,`보호자 ${a.owner} · 뒤 ${a.ph} · 안내문 번호 ${a.no}`,`${a.plan} · 예상 ${won(a.cost)}`,a.req&&"[보호자 요청]\n"+a.req,a.jin&&"[진찰 전 확인]\n"+a.jin,a.prep&&"[준비·검체]\n"+a.prep,a.chart&&"[차트용 요약]\n"+a.chart].filter(Boolean).join("\n\n");
  cur={id:a.id,at:a.day+" "+a.at,kind:"건강검진 안내문",who:a.pet,text,html,ph:[]};
- $("dt").textContent=`${a.day} ${a.at} · 건강검진 안내문 · ${a.pet}`;$("db").innerHTML=html;$("dlg").style.display="flex"}
-async function loadApps(){try{const r=await api(CK,{act:"apps"});if(!r||!r.ok||!Array.isArray(r.rows)){if(!aps.length)$("ap").innerHTML='<li class="mute" style="border:0;cursor:default">안내문 목록을 불러오지 못했습니다.</li>';return}aps=r.rows;if(aps.length){const had=apSeen;apSeen=Object.fromEntries(aps.filter(a=>had?had[a.id]:!a.today).map(a=>[a.id,1]));LS.s("pc_apseen",JSON.stringify(apSeen))}apPaint()}catch(e){}}
+ $("dt").textContent=`${a.day} ${a.at} · 건강검진 안내문 · ${sigT(sigA(a))}`;$("db").innerHTML=html;$("dlg").style.display="flex"}
+async function loadApps(){try{const r=await api(CK,{act:"apps"});if(!r||!r.ok||!Array.isArray(r.rows)){if(!aps.length)$("ap").innerHTML='<li class="mute" style="border:0;cursor:default">안내문 목록을 불러오지 못했습니다.</li>';return}const nw=apTold?r.rows.filter(a=>!apTold.has(a.id)&&!a.prev&&!(apSeen||{})[a.id]):[];apTold=apTold||new Set();r.rows.forEach(a=>apTold.add(a.id));aps=r.rows;if(aps.length){const had=apSeen;apSeen=Object.fromEntries(aps.filter(a=>had?had[a.id]:!a.today).map(a=>[a.id,1]));LS.s("pc_apseen",JSON.stringify(apSeen))}nw.reverse().forEach(notifyAp);apPaint()}catch(e){}}
 $("apq").oninput=apPaint;$("apm").onclick=()=>{apOpen=!apOpen;apPaint()};$("mjm").onclick=()=>{mjOpen=!mjOpen;paint()};
 /* 알림 권한 */
 function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}b.hidden=Notification.permission==="granted";
@@ -442,7 +453,7 @@ function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle(
 $("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room();ckPaint()};room();
 let timers=[];
 function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();ckLoad();
- timers.forEach(clearInterval);tick();timers=[setInterval(loadApps,60000),setInterval(loadLinks,300000),setInterval(ckFresh,3600000)]}
+ timers.forEach(clearInterval);tick();timers=[setInterval(loadLinks,300000),setInterval(ckFresh,3600000)]}
 addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 PIN?start():askPin();
