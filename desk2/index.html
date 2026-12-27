@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f6b72">
+<title>브라운 접수 시험판</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--brand:#0f6b72;--soft:#e2f1f1;--bg:#edf3f3;--ink:#123a45;--mute:#5b6f77;--line:#d6e2e3;--warn:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:15px}
+header{background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}
+header b{font-size:17px;flex:1}
+#st{font-size:13px;opacity:.9}
+#st i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7fe0b0;margin-right:6px;vertical-align:1px}
+#st.off i{background:#ffb4a8}
+#nbtn,#rbtn{background:#fff;color:var(--brand);border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;font-family:inherit}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.3fr);gap:16px;padding:16px 18px;max-width:1100px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:16px;margin:0 0 12px}
+input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
+.row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;padding:13px 10px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.btn.o{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn:disabled{opacity:.5;cursor:default}
+#res{display:none;margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}
+#res pre{white-space:pre-wrap;word-break:break-all;margin:0 0 8px;font-family:inherit;font-size:14px;line-height:1.55}
+#res .ok{color:var(--brand);font-weight:700;font-size:13.5px}
+.mute{color:var(--mute);font-size:13px}
+ul{list-style:none;margin:0;padding:0}
+#links li{display:flex;gap:8px;font-size:13.5px;padding:7px 0;border-top:1px solid #eef3f3}
+#links li span:first-child{color:var(--mute);width:78px;flex:none}
+#links .k{font-weight:700;width:34px;flex:none}
+#links .m{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#links .x{color:var(--mute);flex:none}
+#mj li{display:flex;gap:10px;align-items:center;padding:11px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+#mj li:hover{background:#f6fafa}
+#mj li.new{border-color:var(--brand);background:#f1f9f9}
+#mj li.new::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+#mj .t{color:var(--mute);width:44px;flex:none}
+#mj .kd{font-weight:700;width:64px;flex:none}
+#mj .w{flex:1}
+#mj .pb{flex:none;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff;background:#c0392b}
+#mj .pb.c{background:#e67e22}
+#mj li.p1{border-color:#e3a39b}
+#mj li.p2{border-color:#f0c48f}
+#mj .phb{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px;flex:none}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #eef3f3}
+.phs p{width:100%;margin:0 0 2px;font-size:13px;color:var(--mute)}
+.phs img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#eef3f3}
+#lb{position:fixed;inset:0;background:rgba(10,25,30,.9);display:none;flex-direction:column;z-index:100}
+#lb .tb{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff;font-size:15px}
+#lb .tb span{flex:1}
+#lb button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:14px;cursor:pointer}
+#lb .stg{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#lb .stg img{max-width:90%;max-height:100%;transition:transform .06s}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;font-size:22px;padding:0;background:rgba(0,0,0,.35)}
+#lb .pv{left:14px}#lb .nx{right:14px}
+#lb .strip{display:flex;gap:6px;justify-content:center;padding:10px}
+#lb .strip img{width:50px;height:50px;object-fit:cover;border-radius:6px;opacity:.5;cursor:pointer;border:2px solid transparent;background:#334}
+#lb .strip img.on{opacity:1;border-color:#fff}
+#lb .hint{text-align:center;color:#cfdadd;font-size:12.5px;padding:0 0 10px}
+body.room #lkcard{display:none}#mjcard{grid-row:span 2}body.room #mjcard{grid-row:auto}#apq{margin:0 0 10px;padding:9px 11px;font-size:14px}#ap{max-height:420px;overflow:auto}#ap li{display:flex;gap:8px;align-items:center;padding:9px 8px;border-top:1px solid #eef3f3;cursor:pointer;font-size:14px}#ap li:hover{background:#f6fafa}#ap li.td{font-weight:700}#ap li.pv{opacity:.55}#ap .d{color:var(--mute);width:84px;flex:none;font-weight:400}#ap .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ap .n{flex:none;font-size:12px;font-weight:700;color:#fff;background:var(--brand);border-radius:999px;padding:2px 8px}#ap .c{color:var(--mute);flex:none;font-weight:400;font-size:13px}.apd p{margin:0 0 6px;line-height:1.6}.apd h4{margin:14px 0 6px;font-size:14px;color:var(--brand)}.apd pre{white-space:pre-wrap;font-family:inherit;margin:0;line-height:1.6}
+body.room main{grid-template-columns:1fr;max-width:760px}
+#mj .w{min-width:0}
+#rbtn{background:#ffffff22;color:#fff;border:1px solid #ffffff88}
+#dlg{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px}
+#dlg .in{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
+#dlg .hd{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex;gap:10px;align-items:center}
+#dlg .hd span{flex:1}
+#dlg .bd{padding:14px 16px;overflow:auto;line-height:1.6;font-size:14.5px}
+#dlg .ft{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px}
+#pinv{max-width:360px;margin:60px auto}
+.x1{background:none;border:0;font-size:20px;cursor:pointer;color:var(--mute)}
+#ckcard h2{display:flex;align-items:center;gap:8px}
+#ckcard h2 .g{flex:1}
+.lnk{background:none;border:0;color:var(--brand);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px 6px;text-decoration:underline}
+.ckl{display:flex;gap:8px;align-items:stretch}
+.ckb{position:relative;flex:1;min-width:0}
+#ckage{width:74px;flex:none;text-align:center;font-weight:700}
+.seg{display:flex;flex:none;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--mute);padding:0 11px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--brand);color:#fff;font-weight:700}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px #0002;max-height:290px;overflow:auto;padding:4px}
+.dd[hidden]{display:none}
+.dd li{padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14.5px;display:flex;gap:8px}
+.dd li small{color:var(--mute);margin-left:auto;flex:none}
+.dd li.on,.dd li:hover{background:var(--soft)}
+.dd li.no{cursor:default;background:none;color:var(--mute);line-height:1.5}
+.ckq{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ckq span{font-size:13.5px;color:var(--mute);width:100%}
+.cp{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.cp:hover{border-color:var(--brand)}
+.cp.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.cp[disabled]{opacity:.65;cursor:default;border-style:dashed}
+.ckt{margin:16px 0 0;font-size:15px;color:var(--mute)}.ckt b{color:var(--ink);font-size:16.5px}
+.ckp{display:flex;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #eef3f3}
+.ckp span{flex:1;font-weight:700}
+.ckp b{font-size:25px;color:var(--brand);letter-spacing:-.5px;white-space:nowrap}
+.ckp.o b{font-size:21px;color:var(--ink)}
+.ckp.s{background:var(--soft);border:0;border-radius:10px;padding:11px 12px;flex-wrap:wrap}
+.ckp.s em{font-style:normal;font-size:14px;font-weight:700;width:100%;text-align:right;color:var(--ink)}
+.ckp.s small{width:100%;text-align:right;color:var(--mute);font-size:13px}
+.ckn{margin:5px 0 0;line-height:1.65;font-size:14.5px}
+.ckn i{font-style:normal;white-space:nowrap}
+.ckc{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.ckw{margin:9px 0 0}.ckw li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed #e3ebec}
+.ckw li:first-child{border-top:0}.ckw .cp{flex:none}.ckw p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--mute);flex:1}
+.ckr{margin:12px 0 0;padding:11px 12px;border-radius:10px;background:#f4f8f8;font-size:14px;line-height:1.6}
+.ckr p{margin:0}.ckr p+p{margin-top:4px}
+.ckr.w{background:#fdf1ef;color:#7c1d16}
+.ckr.a{background:#fff6e6;color:#6b4300}
+#ckcard details{margin-top:10px;border-top:1px solid #eef3f3;padding-top:9px}
+#ckcard summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--brand)}
+.sick{margin-top:12px;width:100%;border:1.5px solid #e3a39b;background:#fff;color:var(--warn);border-radius:10px;padding:10px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.sick.on{background:var(--warn);color:#fff}
+.emu{margin:6px 0 0;padding-left:18px;list-style:disc}.emu li{padding:1px 0}
+main{grid-template-areas:"lk mj" "ck mj" "ap mj";grid-template-rows:auto auto 1fr;align-items:start}
+#ckcard{grid-area:ck}#lkcard{grid-area:lk}#mjcard{grid-area:mj}#apcard{grid-area:ap}
+body.room main{grid-template-areas:"ck" "mj" "ap";grid-template-rows:none}
+@media(min-width:1240px){main{max-width:1560px;grid-template-columns:minmax(300px,1fr) minmax(390px,1.15fr) minmax(330px,1.15fr);grid-template-areas:"lk ck mj" "ap ck mj";grid-template-rows:auto 1fr}}
+@media(min-width:1040px){body.room main{max-width:1240px;grid-template-columns:1fr 1fr;grid-template-areas:"mj ck" "ap ck";grid-template-rows:auto 1fr}}
+@media(max-width:760px){main{grid-template-areas:"lk" "ck" "mj" "ap";grid-template-rows:none}}
+#ckcard{word-break:keep-all;overflow-wrap:anywhere}
+.more{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--brand);border-radius:10px;padding:9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.more:hover{background:var(--soft)}.more[hidden]{display:none}
+#lkd{margin-top:12px}#lkd summary{cursor:pointer;font-size:13.5px;color:var(--mute)}#lkd ul{margin-top:8px}
+</style>
+</head>
+<body>
+<header><b id="hdt">브라운동물병원 접수</b><span style="background:#ffffff2b;border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:700">시험판</span><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="rbtn">진료실 보기</button></header>
+<div id="pinv" class="card" hidden>
+ <h2>병원 비밀번호</h2>
+ <p class="mute" style="margin:0 0 10px">처음 한 번만 넣으면 이 컴퓨터에 기억됩니다.</p>
+ <input type="password" id="pin" inputmode="numeric" autocomplete="off">
+ <div class="row"><button class="btn" id="pinok">확인</button></div>
+ <p class="mute" id="pinmsg"></p>
+</div>
+<main id="app" hidden>
+ <section class="card" id="ckcard">
+  <h2>건강검진 구성과 비용 미리보기<span class="g"></span><button class="lnk" id="ckclr" hidden>지우기</button></h2>
+  <div id="cksetup" hidden>
+   <p class="mute" style="margin:0 0 8px;line-height:1.6">처음 한 번만 원내용 <b>상시 링크</b>를 붙여 넣어 주세요. 이 컴퓨터에 기억됩니다.<br>구글 시트 메뉴 '건강검진 링크' → '상시 링크 만들기'</p>
+   <input type="text" id="cklink" placeholder="상시 링크 붙여 넣기" autocomplete="off" spellcheck="false">
+   <div class="row"><button class="btn" id="cklinkok">확인</button></div>
+  </div>
+  <p class="mute" id="ckmsg" style="margin:0">불러오는 중</p>
+  <div id="ckform" hidden>
+   <div class="ckl"><div class="ckb"><input type="text" id="ckbr" placeholder="품종 (말티즈, 코숏, 믹스)" autocomplete="off" spellcheck="false" aria-label="품종"><ul class="dd" id="ckdd" hidden></ul></div>
+   <input type="text" id="ckage" inputmode="numeric" maxlength="2" placeholder="나이" autocomplete="off" aria-label="나이"><div class="seg" id="cku"><button data-u="yr" class="on">살</button><button data-u="mo">개월</button></div></div>
+   <div id="ckout"></div>
+  </div>
+ </section>
+ <section class="card" id="lkcard">
+  <h2>건강검진 안내 링크 <span class="mute">· 14일 · 기기 3대</span></h2>
+  <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
+  <div id="res"><pre id="msg"></pre><span class="ok" id="okm"></span> <button class="btn o" id="again" style="flex:none;padding:6px 12px;font-size:13px;margin-left:6px">다시 복사</button></div>
+  <details id="lkd"><summary>최근 만든 링크 보기</summary><ul id="links"><li class="mute">불러오는 중</li></ul></details>
+ </section>
+ <section class="card" id="mjcard">
+  <h2>오늘 들어온 문진표</h2>
+  <ul id="mj"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
+  <button class="more" id="mjm" hidden></button>
+ </section>
+ <section class="card" id="apcard">
+  <h2>받은 건강검진 안내문 <span class="mute">· 최근 14일</span></h2>
+  <input type="text" id="apq" placeholder="아이 이름이나 휴대폰 뒤 4자리로 찾기" autocomplete="off">
+  <ul id="ap"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
+  <button class="more" id="apm" hidden></button>
+ </section>
+</main>
+<div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
+ <div class="ft"><button class="btn" id="cpr">서식 포함 복사</button><button class="btn o" id="cpt">글자만 복사</button></div></div></div>
+<div id="lb"><div class="tb"><span id="lbt"></span><button id="lbs">저장</button><button id="lba">모두 저장</button><button id="lbx">닫기 ✕</button></div><div class="stg" id="lbg"><button class="nav pv" id="lbp" aria-label="이전 사진">‹</button><img id="lbi" alt=""><button class="nav nx" id="lbn" aria-label="다음 사진">›</button></div><div class="strip" id="lbr"></div><div class="hint">← → 넘기기 · 마우스 휠 확대 · Esc 닫기</div></div>
+<script>
+const CK="https://script.google.com/macros/s/AKfycby_C8YTZF-N-Mc8AD3B5-xKa1vgj-0pngxSmuydqSl9AH6tOTtytHWU6OWZz9trBTM5/exec";
+const MJ="https://script.google.com/macros/s/AKfycbzTE9RKlPi2Ttftzr4fKg31DllJn7FbDfG8RDhOhYUAwxF9ksjxSdRD9TK82z1RDVJa/exec";
+const $=id=>document.getElementById(id);
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const bytes=t=>[...t].reduce((n,ch)=>n+(ch.charCodeAt(0)>127?2:ch==="\n"?2:1),0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let PIN=LS.g("desk_pin")||"",rows=[],seen=JSON.parse(LS.g("desk_seen")||"{}"),lastMsg="",cur=null,first=true;
+function api(u,p){const q=Object.entries({...p,pin:PIN}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+ return fetch(u+"?"+q,{cache:"no-store"}).then(r=>r.json())}
+function status(ok){const s=$("st");s.className=ok?"":"off";s.innerHTML="<i></i>"+(ok?"연결됨 · "+new Date().toTimeString().slice(0,5):"연결 안 됨 · 다시 시도 중")}
+async function copy(text,html){
+ try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})])}else{await navigator.clipboard.writeText(text)}return true}
+ catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();return ok}}
+/* 비밀번호 */
+function askPin(m){$("app").hidden=true;$("pinv").hidden=false;$("pinmsg").textContent=m||"";$("pin").focus()}
+$("pinok").onclick=async()=>{PIN=$("pin").value.trim();if(!PIN)return;$("pinmsg").textContent="확인 중";
+ try{const [a,b]=await Promise.all([api(CK,{act:"pin"}),api(MJ,{act:"pin"})]);
+  if(a.ok&&b.ok){LS.s("desk_pin",PIN);start()}else askPin("비밀번호가 맞지 않습니다.")}catch(e){askPin("연결하지 못했습니다. 인터넷 연결을 확인해 주세요.")}};
+$("pin").onkeydown=e=>{if(e.key==="Enter")$("pinok").click()};
+/* 링크 */
+document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=async()=>{
+ const bs=document.querySelectorAll("[data-kind]");bs.forEach(x=>x.disabled=true);
+ try{const r=await api(CK,{act:"new",kind:b.dataset.kind});
+  if(r.ok){const sms="브라운건강검진 링크\n"+r.url;lastMsg=sms;$("msg").textContent=sms;$("res").style.display="block";$("okm").textContent=(await copy(sms))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다 ("+bytes(sms)+"바이트, "+r.until+"까지)."):"만들었습니다. 위 문구를 직접 복사해 주세요.";loadLinks()}
+  else if(r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.")}
+  else{$("res").style.display="block";$("msg").textContent="";$("okm").textContent="링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요."}}
+ catch(e){$("res").style.display="block";$("msg").textContent="";$("okm").textContent="연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
+ bs.forEach(x=>x.disabled=false)});
+$("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg))?"다시 복사했습니다.":"복사하지 못했습니다."};
+async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
+ $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
+/* 문진표 */
+function prio(r){const m=/^(우선 진료|우선 확인) · (.+)$/m.exec(r.text||"");return m?{lv:m[1],why:m[2].trim(),n:m[1]==="우선 진료"?1:2}:null}
+const LN=5;let mjOpen=false,apOpen=false;
+const moreBtn=(id,open,n,t)=>{const b=$(id);b.hidden=!n;b.textContent=open?"접기":"더보기 "+n+"건"+(t||"")};
+/* 최근 5개. 아직 열지 않은 '우선 진료·우선 확인'은 5개를 넘어도 감추지 않는다 */
+function mjTop(all){const nw=new Set([...rows].sort((a,b)=>b.id-a.id).slice(0,LN).map(r=>r.id));return all.filter(r=>nw.has(r.id)||(prio(r)&&!seen[r.id]))}
+function sorted(){return rows.map((r,i)=>[r,i]).sort((a,b)=>{const pa=prio(a[0]),pb=prio(b[0]);return (pa?pa.n:9)-(pb?pb.n:9)||a[1]-b[1]}).map(x=>x[0])}
+function unseen(){return rows.filter(r=>!seen[r.id])}
+function paint(){const u=unseen().length;
+ document.title=(u?"("+u+") ":"")+"브라운 접수 시험판";
+ try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}
+ const all=sorted(),top=mjTop(all),hid=all.filter(r=>!top.includes(r)),nu=hid.filter(r=>!seen[r.id]).length;moreBtn("mjm",mjOpen,hid.length,nu?" · 안 연 것 "+nu+"건":"");
+ $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${esc(r.who)}</span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
+ $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>openRow(+li.dataset.id))}
+function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;seen[id]=1;LS.s("desk_seen",JSON.stringify(seen));paint();
+ $("dt").textContent=cur.at+" · "+cur.kind+" · "+cur.who;
+ $("db").innerHTML=cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
+ phList();
+ $("dlg").style.display="flex"}
+/* 사진 */
+const PHC={};let LB={i:0,z:1};
+const isRoom=()=>document.body.classList.contains("room");
+async function phGet(id){if(PHC[id])return PHC[id];const r=await api(MJ,{act:"photo",id});if(!r||!r.ok)throw 0;return PHC[id]="data:"+(r.mime||"image/jpeg")+";base64,"+r.b64}
+function phList(){const ph=(cur&&cur.ph)||[];if(!ph.length)return;
+ if(!isRoom()){$("db").insertAdjacentHTML("beforeend",`<div class="phs"><p>보호자가 올린 사진 ${ph.length}장 · 진료실 보기에서 볼 수 있습니다</p></div>`);return}
+ $("db").insertAdjacentHTML("beforeend",`<div class="phs"><p>보호자가 올린 사진 ${ph.length}장 · 누르면 크게 보기</p>${ph.map((id,i)=>`<img data-i="${i}" alt="사진 ${i+1}">`).join("")}</div>`);
+ $("db").querySelectorAll(".phs img").forEach(m=>{const i=+m.dataset.i,id=ph[i],c=cur;m.onclick=()=>lbOpen(i);phGet(id).then(u=>{if(cur===c)m.src=u}).catch(()=>{m.alt="불러오지 못함"})})}
+function who2(){return (cur.who.split("/")[1]||"사진").replace(/[\\/:*?"<>|\s]+/g,"")}
+function lbName(i){const d=new Date(cur.id),z=n=>String(n).padStart(2,"0");return `${z(d.getMonth()+1)}${z(d.getDate())}_${who2()}_${i+1}.jpg`}
+function lbShow(){const ph=cur.ph,id=ph[LB.i];LB.z=1;$("lbi").style.transform="";$("lbt").textContent=`${cur.at} · ${who2()} · 사진 ${LB.i+1} / ${ph.length}`;
+ $("lbi").src=PHC[id]||"";phGet(id).then(u=>{if(cur.ph[LB.i]===id)$("lbi").src=u}).catch(()=>{});
+ $("lbr").innerHTML=ph.map((x,j)=>`<img data-j="${j}" class="${j===LB.i?"on":""}" src="${PHC[x]||""}" alt="">`).join("");
+ $("lbr").querySelectorAll("img").forEach(m=>m.onclick=()=>{LB.i=+m.dataset.j;lbShow()});
+ $("lbp").style.visibility=LB.i>0?"visible":"hidden";$("lbn").style.visibility=LB.i<ph.length-1?"visible":"hidden"}
+function lbOpen(i){LB.i=i;$("lb").style.display="flex";lbShow()}
+function lbClose(){$("lb").style.display="none"}
+async function dl(i){try{const u=await phGet(cur.ph[i]);const a=document.createElement("a");a.href=u;a.download=lbName(i);document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+$("lbs").onclick=()=>dl(LB.i);
+$("lba").onclick=async()=>{for(let i=0;i<cur.ph.length;i++){await dl(i);await new Promise(r=>setTimeout(r,400))}};
+$("lbx").onclick=lbClose;
+$("lbp").onclick=()=>{if(LB.i>0){LB.i--;lbShow()}};
+$("lbn").onclick=()=>{if(LB.i<cur.ph.length-1){LB.i++;lbShow()}};
+addEventListener("keydown",e=>{if($("lb").style.display!=="flex")return;if(e.key==="Escape")lbClose();else if(e.key==="ArrowLeft")$("lbp").click();else if(e.key==="ArrowRight")$("lbn").click()});
+$("lbg").addEventListener("wheel",e=>{e.preventDefault();const m=$("lbi"),r=m.getBoundingClientRect();LB.z=Math.min(5,Math.max(1,LB.z*(e.deltaY<0?1.2:1/1.2)));m.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;m.style.transform=LB.z>1?`scale(${LB.z.toFixed(2)})`:""},{passive:false});
+$("dx").onclick=()=>$("dlg").style.display="none";
+$("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
+$("cpr").onclick=async()=>{if(cur)$("cpr").textContent=(await copy(cur.text,cur.html))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpr").textContent="서식 포함 복사",1500)};
+$("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
+function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+r.who,tag:"mj"+r.id,icon:"icon-192.png"});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
+async function poll(){const today=new Date().toDateString();if(LS.g("desk_day")!==today){seen={};mjOpen=false;LS.s("desk_seen","{}");LS.s("desk_day",today)}
+ try{const r=await api(MJ,{act:"today"});
+ if(r.ok===false&&r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.");return}
+ if(!r.ok)throw 0;status(true);
+ const ids=new Set(rows.map(x=>x.id));const fresh=r.rows.filter(x=>!ids.has(x.id)&&!seen[x.id]);
+ rows=r.rows;
+ if(first){first=false}else fresh.slice().reverse().forEach(notify);
+ paint()}catch(e){status(false)}}
+/* 건강검진 안내문 (최근 14일, 윈도우 알림 없음) */
+let aps=[],apSeen=JSON.parse(LS.g("desk_apseen")||"{}");
+const won=v=>{const n=Number(String(v).replace(/[^\d]/g,""));return n?n.toLocaleString("ko-KR")+"원":String(v||"")};
+function apPaint(){const q=($("apq").value||"").trim().replace(/\s/g,"");
+ const L=aps.filter(a=>!q||(a.pet+a.owner).replace(/\s/g,"").includes(q)||a.ph.includes(q));
+ const cutL=q?[]:L.slice(LN),nu=cutL.filter(a=>a.today&&!apSeen[a.id]).length;moreBtn("apm",apOpen,cutL.length,nu?" · 새로 "+nu+"건":"");
+ $("ap").innerHTML=L.length?(q||apOpen?L:L.slice(0,LN)).map(a=>`<li data-ap="${a.id}" class="${a.today?"td":""}${a.prev?" pv":""}"><span class="d">${esc(a.today?"오늘 "+a.at:a.day+" "+a.at)}</span><span class="w">${esc(a.pet)} · ${esc(a.owner)} (뒤 ${esc(a.ph)}) · ${esc(a.plan)}</span>${a.today&&!apSeen[a.id]?'<span class="n">새로</span>':""}<span class="c">${esc(won(a.cost))}</span></li>`).join("")
+  :`<li class="mute" style="border:0;cursor:default">${aps.length?"찾는 안내문이 없습니다.":"최근 14일 동안 받은 안내문이 없습니다."}</li>`;
+ $("ap").querySelectorAll("li[data-ap]").forEach(li=>li.onclick=()=>openAp(+li.dataset.ap))}
+function openAp(id){const a=aps.find(x=>x.id===id);if(!a)return;apSeen[id]=1;LS.s("desk_apseen",JSON.stringify(apSeen));apPaint();
+ const sec=(t,v)=>v&&String(v).trim()?`<h4>${t}</h4><pre>${esc(v)}</pre>`:"";
+ const html=`<div class="apd"><p><b>${esc(a.pet)}</b> · ${esc(a.info)}</p><p>보호자 ${esc(a.owner)} · 뒤 ${esc(a.ph)} · 안내문 번호 <b>${esc(a.no)}</b>${a.prev?" (이후 다시 작성함)":""}</p><p>${esc(a.plan)} · 예상 ${esc(won(a.cost))}</p>${sec("보호자 요청",a.req)}${sec("진찰 전 확인",a.jin)}${sec("준비·검체",a.prep)}${sec("차트용 요약",a.chart)}</div>`;
+ const text=[`${a.pet} · ${a.info}`,`보호자 ${a.owner} · 뒤 ${a.ph} · 안내문 번호 ${a.no}`,`${a.plan} · 예상 ${won(a.cost)}`,a.req&&"[보호자 요청]\n"+a.req,a.jin&&"[진찰 전 확인]\n"+a.jin,a.prep&&"[준비·검체]\n"+a.prep,a.chart&&"[차트용 요약]\n"+a.chart].filter(Boolean).join("\n\n");
+ cur={id:a.id,at:a.day+" "+a.at,kind:"건강검진 안내문",who:a.pet,text,html,ph:[]};
+ $("dt").textContent=`${a.day} ${a.at} · 건강검진 안내문 · ${a.pet}`;$("db").innerHTML=html;$("dlg").style.display="flex"}
+async function loadApps(){try{const r=await api(CK,{act:"apps"});if(!r||!r.ok||!Array.isArray(r.rows)){if(!aps.length)$("ap").innerHTML='<li class="mute" style="border:0;cursor:default">안내문 목록을 불러오지 못했습니다.</li>';return}aps=r.rows;apPaint()}catch(e){}}
+$("apq").oninput=apPaint;$("apm").onclick=()=>{apOpen=!apOpen;apPaint()};$("mjm").onclick=()=>{mjOpen=!mjOpen;paint()};
+/* 알림 권한 */
+function nbtn(){const b=$("nbtn");if(!window.Notification){b.hidden=true;return}b.hidden=Notification.permission==="granted";
+ b.onclick=()=>Notification.requestPermission().then(nbtn)}
+/* ───── 건강검진 구성과 비용 미리보기 ─────
+   보호자용 앱(app.bin)을 숨은 창에 그대로 불러와 계산만 시킨다. 금액이나 규칙을 여기에 따로 적지 않는다.
+   숨은 창은 바깥으로 아무것도 보내지 못하게 막는다. 찾아본 조건은 저장하지 않는다. */
+const BIN="../app.bin";
+function HOOK(){ /* 보호자용 앱 안에서 돌아가는 부분 */
+ const Z=JSON.stringify(S),names=id=>T[id]?T[id][0]:id;
+ function calc(q){
+  for(const k of Object.keys(S))delete S[k];
+  Object.assign(S,JSON.parse(Z),{mode:"full",emgn:"y",chg:"n",pt:"n",plan:"n",adopt:"n",diet:["dry"],sex:"수컷 (중성화)",xopen:true,prev:q.gap?"skip":"ok",
+   sp:q.sp,yr:q.yr,mo:q.mo,breeds:q.breed?[q.breed]:[],mixq:q.kind,mix:q.kind==="mix",wt:q.wt||"",since:q.since||"",origin:q.origin||"",
+   hist:Object.fromEntries((q.hist||[]).map(k=>[k,"dx"])),dz:(q.hist||[]).length?"y":"n",worse:"n",med:[...(q.med||[])],medq:(q.med||[]).length?"y":"n",tx:(q.hist||[]).length||(q.med||[]).length?"y":"n"});
+  applyU();
+  const run=(sel,x)=>{S.sel=Object.fromEntries(sel.map(i=>[i,true]));S.xreq=[...x];const h=V.quote();return[S.qtot,h]};
+  const o=compute().out,rec=Object.keys(o).filter(i=>o[i].g==="rec");
+  const [lo,h]=run([],[]),[hi]=run(rec,[]);
+  const d=new DOMParser().parseFromString(h,"text/html"),tx=e=>e?e.textContent.trim():"";
+  const items=[...d.querySelectorAll(".qr")].map(r=>{const t=r.querySelector("details[data-dk^=q9]");if(!t)return null;const id=t.dataset.dk.slice(2),p=[...t.querySelectorAll(".qcard p")].find(e=>!e.classList.contains("qfull"));
+   return{id,name:tx(r.querySelector(".qn b"))||names(id),g:o[id]?o[id].g:"",why:tx(p),sp:!!t.querySelector(".qcard p.qwhat"),ask:/진료 때 상의/.test(tx(r.querySelector(".qp")))}}).filter(Boolean);
+  const xl=[...d.querySelectorAll(".qr [data-x]")].map(b=>{const r=b.closest(".qr");return{id:b.dataset.x,name:tx(r.querySelector(".qn b")),ask:/비용 상담/.test(tx(r.querySelector(".qp")))}});
+  const ids=new Set([...items,...xl].map(i=>i.id));
+  const sel=(q.sel||[]).filter(i=>items.some(x=>x.id===i&&x.g!=="base")),xreq=(q.sel||[]).filter(i=>xl.some(x=>x.id===i));
+  const tot=run(sel,xreq)[0];run([],[]);
+  const st=stage(),fx=fastX();
+  return{lo,hi,tot,items,xl,sel:[...sel,...xreq].filter(i=>ids.has(i)),st,stl:st==="adopt"?"입양 초기 검진":age()<1?"첫 기준 검진":{base:"청년기",mature:"중년기",senior:"시니어"}[st],
+   fast:!S.need.fast||fastNo()?"no":fx?"ask":"8h",uaAsk:noCy(),young:age()<4};
+ }
+ addEventListener("message",e=>{const m=e.data;if(!m||m.t!=="calc")return;let r;try{r={t:"res",n:m.n,ok:true,r:calc(m.q)}}catch(x){r={t:"res",n:m.n,ok:false,e:String(x)}}parent.postMessage(r,"*")});
+ parent.postMessage({t:"ready",DOG,CAT,CATX,HIST,MED,INJ_D,INJ_C,EMG:EMG.map(x=>[x[0],x[1],x[2]||""])},"*");
+}
+const CKX={fr:null,rdy:null,n:0,sig:"",wait:{}};
+const ckMsg=t=>{$("ckmsg").textContent=t;$("ckmsg").hidden=!t};
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+const gunz=u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+async function ckHtml(){
+ if(window.__CKDEMO)return gunz(b64u(window.__CKDEMO));
+ const k=LS.g("desk_ck");if(!k)throw"nokey";
+ const [j,buf]=await Promise.all([api(CK,{act:"chk",k,d:"desk"}),fetch(BIN,{cache:"no-cache"}).then(r=>{if(!r.ok)throw"net";return r.arrayBuffer()})]);
+ if(j&&j.ok===false){LS.d("desk_ck");throw"badkey"}
+ if(!j||!j.ok||!j.ck)throw"net";
+ const u=new Uint8Array(buf);CKX.sig=ckSig(u);
+ const key=await crypto.subtle.importKey("raw",b64u(j.ck),{name:"AES-GCM"},false,["decrypt"]);
+ return gunz(new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},key,u.slice(12))))}
+const ckSig=u=>u.length+":"+Array.from(u.slice(0,12)).join(",");
+function ckFrame(html){
+ const at=html.lastIndexOf("\nrender();window.__OK=1;");if(at<0)throw"shape";
+ html=html.slice(0,at)+"\n("+HOOK.toString()+")();"+html.slice(at);
+ html=html.replace(/<link[^>]*>/g,"").replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'">');
+ return new Promise((ok,no)=>{const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.style.cssText="position:absolute;width:400px;height:600px;left:-9999px;top:0;visibility:hidden";
+  const t=setTimeout(()=>{removeEventListener("message",h);f.remove();no("shape")},15000);
+  function h(e){if(e.source!==f.contentWindow||!e.data||e.data.t!=="ready")return;clearTimeout(t);removeEventListener("message",h);if(CKX.fr)CKX.fr.remove();CKX.fr=f;CKX.rdy=e.data;ok()}
+  addEventListener("message",h);f.srcdoc=html;document.body.appendChild(f)})}
+addEventListener("message",e=>{const m=e.data;if(!CKX.fr||e.source!==CKX.fr.contentWindow||!m||m.t!=="res")return;const w=CKX.wait[m.n];delete CKX.wait[m.n];if(w)m.ok?w[0](m.r):w[1](m.e)});
+const ckAsk=q=>new Promise((ok,no)=>{const n=++CKX.n;CKX.wait[n]=[ok,no];CKX.fr.contentWindow.postMessage({t:"calc",n,q},"*")});
+let ckBusy=false;
+async function ckLoad(){if(ckBusy)return;ckBusy=true;
+ try{if(!CKX.fr)ckMsg("불러오는 중");await ckFrame(await ckHtml());$("cksetup").hidden=true;$("ckform").hidden=false;ckMsg("");ckLists();ckRun()}
+ catch(e){if(!CKX.fr){const setup=e==="nokey"||e==="badkey";$("cksetup").hidden=!setup;$("ckform").hidden=true;
+   ckMsg(e==="nokey"?"":e==="badkey"?"이 링크로는 열 수 없습니다. 상시 링크인지 확인해 주세요.":e==="shape"?"계산 부분을 불러오지 못했습니다. 보호자용 앱이 바뀌었는지 확인이 필요합니다.":"연결하지 못했습니다. 1분 뒤 다시 시도합니다.");
+   if(!setup&&e!=="shape")setTimeout(ckLoad,60000)}}
+ ckBusy=false}
+async function ckFresh(){if(!CKX.fr||window.__CKDEMO)return;try{const r=await fetch(BIN,{cache:"no-cache"});if(r.ok&&ckSig(new Uint8Array(await r.arrayBuffer()))!==CKX.sig)ckLoad()}catch(e){}}
+$("cklinkok").onclick=()=>{const m=/[?&]k=([A-Za-z0-9]{6,12})/.exec($("cklink").value)||/^\s*([A-Za-z0-9]{6,12})\s*$/.exec($("cklink").value);if(!m){ckMsg("링크를 끝까지 붙여 넣어 주세요.");return}LS.s("desk_ck",m[1].toUpperCase());$("cklink").value="";ckLoad()};
+$("cklink").onkeydown=e=>{if(e.key==="Enter")$("cklinkok").click()};
+
+/* 고르는 부분 */
+const Q0=()=>({sp:"",breed:"",kind:"",label:"",wt:"",yr:"",mo:"",since:"",origin:"",hist:[],med:[],gap:false,sel:[]});
+let Q=Q0(),ckU="yr",ckR=null,ckSick=false,ckOpen={x:false,d:false},BR=[],DM=[],ddI=0,ckT=0;
+const nz=s=>String(s).toLowerCase().replace(/[\s()·,\/]/g,"");
+const BAL={"푸들 (토이·미니어처)":"토이푸들 미니어처푸들 푸들","비숑 프리제":"비숑","포메라니안":"포메","요크셔테리어":"요키 요크셔","웰시 코기":"코기 웰시코기","진돗개":"진도","시바 이누":"시바","프렌치 불독":"프불 불독","미니어처 슈나우저":"슈나우저","닥스훈트":"닥스","골든 리트리버":"골든 리트리버","래브라도 리트리버":"래브라도 리트리버 라브라도","카발리에 킹 찰스 스패니얼":"카발리에 킹찰스","웨스트 하이랜드 화이트 테리어":"웨스티","시베리안 허스키":"허스키","알래스칸 말라뮤트":"말라뮤트","저먼 셰퍼드":"셰퍼드 세퍼드","재패니즈 스피츠":"스피츠","셔틀랜드 쉽독":"셸티","코리안 숏헤어":"코숏 한국고양이 길고양이","브리티쉬 숏헤어":"브숏 브리티시","스코티쉬 폴드":"스코티시폴드","아메리칸 숏헤어":"아숏","엑조틱 숏헤어":"엑조틱","러시안 블루":"러블","노르웨이숲":"노르웨이숲 놀숲","먼치킨":"먼치킨"};
+const DAL={kid:"신부전 신장병 신장 콩팥",stone:"결석",cyst:"방광염",ublk:"요도폐색 요로폐색",murm:"심장 잡음",mmvd:"심장병 심장 이첨판 판막",hcm:"심장병 심장 비대성",dm:"당뇨병",thy:"갑상선항진 갑상선저하",liver:"간 담낭 담낭슬러지",ibd:"장염",imha:"빈혈",itp:"혈소판",hwi:"사상충",tick:"바베시아",fip:"복막염",retro:"백혈병 에이즈",uri:"허피스 칼리시",cad:"아토피",cafr:"알러지 알레르기",otitis:"귓병 귀염증",trach:"기관지협착 기관협착",seiz:"간질 뇌전증 발작",ivdd:"허리디스크 목디스크 추간판",patella:"슬개골",oa:"관절",kcs:"안구건조",nsaid:"소염제 진통제",immu:"항암",ins:"당뇨 주사",sglt:"당뇨약",kidm:"신장약",card:"심장약",thym:"갑상선약",cush:"쿠싱약",calm:"안정제"};
+function ckLists(){const R=CKX.rdy;
+ BR=[...R.DOG.map(d=>({sp:"개",breed:d[0],kind:"pure",l:d[0],top:!!d[2]})),...R.CAT.map(n=>({sp:"고양이",breed:n,kind:"pure",l:n,top:true})),...R.CATX.map(n=>({sp:"고양이",breed:n,kind:"pure",l:n}))];
+ BR.forEach(b=>b.k=nz(b.l)+" "+nz(BAL[b.l]||"").concat(" ",(BAL[b.l]||"").toLowerCase()));
+ BR.push({sp:"개",kind:"mix",l:"믹스 강아지",k:"믹스강아지 믹스견 잡종 강아지믹스",top:true},{sp:"고양이",kind:"mix",l:"믹스 고양이",k:"믹스고양이 믹스묘 잡종 고양이믹스",top:true},{sp:"개",kind:"unk",l:"목록에 없는 강아지 품종",k:"목록에없는강아지품종 기타"},{sp:"고양이",kind:"unk",l:"목록에 없는 고양이 품종",k:"목록에없는고양이품종 기타"});
+ const cl=s=>s.replace(/ \(심장 초음파 전\)/,"").replace(/ \(심장 초음파로 진단\)/,"");
+ DM=[...R.HIST.filter(h=>!["tskin","tint"].includes(h[0])).map(h=>({t:"hist",id:h[0],l:cl(h[1]),s:h[3]===1?"개":h[3]===2?"고양이":""})),...R.INJ_D.map(m=>({t:"med",id:m[0],l:m[1],s:["librela","cyto"].includes(m[0])?"개":"",inj:1})),...R.INJ_C.filter(m=>m[0]==="solensia").map(m=>({t:"med",id:m[0],l:m[1],s:"고양이",inj:1})),...R.MED.filter(m=>m[0]!=="medunk").map(m=>({t:"med",id:m[0],l:m[1],s:m[0]==="cush"?"개":m[0]==="sglt"?"고양이":""}))].filter(d=>!["injx","medx"].includes(d.id));
+ DM.forEach(d=>d.k=nz(d.l)+" "+nz(DAL[d.id]||"").concat(" ",(DAL[d.id]||"").toLowerCase()))}
+const won2=v=>v.toLocaleString("ko-KR")+"원";
+const NMX={pe:"신체검사",hw:"심장사상충·진드기 검사(4Dx)",nt:"심장 혈액검사(NT-proBNP)",fiv:"백혈병·에이즈 검사(FeLV/FIV)",gia:"지알디아 키트",t4c:"갑상선 호르몬(T4)",t4d:"갑상선 호르몬(T4)",upc:"단백뇨 정량(UPC)",cpl:"췌장 검사(Spec cPL)",fpl:"췌장 검사(Spec fPL)",crp:"염증 지표(CRP)",saa:"염증 지표(SAA)",uccr:"쿠싱 선별(UCCR)",skin:"피부·귀 도말",ab:"항체가 검사",cpv:"파보·코로나 키트",cdv:"디스템퍼 키트",fpv:"범백 키트",fru:"당화 단백(프룩토사민)",tg:"공복 중성지방",ecg:"심전도",fna:"세침검사",eye:"안과 검사",alg:"알레르기 검사"};
+const nmx=i=>i.id==="ua"?(ckR&&ckR.uaAsk?"요검사(채취 방법은 진찰 후)":"요검사(방광천자 포함)"):NMX[i.id]||i.name;
+const cut=(L,s,e)=>e&&e.isComposing&&s&&!L.some(b=>b.k.includes(s))?s.slice(0,-1):s;
+function ddShow(q,e){const s=cut(BR,nz(q),e),has=b=>b.k.includes(s);let L=s?BR.filter(has).sort((a,b)=>(b.k.startsWith(s)?1:0)-(a.k.startsWith(s)?1:0)||(b.top?1:0)-(a.top?1:0)):BR.filter(b=>b.top);
+ ddI=0;$("ckdd").innerHTML=L.length?L.slice(0,40).map((b,i)=>`<li data-b="${BR.indexOf(b)}" class="${i?"":"on"}">${esc(b.l)}<small>${b.sp==="개"?"강아지":"고양이"}</small></li>`).join(""):'<li class="no">목록에 없습니다. \'믹스\'나 \'목록에 없는\'으로 찾아 몸무게로 골라 주세요.</li>';$("ckdd").hidden=false}
+function brPick(i){const b=BR[i];if(!b)return;const sp0=Q.sp;Object.assign(Q,{sp:b.sp,breed:b.breed||"",kind:b.kind,label:b.l,wt:"",sel:[]});if(sp0&&sp0!==b.sp){Q.hist=Q.hist.filter(k=>DM.some(d=>d.id===k&&(!d.s||d.s===Q.sp)));Q.med=Q.med.filter(k=>DM.some(d=>d.id===k&&(!d.s||d.s===Q.sp)))}
+ $("ckbr").value=b.l;$("ckdd").hidden=true;if(!$("ckage").value)$("ckage").focus();ckRun()}
+$("ckbr").onfocus=()=>{$("ckbr").select();ddShow("")};
+$("ckbr").oninput=e=>{let v=$("ckbr").value;const m=/(\d{1,2})\s*(살|세|개월)?/.exec(v);if(m){ckUnit(m[2]==="개월"?"mo":"yr");$("ckage").value=m[1];ageSet();v=v.replace(m[0],"")}ddShow(v,e)};
+$("ckbr").onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;const L=[...$("ckdd").querySelectorAll("li[data-b]")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!L.length)return;ddI=(ddI+(e.key==="ArrowDown"?1:L.length-1))%L.length;L.forEach((l,i)=>l.classList.toggle("on",i===ddI));L[ddI].scrollIntoView({block:"nearest"})}else if(e.key==="Enter"){e.preventDefault();if(L[ddI])brPick(+L[ddI].dataset.b)}else if(e.key==="Escape")$("ckdd").hidden=true};
+$("ckdd").onmousedown=e=>{const l=e.target.closest("li[data-b]");e.preventDefault();if(l)brPick(+l.dataset.b)};
+$("ckbr").onblur=()=>{$("ckdd").hidden=true;$("ckbr").value=Q.label};
+function ckUnit(u){ckU=u;$("cku").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.u===u))}
+function ageSet(){const v=$("ckage").value.replace(/\D/g,""),n=+v;let y="",m="";if(v!==""){if(ckU==="yr"){y=String(n)}else{y=String(Math.floor(n/12));m=n%12?String(n%12):""}}
+ Q.yr=y;Q.mo=m;if(+y>=1){Q.since="";Q.origin=""}Q.sel=[];ckRun()}
+$("ckage").oninput=()=>{if($("ckage").value!==$("ckage").value.replace(/\D/g,""))$("ckage").value=$("ckage").value.replace(/\D/g,"");ageSet()};
+$("ckage").onfocus=()=>$("ckage").select();
+$("cku").onclick=e=>{const b=e.target.closest("button");if(!b)return;ckUnit(b.dataset.u);ageSet()};
+$("ckclr").onclick=()=>{Q=Q0();ckSick=false;ckOpen={x:false,d:false};ckUnit("yr");$("ckbr").value="";$("ckage").value="";ckRun();$("ckbr").focus()};
+
+/* 계산하고 그리는 부분 */
+function ckNeed(){if(!Q.sp)return"br";if(Q.yr===""||(+Q.yr===0&&!Q.mo))return +Q.yr===0&&Q.yr!==""?"mo":"age";if(+Q.yr>26)return"big";if(Q.sp==="개"&&Q.kind!=="pure"&&!Q.wt)return"wt";if(+Q.yr<1&&!Q.since)return"since";return""}
+async function ckRun(){if(!CKX.fr)return;const n=++ckT;let r=null;if(!ckNeed()){try{r=await ckAsk(Q)}catch(e){if(n===ckT)$("ckout").innerHTML='<p class="ckr w">계산하지 못했습니다. 링크를 보내 안내해 주세요.</p>';return}}if(n!==ckT)return;ckR=r;if(r)Q.sel=r.sel;ckPaint()}
+const cp=(a,l,on,x)=>`<button class="cp${on?" on":""}" ${a}${x||""}>${esc(l)}</button>`;
+function ckPaint(){const r=ckR,nd=ckNeed(),rm=isRoom(),o=[];$("ckclr").hidden=!Q.sp&&Q.yr==="";
+ if(Q.sp==="개"&&Q.kind&&Q.kind!=="pure")o.push(`<div class="ckq"><span>다 자란 몸무게</span>${[["s","10kg 미만"],["m","10–25kg"],["l","25kg 이상"]].map(([k,l])=>cp(`data-s="wt:${k}"`,l,Q.wt===k)).join("")}</div>`);
+ if(Q.sp&&Q.yr!==""&&+Q.yr<1&&Q.mo){o.push(`<div class="ckq"><span>데려온 지</span>${[["2w","2주 이내"],["more","2주–3개월"],["old","3개월보다 전"]].map(([k,l])=>cp(`data-s="since:${k}"`,l,Q.since===k)).join("")}</div>`);o.push(`<div class="ckq"><span>데려온 곳 (모르면 그대로)</span>${[["shop","펫샵·보호소"],["home","가정 분양·그 밖"]].map(([k,l])=>cp(`data-s="origin:${k}"`,l,Q.origin===k)).join("")}</div>`)}
+ if(nd==="mo")o.push('<p class="mute" style="margin:10px 0 0">1살이 안 됐으면 \'개월\'을 누르고 개월 수를 넣어 주세요.</p>');
+ if(nd==="big")o.push('<p class="mute" style="margin:10px 0 0">나이를 다시 확인해 주세요.</p>');
+ if(!r){$("ckout").innerHTML=o.join("");ckBind();return}
+ const ag=+Q.yr>=1?Q.yr+"살":Q.mo+"개월";o.push(`<p class="ckt"><b>${esc(Q.label)} · ${ag}</b> &nbsp;${esc(r.stl)}</p>`);
+ if(ckSick){const em=CKX.rdy.EMG.filter(e=>!e[2]||e[2]===(Q.sp==="개"?"d":"c"));
+  o.push(`<div class="ckr w"><p><b>금액보다 진료 안내가 먼저입니다.</b></p><p>아래에 하나라도 해당하면 기다리지 말고 바로 오시라고 안내해 주세요.</p><ul class="emu">${em.map(e=>`<li>${esc(e[1])}</li>`).join("")}</ul></div><div class="ckr a"><p><b>해당하지 않으면</b></p><p>갑자기 생겼거나 심해지는 변화는 진료로 잡아 드립니다. 건강검진은 결과가 일주일쯤 뒤에 나와, 당일에 원인을 찾기 어렵습니다.</p><p>가벼운 변화이고 검진을 원하시면 링크를 보내 드립니다. 변화를 고르시면 검사에 반영됩니다.</p></div>`)}
+ else{
+  const base=r.items.filter(i=>i.g==="base"),rec=r.items.filter(i=>i.g==="rec"),con=r.items.filter(i=>i.g==="con"),on=i=>Q.sel.includes(i.id),dm=Q.hist.length+Q.med.length;
+  o.push(`<div class="ckp"><span>기본 구성</span><b>${won2(r.lo)}</b></div><p class="ckn">${base.map(i=>`<i>${esc(nmx(i))}</i>`).join(" · ")}</p>`);
+  if(rm){const w=base.filter(i=>i.sp);if(w.length)o.push(`<ul class="ckw">${w.map(i=>`<li><p><b>${esc(nmx(i))}</b> · ${esc(i.why)}</p></li>`).join("")}</ul>`)}
+  if(rec.length){o.push(`<div class="ckp o"><span>함께 권함까지</span><b>${won2(r.hi)}</b></div>`);
+   const c=i=>cp(`data-x="${i.id}"`,nmx(i),on(i),i.ask?" disabled":"");
+   o.push(rm?`<ul class="ckw">${rec.map(i=>`<li>${c(i)}<p>${esc(i.why)}</p></li>`).join("")}</ul>`:`<div class="ckc">${rec.map(c).join("")}</div>`)}
+  if(Q.sel.length)o.push(`<div class="ckp s"><span>고른 대로</span><b>${won2(r.tot)}</b><em>기본 구성보다 +${won2(r.tot-r.lo)}</em><small>${Q.sel.map(k=>[...r.items,...r.xl].find(i=>i.id===k)).filter(Boolean).map(i=>esc(nmx(i))).join(", ")} 더함</small></div>`);
+  o.push(`<div class="ckr${r.fast==="ask"?" w":""}">${r.fast==="ask"?(rm?"<p><b>8시간 금식 대상이 아닙니다.</b> 식사와 약 시간을 따로 정합니다.</p>":"<p><b>금식을 안내하지 마세요.</b> 식사와 약은 날짜를 정할 때 원장님이 정합니다.</p>"):r.fast==="no"?"<p><b>금식 없음</b> · 평소처럼 먹이고 오시면 됩니다.</p>":"<p><b>8시간 금식</b> · 물은 마셔도 됩니다.</p>"+(dm&&!rm?"<p>먹는 약이 있으면 먹이는 방법은 날짜를 정할 때 원장님께 확인합니다.</p>":"")}<p>${r.st==="adopt"?"진료 시간 중 편한 때 내원":"오전 9시 30분에 맡기고 오후 2시쯤 데려감"}</p></div>`);
+  if(dm&&(!rm||con.length))o.push(`<div class="ckr a">${rm?"":"<p>병이나 약이 있으면 진찰 뒤 검사와 금액이 달라질 수 있다고 함께 말씀드려 주세요.</p>"}${con.length?`<p>진료 때 정할 검사: ${con.map(i=>esc(nmx(i))).join(", ")}</p>`:""}</div>`);
+  const ex=[...con,...r.xl];
+  o.push(`<details data-d="d"${ckOpen.d?" open":""}><summary>병·약·예방약 넣기${dm+(Q.gap?1:0)?` (${dm+(Q.gap?1:0)})`:""}</summary><div class="ckb" style="margin-top:9px"><input type="text" id="ckdz" placeholder="병이나 약 이름 (신장병, 쿠싱, 심장약)" autocomplete="off" spellcheck="false"><ul class="dd" id="ckdz2" hidden></ul></div><div class="ckc">${[...Q.hist,...Q.med].map(k=>{const d=DM.find(x=>x.id===k&&(Q.hist.includes(k)&&x.t==="hist"||Q.med.includes(k)&&x.t==="med"));return cp(`data-rm="${d.t}:${k}"`,d.l+" ✕",true)}).join("")}${cp('data-gap="1"',"예방약을 거른 달이 있음",Q.gap)}</div></details>`);
+  o.push(`<details data-d="x"${ckOpen.x?" open":""}><summary>따로 물어보신 검사 더해 보기</summary><p class="mute" style="margin:8px 0 0">금액만 참고로 봅니다. 필요한지는 진료 때 정합니다.</p><div class="ckc">${ex.map(i=>cp(`data-x="${i.id}"`,nmx(i)+(i.ask?" · 진료 때 상의":""),on(i),i.ask?" disabled":"")).join("")}</div></details>`)}
+ o.push(`<button class="sick${ckSick?" on":""}" data-sick="1">${ckSick?"금액으로 돌아가기":"지금 아픈 곳이 있다고 하면"}</button>`);
+ $("ckout").innerHTML=o.join("");ckBind()}
+function dzShow(q,e){const s=cut(DM,nz(q),e),b=$("ckdz2");if(s&&/종양|암|혹|멍울/.test(s)){b.innerHTML='<li class="no">종양은 위치와 조직검사 결과에 따라 검사가 달라집니다. 금액 대신 진료로 안내해 주세요.</li>';b.hidden=false;return}
+ const L=DM.filter(d=>(!d.s||d.s===Q.sp)&&!(d.t==="hist"?Q.hist:Q.med).includes(d.id)&&(!s||d.k.includes(s)));
+ b.innerHTML=L.length?L.map((d,i)=>`<li data-m="${d.t}:${d.id}" class="${i?"":"on"}">${esc(d.l)}<small>${d.t==="hist"?"병":d.inj?"주사":"약"}</small></li>`).join(""):'<li class="no">목록에 없습니다. 기본 구성 금액만 말씀드리고, 병명이나 약봉투를 확인한 뒤 달라질 수 있다고 안내해 주세요.</li>';b.hidden=false}
+function dzPick(v){const [t,k]=v.split(":");if(!Q[t].includes(k))Q[t].push(k);ckOpen.d=true;ckRun()}
+function ckBind(){const w=$("ckout");w.querySelectorAll("details[data-d]").forEach(d=>d.ontoggle=()=>{ckOpen[d.dataset.d]=d.open});
+ const i=$("ckdz");if(!i)return;let at=0;i.onfocus=()=>{at=0;dzShow(i.value)};i.oninput=e=>{at=0;dzShow(i.value,e)};i.onblur=()=>{$("ckdz2")&&($("ckdz2").hidden=true)};
+ i.onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;const L=[...$("ckdz2").querySelectorAll("li[data-m]")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!L.length)return;at=(at+(e.key==="ArrowDown"?1:L.length-1))%L.length;L.forEach((l,j)=>l.classList.toggle("on",j===at));L[at].scrollIntoView({block:"nearest"})}else if(e.key==="Enter"){e.preventDefault();if(L[at])dzPick(L[at].dataset.m)}else if(e.key==="Escape")$("ckdz2").hidden=true};
+ $("ckdz2").onmousedown=e=>{e.preventDefault();const l=e.target.closest("li[data-m]");if(l)dzPick(l.dataset.m)}}
+$("ckout").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+ if(d.s){const [k,v]=d.s.split(":");Q[k]=k==="origin"&&Q[k]===v?"":v;Q.sel=[];ckRun()}
+ else if(d.x){Q.sel=Q.sel.includes(d.x)?Q.sel.filter(i=>i!==d.x):[...Q.sel,d.x];ckRun()}
+ else if(d.rm){const [t,k]=d.rm.split(":");Q[t]=Q[t].filter(x=>x!==k);ckRun()}
+ else if(d.gap){Q.gap=!Q.gap;ckRun()}
+ else if(d.sick){ckSick=!ckSick;ckPaint()}};
+
+/* 진료실 보기 */
+function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수 보기":"진료실 보기";$("hdt").textContent=on?"브라운동물병원 진료실":"브라운동물병원 접수"}
+$("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room();ckPaint()};room();
+let timers=[];
+function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();ckLoad();
+ timers.forEach(clearInterval);timers=[setInterval(poll,30000),setInterval(loadApps,60000),setInterval(loadLinks,300000),setInterval(ckFresh,3600000)]}
+addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+PIN?start():askPin();
+</script>
+</body>
+</html>
