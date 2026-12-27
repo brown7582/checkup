@@ -209,9 +209,9 @@ $("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
  $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
-/* 이름·나이·성별. 문진표는 요약 글의 "콩이 강아지 6y SF" 줄에서, 안내문은 "강아지 · 만 6세 · 말티즈 · 암컷 (중성화)"에서 꺼낸다 */
+/* 이름·나이·성별. 문진표는 요약 첫 줄 "[피부 문진표] 콩이 6y SF · 12/27 11:06"에서(12/27까지의 옛 요약과 아이패드 평가는 "콩이 강아지 6y SF" 줄에서), 안내문은 "강아지 · 만 6세 · 말티즈 · 암컷 (중성화)"에서 꺼낸다 */
 function sigM(r){if(r._s)return r._s;const P=String(r.who||"").split("/"),sp=/^(강아지|고양이)$/.test(P[0])?P.shift():"",old=P.length&&/^\d+(살|개월)$/.test(P[P.length-1])?P.pop():"",nm=P.join("/").trim();
- let ag="",sx="";for(const l of String(r.text||"").split("\n").slice(0,14).map(x=>x.replace(/\s+/g," "))){const h=[nm.replace(/\s+/g," "),sp].filter(Boolean).join(" ");if(!h||!l.startsWith(h))continue;const m=/^\s*((?:\d+y)?(?: ?\d+mo)?)\s*(CM|SF|M|F)?(?= ·|\s*$)/.exec(l.slice(h.length));if(m&&(m[1]||m[2])){ag=m[1].trim();sx=m[2]||"";break}}
+ let ag="",sx="";const n1=nm.replace(/\s+/g," ");for(let l of String(r.text||"").split("\n").slice(0,14).map(x=>x.replace(/\s+/g," "))){const nw=/^\[[^\]]*(?:문진표|평가)\] /.exec(l),h=nw?n1:[n1,sp].filter(Boolean).join(" ");if(nw)l=l.slice(nw[0].length);if((!h&&!nw)||!l.startsWith(h))continue;const m=/^\s*((?:\d+y)?(?: ?\d+mo)?)\s*(CM|SF|M|F)?(?= ·|\s*$)/.exec(l.slice(h.length));if(m&&(m[1]||m[2])){ag=m[1].trim();sx=m[2]||"";break}}
  if(!ag&&old)ag=old.replace("살","y").replace("개월","mo");return r._s={nm:nm||"이름 없음",sp,sg:[ag,sx].filter(Boolean).join(" ")}}
 function sigA(a){if(a._s)return a._s;const t=String(a.info||""),sp=/고양이/.test(t)?"고양이":/^(개|강아지)( |$)/.test(t)?"강아지":"",y=/(\d+)\s*(?:세|살)/.exec(t),m=/(\d+)\s*개월/.exec(t),x=/(암컷|수컷)(\s*\(중성화\))?/.exec(t),yy=y?+y[1]:0,mm=m?+m[1]:0;
  return a._s={nm:a.pet||"이름 없음",sp,sg:[[yy?yy+"y":"",mm?mm+"mo":""].filter(Boolean).join(" "),x?(x[1]==="암컷"?(x[2]?"SF":"F"):(x[2]?"CM":"M")):""].filter(Boolean).join(" ")}}
@@ -223,6 +223,9 @@ const moreBtn=(id,open,n,t)=>{const b=$(id);b.hidden=!n;b.textContent=open?"접�
 function mjTop(all){const nw=new Set([...rows].sort((a,b)=>b.id-a.id).slice(0,LN).map(r=>r.id));return all.filter(r=>nw.has(r.id)||(prio(r)&&!seen[r.id]))}
 function sorted(){return rows.map((r,i)=>[r,i]).sort((a,b)=>{const pa=prio(a[0]),pb=prio(b[0]);return (pa?pa.n:9)-(pb?pb.n:9)||a[1]-b[1]}).map(x=>x[0])}
 function unseen(){return rows.filter(r=>!seen[r.id])}
+/* 건강검진 문진: 시트가 맨 위에 붙이는 "검진 안내 앱 기록 …"을 첫 줄 "[건강검진 문진표] …" 아래로 옮긴다 */
+function hqOrd(r){const K="[건강검진 문진표]",t=String(r.text||""),i=t.indexOf("\n\n"+K);if(i>0){const R=t.slice(i+2).split("\n");r.text=[R[0],t.slice(0,i),...R.slice(1)].join("\n")}
+ const h=String(r.html||""),D='<div style="font-weight:700">'+K,k=h.indexOf(D);if(k>0){const e=h.indexOf("</div>",k)+6;r.html=h.slice(k,e)+h.slice(0,k).replace("margin:0 0 8px","margin:4px 0 0")+h.slice(e)}return r}
 const wait=new Set();
 async function sendDone(id){wait.add(id);try{await api(MJ,{act:"done",id});wait.delete(id)}catch(e){}}
 function badge(){const u=unseen().length+aps.filter(apNew).length;document.title=(u?"("+u+") ":"")+"브라운 PC앱";
@@ -281,7 +284,7 @@ async function poll(){lastP=Date.now();const today=new Date().toDateString();if(
  try{const r=await api(MJ,{act:"today"});
  if(r.ok===false&&r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.");return}
  if(!r.ok)throw 0;status(true);link(true);
- const fresh=r.rows.filter(x=>!told.has(x.id)&&!seen[x.id]&&!x.dn);r.rows.forEach(x=>told.add(x.id));
+ r.rows.forEach(hqOrd);const fresh=r.rows.filter(x=>!told.has(x.id)&&!seen[x.id]&&!x.dn);r.rows.forEach(x=>told.add(x.id));
  rows=r.rows;{let ch=0;rows.forEach(x=>{if(x.dn&&!seen[x.id]){seen[x.id]=1;ch=1}});if(ch)LS.s("pc_done",JSON.stringify(seen))}[...wait].forEach(sendDone);
  if(first){first=false}else fresh.slice().reverse().forEach(notify);
  paint()}catch(e){status(false);link(false)}}
@@ -303,8 +306,9 @@ function openAp(id){const a=aps.find(x=>x.id===id);if(!a)return;(apSeen=apSeen||
  const sec=(t,v)=>v&&String(v).trim()?`<div style="margin-top:7px;line-height:1.55"><div style="color:#7d8a90;font-size:12.5px">[${t}]</div>`+String(v).trim().split("\n").map(l=>l.trim()?`<div style="${apLv(l)}">${esc(l)}</div>`:"<div><br></div>").join("")+"</div>":"";
  /* 복사할 때만: '할 일'에 다시 나오는 줄은 '진찰 전 확인'과 '준비·검체'에서 뺀다. 화면은 그대로 둔다 (12/27 22:04 원장) */
  const cl=String(a.chart||"").split("\n"),t0=cl.indexOf("할 일"),t1=cl.indexOf("기본 구성 외 추가 항목"),td=new Set(t0<0?[]:cl.slice(t0+1,t1<0?undefined:t1).map(l=>l.replace(/^□ /,"").trim()).filter(Boolean)),once=v=>String(v||"").split("\n").filter(l=>!td.has(l.trim())).join("\n").trim();
- const mk=(jin,prep)=>`<div style="color:#7d8a90;font-size:12px">${esc(a.day)} ${esc(a.at)} 작성 · 안내문 번호 ${esc(a.no)} · 건강검진 안내문${a.prev?" (이후 다시 작성함)":""}</div><div style="font-weight:700;margin:3px 0 2px">${esc([g.nm,g.sp,g.sg].filter(Boolean).join(" ")+(br?" · "+br:""))}</div><div>보호자 ${esc(a.owner)} (뒤 ${esc(a.ph)}) · ${esc(a.plan)} · 예상 ${esc(won(a.cost))}</div>${sec("보호자 요청",a.req)}${sec("진찰 전 확인",jin)}${sec("준비·검체",prep)}${sec("차트용 요약",a.chart)}`,view=mk(a.jin,a.prep),oj=once(a.jin),op=once(a.prep),html=mk(oj,op);
- const text=[`${a.pet} · ${a.info}`,`보호자 ${a.owner} · 뒤 ${a.ph} · 안내문 번호 ${a.no}`,`${a.plan} · 예상 ${won(a.cost)}`,a.req&&"[보호자 요청]\n"+a.req,oj&&"[진찰 전 확인]\n"+oj,op&&"[준비·검체]\n"+op,a.chart&&"[차트용 요약]\n"+a.chart].filter(Boolean).join("\n\n");
+ const dt=String(a.day)+" "+a.at,l1=`[건강검진 안내문] ${[g.nm,g.sg].filter(Boolean).join(" ")} · ${dt}`,l2=ph=>[br,"보호자 "+a.owner+(ph?" (뒤 "+a.ph+")":""),"안내문 번호 "+a.no+(a.prev?" (이후 다시 작성함)":"")].filter(Boolean).join(" · "),l3=a.plan+" · 예상 "+won(a.cost);
+ const mk=(jin,prep,ph)=>`<div style="font-weight:700">${esc(l1)}</div><div>${esc(l2(ph))}</div><div>${esc(l3)}</div>${sec("보호자 요청",a.req)}${sec("진찰 전 확인",jin)}${sec("준비·검체",prep)}${sec("차트용 요약",a.chart)}`,view=mk(a.jin,a.prep,1),oj=once(a.jin),op=once(a.prep),html=mk(oj,op);
+ const text=[[l1,l2(0),l3].join("\n"),a.req&&"[보호자 요청]\n"+a.req,oj&&"[진찰 전 확인]\n"+oj,op&&"[준비·검체]\n"+op,a.chart&&"[차트용 요약]\n"+a.chart].filter(Boolean).join("\n\n");
  cur={id:a.id,at:a.day+" "+a.at,kind:"건강검진 안내문",who:a.pet,text,html,ph:[]};
  $("dt").textContent=`${a.day} ${a.at} · 건강검진 안내문 · ${sigT(sigA(a))}`;$("db").innerHTML=view;$("dlg").style.display="flex"}
 async function loadApps(){try{const r=await api(CK,{act:"apps"});if(!r||!r.ok||!Array.isArray(r.rows)){if(!aps.length)$("ap").innerHTML='<li class="mute" style="border:0;cursor:default">안내문 목록을 불러오지 못했습니다.</li>';return}const nw=apTold?r.rows.filter(a=>!apTold.has(a.id)&&!a.prev&&!(apSeen||{})[a.id]):[];apTold=apTold||new Set();r.rows.forEach(a=>apTold.add(a.id));aps=r.rows;if(aps.length){const had=apSeen;apSeen=Object.fromEntries(aps.filter(a=>had?had[a.id]:!a.today).map(a=>[a.id,1]));LS.s("pc_apseen",JSON.stringify(apSeen))}nw.reverse().forEach(notifyAp);apPaint()}catch(e){}}
