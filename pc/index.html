@@ -130,6 +130,15 @@ body.room main{grid-template-areas:"ck" "mj" "ap";grid-template-rows:none}
 .evr{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f4f8f8}.evr p{margin:0;font-size:12.5px;color:var(--mute)}
 .more{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--brand);border-radius:10px;padding:9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.more:hover{background:var(--soft)}.more[hidden]{display:none}
 #lkd{margin-top:12px}#lkd summary{cursor:pointer;font-size:13.5px;color:var(--mute)}#lkd ul{margin-top:8px}
+#sdcard{grid-area:sd;word-break:keep-all}#sdq{padding:9px 11px;font-size:14px}
+#sdt{display:flex;flex-wrap:wrap;gap:2px 4px;margin:10px 0 9px;border-bottom:1px solid var(--line)}#sdt button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 6px 8px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}#sdt button.on{color:var(--brand);font-weight:700;border-color:var(--brand)}
+#sdl{display:flex;flex-wrap:wrap;gap:7px}#sdl .mute{padding:4px 2px}
+#sdr{margin-top:12px;background:var(--soft);border-radius:10px;padding:11px 12px}#sdr pre{white-space:pre-wrap;word-break:break-all;margin:0 0 7px;font-family:inherit;font-size:14px;line-height:1.55}#sdr p{margin:0 0 9px;color:var(--brand);font-weight:700;font-size:13.5px}#sdr .sb{border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-right:6px}
+main{grid-template-areas:"lk mj" "sd mj" "ck mj" "ap mj";grid-template-rows:auto auto auto 1fr}
+body.room main{grid-template-areas:"ck" "mj" "sd" "ap";grid-template-rows:none}
+@media(min-width:1240px){main{grid-template-areas:"lk ck mj" "sd ck mj" "ap ck mj";grid-template-rows:auto auto 1fr}}
+@media(min-width:1040px){body.room main{grid-template-areas:"mj ck" "sd ck" "ap ck";grid-template-rows:auto auto 1fr}}
+@media(max-width:760px){main{grid-template-areas:"lk" "sd" "ck" "mj" "ap";grid-template-rows:none}}
 </style>
 </head>
 <body>
@@ -161,6 +170,13 @@ body.room main{grid-template-areas:"ck" "mj" "ap";grid-template-rows:none}
   <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
   <div id="res"><pre id="msg"></pre><span class="ok" id="okm"></span> <button class="btn o" id="again" style="flex:none;padding:6px 12px;font-size:13px;margin-left:6px">다시 복사</button></div>
   <details id="lkd"><summary>최근 만든 링크 보기</summary><ul id="links"><li class="mute">불러오는 중</li></ul></details>
+ </section>
+ <section class="card" id="sdcard">
+  <h2>SMS 안내문 링크 <span class="mute">· 누르면 문자 문구가 복사됩니다</span></h2>
+  <input type="text" id="sdq" placeholder="안내문 찾기 (링웜, 중성화, 약)" autocomplete="off" spellcheck="false" aria-label="안내문 찾기">
+  <div id="sdt"></div>
+  <div id="sdl"><span class="mute">불러오는 중</span></div>
+  <div id="sdr" hidden><pre id="sdm"></pre><p id="sdo"></p><button class="sb" id="sdc">다시 복사</button><button class="sb" id="sdv">화면 보기</button></div>
  </section>
  <section class="card" id="mjcard">
   <h2>오늘 들어온 문진표<span class="dotk"><i></i>복사 전</span></h2>
@@ -498,12 +514,33 @@ $("ckout").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
  else if(d.gap){Q.gap=!Q.gap;ckRun()}
  else if(d.sick){ckSick=!ckSick;ckPaint()}};
 
+/* SMS 안내문 링크: 목록은 munjin/a/list.json에서 받아 온다(안내문이 늘어도 이 앱은 고치지 않는다). 주소는 고정이고 기한이 없다 */
+const SDU="https://brown7582.github.io/munjin/a/";let sdA=[],sdS=[],sdTab="",sdMsg="",sdUrl="",sdNew=true;
+/* 최근 사용: 이 PC에서 마지막으로 보낸 것부터 다섯 개. 고른 채 다른 창(차트)으로 갈 때 기록하므로, 눌렀다가 바로 뺀 것은 남지 않는다 */
+const sdF="최근 사용",sdRec=()=>{try{return JSON.parse(LS.g("pc_sdr")||"[]").map(n=>sdA.find(x=>x.n===n)).filter(Boolean).slice(0,5)}catch(e){return []}};
+function sdPaint(){const q=$("sdq").value.replace(/\s/g,"").toLowerCase(),gs=[sdF,...new Set(sdA.map(x=>x.g))];if(!gs.includes(sdTab))sdTab=sdA.length&&!sdRec().length?sdA[0].g:sdF;
+ $("sdt").hidden=!!q;$("sdt").innerHTML=gs.map(g=>`<button data-g="${esc(g)}"${g===sdTab?' class="on"':""}>${esc(g)}</button>`).join("");
+ const r=q?sdA.filter(x=>(x.g+x.b+x.t+(x.k||"")).replace(/\s/g,"").toLowerCase().includes(q)):sdTab===sdF?sdRec():sdA.filter(x=>x.g===sdTab);
+ $("sdl").innerHTML=r.length?r.map(x=>`<button class="cp${!sdNew&&sdS.includes(x.n)?" on":""}" data-n="${x.n}">${esc(x.b)}</button>`).join(""):'<span class="mute">'+(sdA.length?(q?"맞는 안내문이 없습니다.":"아직 보낸 안내문이 없습니다. 보낸 것부터 다섯 개까지 여기에 보입니다."):"안내문 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.")+"</span>"}
+async function sdPut(){if(!sdS.length){$("sdr").hidden=true;return}const p=sdS.map(n=>sdA.find(x=>x.n===n));sdUrl=SDU+"?"+sdS.join(".");
+ sdMsg="브라운동물병원 "+(p.length>1?"안내문 "+p.length+"건":p[0].t)+"\n"+sdUrl;$("sdm").textContent=sdMsg;$("sdr").hidden=false;const ok=await copy(sdMsg);
+ $("sdo").textContent=(ok?"복사했습니다":"위 문구를 직접 복사해 주세요")+" · "+p.map(x=>x.b).join(", ")+" ("+bytes(sdMsg)+"바이트)"}
+$("sdt").onclick=e=>{const g=e.target.dataset.g;if(g){sdTab=g;sdPaint()}};$("sdq").oninput=sdPaint;
+$("sdl").onclick=e=>{const n=+e.target.dataset.n;if(!n)return;if(sdNew){sdS=[];sdNew=false}
+ if(sdS.includes(n))sdS=sdS.filter(x=>x!==n);else{if(sdS.length>=5){$("sdo").textContent="한 번에 다섯 개까지 묶을 수 있습니다.";return}sdS.push(n)}
+ $("sdl").querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("on",sdS.includes(+b.dataset.n)));sdPut()};
+$("sdc").onclick=async()=>{$("sdo").textContent=(await copy(sdMsg))?"다시 복사했습니다 ("+bytes(sdMsg)+"바이트)":"위 문구를 직접 복사해 주세요"};
+$("sdv").onclick=()=>open(sdUrl,"_blank","noopener");
+/* 다른 창(차트)에 다녀오면 다음 보호자로 보고, 고른 것을 비운 채 새로 시작한다 */
+addEventListener("blur",()=>{if(sdNew||!sdS.length)return;const r=[...sdS].reverse();LS.s("pc_sdr",JSON.stringify([...r,...sdRec().map(x=>x.n).filter(n=>!r.includes(n))].slice(0,5)));sdNew=true;sdPaint()});
+async function sdLoad(){try{const r=await fetch(SDU+"list.json",{cache:"no-cache"});if(!r.ok)throw 0;sdA=await r.json();LS.s("pc_sd",JSON.stringify(sdA))}catch(e){if(!sdA.length)try{sdA=JSON.parse(LS.g("pc_sd")||"[]")}catch(_){}}if(sdNew)sdPaint()}
+
 /* 진료실 보기 */
 function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수 보기":"진료실 보기";$("hdt").textContent=on?"브라운동물병원 진료실":"브라운동물병원 접수"}
 $("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room();ckPaint()};room();
 let timers=[];
-function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();ckLoad();
- timers.forEach(clearInterval);tick();timers=[setInterval(loadLinks,300000),setInterval(ckFresh,3600000)]}
+function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();ckLoad();sdLoad();
+ timers.forEach(clearInterval);tick();timers=[setInterval(loadLinks,300000),setInterval(ckFresh,3600000),setInterval(sdLoad,3600000)]}
 addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 PIN?start():askPin();
