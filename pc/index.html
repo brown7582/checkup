@@ -127,6 +127,7 @@ body.room main{grid-template-areas:"ck" "mj" "ap";grid-template-rows:none}
 @media(min-width:1040px){body.room main{max-width:1240px;grid-template-columns:1fr 1fr;grid-template-areas:"mj ck" "ap ck";grid-template-rows:auto 1fr}}
 @media(max-width:760px){main{grid-template-areas:"lk" "ck" "mj" "ap";grid-template-rows:none}}
 #ckcard{word-break:keep-all;overflow-wrap:anywhere}
+.evr{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f4f8f8}.evr p{margin:0;font-size:12.5px;color:var(--mute)}
 .more{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;color:var(--brand);border-radius:10px;padding:9px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.more:hover{background:var(--soft)}.more[hidden]{display:none}
 #lkd{margin-top:12px}#lkd summary{cursor:pointer;font-size:13.5px;color:var(--mute)}#lkd ul{margin-top:8px}
 </style>
@@ -226,17 +227,57 @@ function unseen(){return rows.filter(r=>!seen[r.id])}
 /* 건강검진 문진: 시트가 맨 위에 붙이는 "검진 안내 앱 기록 …"을 첫 줄 "[건강검진 문진표] …" 아래로 옮긴다 */
 function hqOrd(r){const K="[건강검진 문진표]",t=String(r.text||""),i=t.indexOf("\n\n"+K);if(i>0){const R=t.slice(i+2).split("\n");r.text=[R[0],t.slice(0,i),...R.slice(1)].join("\n")}
  const h=String(r.html||""),D='<div style="font-weight:700">'+K,k=h.indexOf(D);if(k>0){const e=h.indexOf("</div>",k)+6;r.html=h.slice(k,e)+h.slice(0,k).replace("margin:0 0 8px","margin:4px 0 0")+h.slice(e)}return r}
+/* 진료실 아이패드 평가 3종: 같은 환자번호의 지난 평가와 비교하고, 복사할 때는 [점수 해석]을 뺀다 (2026-12-28 원장).
+   r.ev·r.hist는 시트의 Desk.gs가 '평가' 탭(3년 보관)에서 찾아 준다. 개 CBPI: PSS 1점 이상과 PIS 2점 이상 감소(Brown 2013), 고양이 CSOM: 2점 이상 감소하고 나빠진 행동 없음(Gruen 2021) */
+const EVK=["관절 통증","삶의 질","인지기능"],evNm=s=>String(s||"").replace(/\s+/g,""),r1=v=>Math.round(v*10)/10,sg=v=>(v>0?"+":v<0?"-":"±")+Math.abs(v),f1=v=>Number(v).toFixed(1);
+function evDay(t,y){const d=new Date(t);return (y?d.getFullYear()+"/":"")+(d.getMonth()+1)+"/"+d.getDate()}
+function evCmp(r){if(r._c!==undefined)return r._c;return r._c=EVK.includes(r.kind)&&r.ev?evMake(r):null}
+function evMake(r){const c=r.ev.sc,H=r.hist||[],S=H.filter(h=>evNm(h.nm)===evNm(r.ev.nm)&&h.sp===r.ev.sp),no=r.ev.no;
+ if(!S.length)return H.length?{no,warn:`환자번호 ${no}에 다른 아이(${[...new Set(H.map(h=>h.nm+" · "+h.sp))].slice(-2).join(", ")})의 평가가 있습니다. 번호를 확인해 주세요. 점수는 비교하지 않았습니다.`}:{no,first:1};
+ const P=S[S.length-1],p=P.sc,L=[],yr=r.id-S[0].ts>3e10,dy=t=>evDay(t,yr),gap=Math.round((new Date(r.id).setHours(0,0,0,0)-new Date(P.ts).setHours(0,0,0,0))/864e5);
+ const ds=(a,b)=>`${a}→${b} (${sg(r1(b-a))})`,flow=f=>{if(S.length>1)L.push([`흐름: ${[...S.slice(-4),{ts:r.id,sc:c}].map(h=>dy(h.ts)+" "+f(h.sc)).join(" → ")}`,0])};
+ if(r.kind==="관절 통증"){
+  const B=c.inj?S.filter(h=>!h.sc.inj).pop():p.inj||c.trt===0?null:P,far=B&&B!==P;   // 반응 기준은 주사 전 마지막 점수와 견준다. 치료 없이 다시 잰 것이면 판정하지 않는다
+  if(r.ev.sp==="고양이"){
+   const same=(a,b)=>a.b.length===b.b.length&&a.b.every(x=>b.b.some(y=>evNm(y[0])===evNm(x[0]))),of=(s,n)=>s.b.find(y=>evNm(y[0])===evNm(n))[1];
+   const jd=h=>{const b=h.sc;if(b.t<5)return "시작 점수가 3–4점이라 반응 기준으로 판정할 수 없음";const w=c.b.filter(x=>x[1]>of(b,x[0])).map(x=>x[0]);return (b.t-c.t>=2&&!w.length?"반응 기준 충족":"반응 기준에 못 미침")+(w.length?` (나빠진 행동: ${w.join(", ")})`:"")+(b.t<7?" · 시작 점수가 7점 미만":"")};
+   if(same(c,p))L.push([`CSOM ${ds(p.t,c.t)}${B&&!far?", "+jd(B):""}`,1],[c.b.map(x=>`${x[0]} ${of(p,x[0])}→${x[1]}`).join(" · "),0]);
+   else L.push([`고른 행동이 달라 점수를 비교하지 않음 (지난번: ${p.b.map(x=>x[0]+" "+x[1]).join(", ")})`,1]);
+   if(far)L.push([same(c,B.sc)?`주사 전(${dy(B.ts)}) 대비: CSOM ${ds(B.sc.t,c.t)}, ${jd(B)}`:`주사 전(${dy(B.ts)})과 고른 행동이 달라 반응 기준은 판정하지 않음`,1]);
+   if(S.every(h=>same(c,h.sc)))flow(s=>s.t)}
+  else{
+   const two=(a,b)=>`PSS ${f1(a.p)}→${f1(b.p)} (${sg(r1(b.p-a.p))}) · PIS ${f1(a.q)}→${f1(b.q)} (${sg(r1(b.q-a.q))})`,jd=b=>b.p<1||b.q<2?"시작 점수가 낮아 반응 기준으로 판정하기 어려움":r1(b.p-c.p)>=1&&r1(b.q-c.q)>=2?"반응 기준 충족":"반응 기준에 못 미침";
+   L.push([two(p,c)+(B&&!far?", "+jd(p):""),1]);
+   if(far)L.push([`주사 전(${dy(B.ts)}) 대비: ${two(B.sc,c)}, ${jd(B.sc)}`,1]);
+   flow(s=>f1(s.p)+"/"+f1(s.q))}
+  if(c.inj&&!B)L.push(["주사 전 평가 기록이 없어 반응 기준은 판정하지 않음",0])}
+ else{const ST=["정상","경도","중등도","중증"],q=r.kind==="삶의 질",ch=c.d.map((x,i)=>[x[0],(p.d[i]||[])[1],x[1]]).filter(x=>x[1]!=null&&x[1]!==x[2]);
+  L.push([`총점 ${ds(p.t,c.t)}${c.s!=null&&p.s!=null&&c.s!==p.s?`, CADES ${ST[p.s]}→${ST[c.s]} 범위`:""}`,1]);
+  const g=(t,f)=>{const a=ch.filter(f);if(a.length)L.push([`${t}: ${a.map(x=>`${x[0]} ${x[1]}→${x[2]}`).join(" · ")}`,0])};
+  if(ch.length){g("나빠짐",x=>q?x[2]<x[1]:x[2]>x[1]);g("좋아짐",x=>q?x[2]>x[1]:x[2]<x[1])}else L.push(["영역별 점수는 지난번과 같음",0]);
+  flow(s=>s.t)}
+ return{no,h:`지난 평가와 비교] ${dy(P.ts)} → ${dy(r.id)} (${gap}일)`,L}}
+const EVG='<div style="margin-top:7px;line-height:1.55"><div style="color:#7d8a90;font-size:12.5px">[';
+function evView(r){if(!EVK.includes(r.kind))return null;const c=evCmp(r);let h=String(r.html||""),t=String(r.text||""),nt="";
+ if(c&&c.L){const g=EVG+esc(c.h)+"</div>"+c.L.map(([x,l])=>`<div style="${l?"font-weight:700":""}">${esc(x)}</div>`).join("")+"</div>",i=h.indexOf(EVG);h=i<0?g+h:h.slice(0,i)+g+h.slice(i);
+  const k=t.indexOf("\n\n["),b="\n\n["+c.h+"\n"+c.L.map(x=>x[0]).join("\n");t=k<0?t+b:t.slice(0,k)+b+t.slice(k)}
+ const a=h.indexOf(EVG+"점수 해석]"),z=a<0?-1:h.indexOf("</div></div>",a)+12,ref=a<0?"":h.slice(a,z),ch=a<0?h:h.slice(0,a)+h.slice(z);
+ const ct=t.replace(/\n\n\[점수 해석\]\n[\s\S]*?(?=\n\n)/,"").replace(/\n\n(?=\[(?!추가 문진))/g,"\n");
+ if(c)nt=c.warn?`<div class="ckr a" style="margin:0 0 10px">${esc(c.warn)}</div>`:`<p class="mute" style="margin:0 0 8px;font-size:13px">환자번호 ${esc(c.no)}${c.first?" · 이 번호의 첫 평가입니다":""}</p>`;
+ return{view:nt+ch+(ref?`<div class="evr"><p>아래는 화면에만 보이고 복사되지 않습니다</p>${ref}</div>`:""),html:ch,text:ct}}
 const wait=new Set();
 async function sendDone(id){wait.add(id);try{await api(MJ,{act:"done",id});wait.delete(id)}catch(e){}}
 function badge(){const u=unseen().length+aps.filter(apNew).length;document.title=(u?"("+u+") ":"")+"브라운 PC앱";
  try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}}
 function paint(){badge();
  const all=sorted(),top=mjTop(all),hid=all.filter(r=>!top.includes(r)),nu=hid.filter(r=>!seen[r.id]).length;moreBtn("mjm",mjOpen,hid.length,nu?" · 새로 온 것 "+nu+"건":"");
- $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${sigH(sigM(r))}<small>${esc(sigM(r).sp)}</small></span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
+ $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${sigH(sigM(r))}<small>${esc(sigM(r).sp)}</small></span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${rowTag(r)}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
  $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>openRow(+li.dataset.id))}
-function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;
+/* 목록에 붙는 작은 표시: 항생제 주사 희망(중성화), 지난 평가 있음·번호 확인(아이패드 평가) */
+function rowTag(r){const c=evCmp(r);return (/^항생제 주사 희망/m.test(r.text||"")?'<span class="phb">항생제 주사 희망</span>':"")+(c?c.warn?'<span class="pb c">환자번호 확인</span>':c.L?'<span class="phb">지난 평가 있음</span>':"":"")}
+function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;const ev=evView(cur);if(ev)cur={...cur,html:ev.html,text:ev.text};
  $("dt").textContent=cur.at+" · "+cur.kind+" · "+sigT(sigM(cur));
- $("db").innerHTML=cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
+ $("db").innerHTML=(ev&&ev.view)||cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
  phList();
  $("dlg").style.display="flex"}
 /* 사진 */
