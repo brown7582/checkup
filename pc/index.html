@@ -204,7 +204,10 @@ let PIN=LS.g("desk_pin")||"",rows=[],seen=JSON.parse(LS.g("pc_done")||"{}"),told
 function api(u,p){const q=Object.entries({...p,pin:PIN}).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
  return fetch(u+"?"+q,{cache:"no-store"}).then(r=>r.json())}
 function status(ok){const s=$("st");s.className=ok?"":"off";s.innerHTML="<i></i>"+(ok?"연결됨 · "+new Date().toTimeString().slice(0,5):"연결 안 됨 · 다시 시도 중")}
+/* 서식 포함 복사: 구글 시트 요약 창과 같은 방식(보이는 글을 골라 복사). 플러스벳은 이 방식으로 담긴 색만 받아들인다 */
+function copySel(html){const d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;width:700px;opacity:.01;user-select:text;pointer-events:none;z-index:-1;background:#fff;color:#1d2b30;font:14px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif";d.innerHTML=html;document.body.appendChild(d);const g=getSelection(),r=document.createRange();r.selectNodeContents(d);g.removeAllRanges();g.addRange(r);let ok=false;try{ok=document.execCommand("copy")}catch(_){}g.removeAllRanges();d.remove();return ok}
 async function copy(text,html){
+ if(html&&copySel(html))return true;
  try{if(html&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([text],{type:"text/plain"})})])}else{await navigator.clipboard.writeText(text)}return true}
  catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}t.remove();return ok}}
 /* 비밀번호 */
