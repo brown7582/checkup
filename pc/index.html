@@ -477,7 +477,7 @@ async function ckRun(){if(!CKX.fr)return;const n=++ckT;let r=null;if(!ckNeed()){
 const cp=(a,l,on,x)=>`<button class="cp${on?" on":""}" ${a}${x||""}>${esc(l)}</button>`;
 function ckPaint(){const r=ckR,nd=ckNeed(),rm=isRoom(),o=[];$("ckclr").hidden=!Q.sp&&Q.yr==="";
  if(Q.sp==="개"&&Q.kind&&Q.kind!=="pure")o.push(`<div class="ckq"><span>다 자란 몸무게</span>${[["s","10kg 미만"],["m","10–25kg"],["l","25kg 이상"]].map(([k,l])=>cp(`data-s="wt:${k}"`,l,Q.wt===k)).join("")}</div>`);
- if(Q.sp&&Q.yr!==""&&+Q.yr<1&&Q.mo){o.push(`<div class="ckq"><span>데려온 지</span>${[["2w","2주 이내"],["more","2주–3개월"],["old","3개월보다 전"]].map(([k,l])=>cp(`data-s="since:${k}"`,l,Q.since===k)).join("")}</div>`);o.push(`<div class="ckq"><span>데려온 곳 (모르면 그대로)</span>${[["shop","펫샵·보호소"],["home","가정 분양·그 밖"]].map(([k,l])=>cp(`data-s="origin:${k}"`,l,Q.origin===k)).join("")}</div>`)}
+ if(Q.sp&&Q.yr!==""&&+Q.yr<1&&Q.mo){o.push(`<div class="ckq"><span>데려온 지</span>${[["2w","2주 이내"],["more","2주–3개월"],["old","3개월 넘음"]].map(([k,l])=>cp(`data-s="since:${k}"`,l,Q.since===k)).join("")}</div>`);o.push(`<div class="ckq"><span>데려온 곳 (모르면 그대로)</span>${[["shop","펫샵·보호소"],["home","가정 분양·그 밖"]].map(([k,l])=>cp(`data-s="origin:${k}"`,l,Q.origin===k)).join("")}</div>`)}
  if(nd==="mo")o.push('<p class="mute" style="margin:10px 0 0">1살이 안 됐으면 \'개월\'을 누르고 개월 수를 넣어 주세요.</p>');
  if(nd==="big")o.push('<p class="mute" style="margin:10px 0 0">나이를 다시 확인해 주세요.</p>');
  if(!r){$("ckout").innerHTML=o.join("");ckBind();return}
