@@ -26,6 +26,7 @@ input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1.5px 
 .row{display:flex;gap:10px;margin-top:10px}
 .btn{flex:1;padding:13px 10px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
 .btn.o{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+#cpt{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{opacity:.5;cursor:default}
 #res{display:none;margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}
 #res pre{white-space:pre-wrap;word-break:break-all;margin:0 0 8px;font-family:inherit;font-size:14px;line-height:1.55}
@@ -191,7 +192,7 @@ body.room main{grid-template-areas:"ck" "mj" "sd" "ap";grid-template-rows:none}
  </section>
 </main>
 <div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
- <div class="ft"><button class="btn" id="cpr">서식 포함 복사</button><button class="btn o" id="cpt">글자만 복사</button></div></div></div>
+ <div class="ft"><button class="btn" id="cpr">서식 포함 복사 (차트 입력용)</button><button id="cpt">글자만 복사</button></div></div></div>
 <div id="lb"><div class="tb"><span id="lbt"></span><button id="lbs">저장</button><button id="lba">모두 저장</button><button id="lbx">닫기 ✕</button></div><div class="stg" id="lbg"><button class="nav pv" id="lbp" aria-label="이전 사진">‹</button><img id="lbi" alt=""><button class="nav nx" id="lbn" aria-label="다음 사진">›</button></div><div class="strip" id="lbr"></div><div class="hint">← → 넘기기 · 마우스 휠 확대 · Esc 닫기</div></div>
 <script>
 const CK="https://script.google.com/macros/s/AKfycby_C8YTZF-N-Mc8AD3B5-xKa1vgj-0pngxSmuydqSl9AH6tOTtytHWU6OWZz9trBTM5/exec";
@@ -326,7 +327,7 @@ addEventListener("keydown",e=>{if($("lb").style.display!=="flex")return;if(e.key
 $("lbg").addEventListener("wheel",e=>{e.preventDefault();const m=$("lbi"),r=m.getBoundingClientRect();LB.z=Math.min(5,Math.max(1,LB.z*(e.deltaY<0?1.2:1/1.2)));m.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;m.style.transform=LB.z>1?`scale(${LB.z.toFixed(2)})`:""},{passive:false});
 $("dx").onclick=()=>$("dlg").style.display="none";
 $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
-$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,c.html);$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사",1500)};
+$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,c.html);$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사 (차트 입력용)",1500)};
 $("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
 function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+sigT(sigM(r)),tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
 /* 크롬은 가려진 창의 시계를 1분에 한 번으로 늦춘다. 별도 일꾼(Worker)의 시계는 늦추지 않으므로 그 신호로 확인한다 */
