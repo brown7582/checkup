@@ -140,10 +140,16 @@ body.room main{grid-template-areas:"ck" "mj" "sd" "ap";grid-template-rows:none}
 @media(min-width:1240px){main{grid-template-areas:"lk ck mj" "sd ck mj" "ap ck mj";grid-template-rows:auto auto 1fr}}
 @media(min-width:1040px){body.room main{grid-template-areas:"mj ck" "sd ck" "ap ck";grid-template-rows:auto auto 1fr}}
 @media(max-width:760px){main{grid-template-areas:"lk" "sd" "ck" "mj" "ap";grid-template-rows:none}}
+/* 접수실에서는 받은 문진표·안내문을 보기만 한다(복사는 진료실, 12/29 원장) */
+body:not(.room) #dlg .ft{display:none}
+/* 접수실은 청록, 진료실은 남색. 단추·선·바탕까지 함께 바뀐다 */
+body.room{--brand:#2f4596;--soft:#e8ebf8;--bg:#e6e9f5;--line:#d5daea}
+body.room #mj li.new,body.room #mj li:hover,body.room #ap li:hover{background:#f3f5fd}
+#hdt{display:flex;align-items:center;gap:10px}#hdt i{font-style:normal;background:#fff;color:var(--brand);border-radius:8px;padding:3px 14px;font-size:21px;line-height:1.35}#hdt small{font-size:13.5px;font-weight:400;opacity:.9}
 </style>
 </head>
 <body>
-<header><b id="hdt">브라운동물병원 접수</b><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="tbtn">알림 시험</button><button id="rbtn">진료실 보기</button></header>
+<header><b id="hdt"><i>접수실</i><small>브라운동물병원</small></b><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="tbtn">알림 시험</button><button id="rbtn">진료실로 바꾸기</button></header>
 <div id="pinv" class="card" hidden>
  <h2>병원 비밀번호</h2>
  <p class="mute" style="margin:0 0 10px">처음 한 번만 넣으면 이 컴퓨터에 기억됩니다.</p>
@@ -180,7 +186,7 @@ body.room main{grid-template-areas:"ck" "mj" "sd" "ap";grid-template-rows:none}
   <div id="sdr" hidden><pre id="sdm"></pre><p id="sdo"></p><button class="sb" id="sdc">다시 복사</button><button class="sb" id="sdv">화면 보기</button></div>
  </section>
  <section class="card" id="mjcard">
-  <h2>오늘 들어온 문진표<span class="dotk"><i></i>복사 전</span></h2>
+  <h2>오늘 들어온 문진표<span class="dotk"><i></i><span id="mjk">복사 전</span></span></h2>
   <ul id="mj"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
   <button class="more" id="mjm" hidden></button>
  </section>
@@ -287,7 +293,7 @@ function evView(r){if(!EVK.includes(r.kind))return null;const c=evCmp(r);let h=S
  return{view:nt+ch+(ref?`<div class="evr"><p>아래는 화면에만 보이고 복사되지 않습니다</p>${ref}</div>`:""),html:ch,text:ct}}
 const wait=new Set();
 async function sendDone(id){wait.add(id);try{await api(MJ,{act:"done",id});wait.delete(id)}catch(e){}}
-function badge(){const u=unseen().length+aps.filter(apNew).length;document.title=(u?"("+u+") ":"")+"브라운 PC앱";
+function badge(){const u=unseen().length+aps.filter(apNew).length;document.title=(u?"("+u+") ":"")+(isRoom()?"진료실":"접수실")+" · 브라운 PC앱";
  try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}}
 function paint(){badge();
  const all=sorted(),top=mjTop(all),hid=all.filter(r=>!top.includes(r)),nu=hid.filter(r=>!seen[r.id]).length;moreBtn("mjm",mjOpen,hid.length,nu?" · 새로 온 것 "+nu+"건":"");
@@ -305,7 +311,7 @@ const PHC={};let LB={i:0,z:1};
 const isRoom=()=>document.body.classList.contains("room");
 async function phGet(id){if(PHC[id])return PHC[id];const r=await api(MJ,{act:"photo",id});if(!r||!r.ok)throw 0;return PHC[id]="data:"+(r.mime||"image/jpeg")+";base64,"+r.b64}
 function phList(){const ph=(cur&&cur.ph)||[];if(!ph.length)return;
- if(!isRoom()){$("db").insertAdjacentHTML("beforeend",`<div class="phs"><p>보호자가 올린 사진 ${ph.length}장 · 진료실 보기에서 볼 수 있습니다</p></div>`);return}
+ if(!isRoom()){$("db").insertAdjacentHTML("beforeend",`<div class="phs"><p>보호자가 올린 사진 ${ph.length}장 · 진료실 화면에서 볼 수 있습니다</p></div>`);return}
  $("db").insertAdjacentHTML("beforeend",`<div class="phs"><p>보호자가 올린 사진 ${ph.length}장 · 누르면 크게 보기</p>${ph.map((id,i)=>`<img data-i="${i}" alt="사진 ${i+1}">`).join("")}</div>`);
  $("db").querySelectorAll(".phs img").forEach(m=>{const i=+m.dataset.i,id=ph[i],c=cur;m.onclick=()=>lbOpen(i);phGet(id).then(u=>{if(cur===c)m.src=u}).catch(()=>{m.alt="불러오지 못함"})})}
 function who2(){return (cur.who.split("/")[1]||"사진").replace(/[\\/:*?"<>|\s]+/g,"")}
@@ -519,28 +525,31 @@ $("ckout").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retu
  else if(d.sick){ckSick=!ckSick;ckPaint()}};
 
 /* SMS 안내문 링크: 목록은 munjin/a/list.json에서 받아 온다(안내문이 늘어도 이 앱은 고치지 않는다). 주소는 고정이고 기한이 없다 */
-const SDU="https://brown7582.github.io/munjin/a/";let sdA=[],sdS=[],sdTab="",sdMsg="",sdUrl="",sdNew=true;
+const SDU="https://brown7582.github.io/munjin/a/";/* 비밀번호로 여는 안내문: 공개 목록(list.json)에는 없고, 하나만 따로 보낸다. 비밀번호는 보내는 달의 년월 네 자리 */
+const SDP=[{n:-1,g:"집 관리",b:"당뇨 급여량 · 강아지",t:"당뇨 급여 안내",u:"dm/",k:"당뇨병 인슐린 저혈당 혈당 사료 닭가슴살 w/d 글리코밸런스 CRD 비밀번호"}],sdPw=()=>new Date(Date.now()+324e5).toISOString().slice(2,7).replace("-",""),sdAdd=a=>{const i=a.findIndex(x=>x.n===30);return [...a.slice(0,i+1),...SDP,...a.slice(i+1)]};
+let sdA=[],sdS=[],sdTab="",sdMsg="",sdUrl="",sdNew=true;
 /* 최근 사용: 이 PC에서 마지막으로 보낸 것부터 다섯 개. 고른 채 다른 창(차트)으로 갈 때 기록하므로, 눌렀다가 바로 뺀 것은 남지 않는다 */
 const sdF="최근 사용",sdRec=()=>{try{return JSON.parse(LS.g("pc_sdr")||"[]").map(n=>sdA.find(x=>x.n===n)).filter(Boolean).slice(0,5)}catch(e){return []}};
 function sdPaint(){const q=$("sdq").value.replace(/\s/g,"").toLowerCase(),gs=[sdF,...new Set(sdA.map(x=>x.g))];if(!gs.includes(sdTab))sdTab=sdA.length&&!sdRec().length?sdA[0].g:sdF;
  $("sdt").hidden=!!q;$("sdt").innerHTML=gs.map(g=>`<button data-g="${esc(g)}"${g===sdTab?' class="on"':""}>${esc(g)}</button>`).join("");
  const r=q?sdA.filter(x=>(x.g+x.b+x.t+(x.k||"")).replace(/\s/g,"").toLowerCase().includes(q)):sdTab===sdF?sdRec():sdA.filter(x=>x.g===sdTab);
  $("sdl").innerHTML=r.length?r.map(x=>`<button class="cp${!sdNew&&sdS.includes(x.n)?" on":""}" data-n="${x.n}">${esc(x.b)}</button>`).join(""):'<span class="mute">'+(sdA.length?(q?"맞는 안내문이 없습니다.":"아직 보낸 안내문이 없습니다. 보낸 것부터 다섯 개까지 여기에 보입니다."):"안내문 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.")+"</span>"}
-async function sdPut(){if(!sdS.length){$("sdr").hidden=true;return}const p=sdS.map(n=>sdA.find(x=>x.n===n));sdUrl=SDU+"?"+sdS.join(".");
- sdMsg="브라운동물병원 "+(p.length>1?"안내문 "+p.length+"건":p[0].t)+"\n"+sdUrl;$("sdm").textContent=sdMsg;$("sdr").hidden=false;const ok=await copy(sdMsg);
+async function sdPut(){if(!sdS.length){$("sdr").hidden=true;return}const p=sdS.map(n=>sdA.find(x=>x.n===n));sdUrl=SDU+(p[0].u||"?"+sdS.join("."));
+ sdMsg="브라운동물병원 "+(p.length>1?"안내문 "+p.length+"건":p[0].t)+"\n"+sdUrl+(p[0].u?"\n비밀번호 "+sdPw():"");$("sdm").textContent=sdMsg;$("sdr").hidden=false;const ok=await copy(sdMsg);
  $("sdo").textContent=(ok?"복사했습니다":"위 문구를 직접 복사해 주세요")+" · "+p.map(x=>x.b).join(", ")+" ("+bytes(sdMsg)+"바이트)"}
 $("sdt").onclick=e=>{const g=e.target.dataset.g;if(g){sdTab=g;sdPaint()}};$("sdq").oninput=sdPaint;
 $("sdl").onclick=e=>{const n=+e.target.dataset.n;if(!n)return;if(sdNew){sdS=[];sdNew=false}
+ const alone=n<0||sdS.some(x=>x<0);if(alone&&!sdS.includes(n))sdS=[];
  if(sdS.includes(n))sdS=sdS.filter(x=>x!==n);else{if(sdS.length>=5){$("sdo").textContent="한 번에 다섯 개까지 묶을 수 있습니다.";return}sdS.push(n)}
  $("sdl").querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("on",sdS.includes(+b.dataset.n)));sdPut()};
 $("sdc").onclick=async()=>{$("sdo").textContent=(await copy(sdMsg))?"다시 복사했습니다 ("+bytes(sdMsg)+"바이트)":"위 문구를 직접 복사해 주세요"};
 $("sdv").onclick=()=>open(sdUrl,"_blank","noopener");
 /* 다른 창(차트)에 다녀오면 다음 보호자로 보고, 고른 것을 비운 채 새로 시작한다 */
 addEventListener("blur",()=>{if(sdNew||!sdS.length)return;const r=[...sdS].reverse();LS.s("pc_sdr",JSON.stringify([...r,...sdRec().map(x=>x.n).filter(n=>!r.includes(n))].slice(0,5)));sdNew=true;sdPaint()});
-async function sdLoad(){try{const r=await fetch(SDU+"list.json",{cache:"no-cache"});if(!r.ok)throw 0;sdA=await r.json();LS.s("pc_sd",JSON.stringify(sdA))}catch(e){if(!sdA.length)try{sdA=JSON.parse(LS.g("pc_sd")||"[]")}catch(_){}}if(sdNew)sdPaint()}
+async function sdLoad(){try{const r=await fetch(SDU+"list.json",{cache:"no-cache"});if(!r.ok)throw 0;const a=await r.json();LS.s("pc_sd",JSON.stringify(a));sdA=sdAdd(a)}catch(e){if(!sdA.length)try{const a=JSON.parse(LS.g("pc_sd")||"[]");if(a.length)sdA=sdAdd(a)}catch(_){}}if(sdNew)sdPaint()}
 
 /* 진료실 보기 */
-function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수 보기":"진료실 보기";$("hdt").textContent=on?"브라운동물병원 진료실":"브라운동물병원 접수"}
+function room(){const on=LS.g("desk_room")==="1";document.body.classList.toggle("room",on);$("rbtn").textContent=on?"접수실로 바꾸기":"진료실로 바꾸기";$("hdt").firstChild.textContent=on?"진료실":"접수실";$("mjk").textContent=on?"복사 전":"진료실에서 복사 전";document.querySelector("meta[name=theme-color]").content=on?"#2f4596":"#0f6b72";badge()}
 $("rbtn").onclick=()=>{LS.s("desk_room",LS.g("desk_room")==="1"?"0":"1");room();ckPaint()};room();
 let timers=[];
 function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadLinks();loadApps();ckLoad();sdLoad();
