@@ -170,6 +170,10 @@ main{padding-bottom:60px}
 #cht.mini{width:auto}#cht.mini #chln{padding:0 11px;height:26px}#cht.mini #chwho,#cht.mini #chmt,#cht.mini #chtx,#cht.mini #chfld{display:none}#cht.mini.new #chln .d{background:var(--warn)}
 #cht.v-dim #chtx,#cht.v-dim #chi{color:var(--cd)}#cht.v-open:not(.key) #chtx{visibility:hidden}
 #cht.t-g{background:#eceff1}#cht.t-d{background:#1f2427;--cw:#e9edef;--cm:#7f8a90;--ct:#c9d1d4;--cd:#4a545a}#cht.t-d #chtx.me{color:#8fb3ff}
+/* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 9개(모두 10개), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
+#chhist{display:none;max-height:230px;overflow:auto;padding:8px 11px 2px;font-size:12.5px}#cht.wide #chhist{display:block}
+#chhist .hr{display:flex;gap:7px;padding:2px 0;line-height:1.45}#chhist b{flex:none;font-size:12px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:10.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+#chhist span{flex:1;color:var(--ct);word-break:keep-all;overflow-wrap:anywhere}#chhist .me span{color:var(--brand)}#cht.t-d #chhist .me span{color:#8fb3ff}#cht.v-dim #chhist span{color:var(--cd)}
 /* 채팅만 보이는 창(도우미용, ?chat=1) */
 body.chatonly{background:#fff;overflow:hidden}body.chatonly>*:not(#cht){display:none!important}
 body.chatonly #cht{position:static;width:100%;max-width:none;border-radius:0;box-shadow:none}body.chatonly #chln{cursor:default}
@@ -302,7 +306,7 @@ input[type=text]:focus,input[type=password]:focus{outline:0;background:#fff;box-
  <input type="password" id="delpw" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호 4자리"><p id="delm"></p>
  <div class="row"><button class="btn o" id="delno">취소</button><button class="btn" id="delok">삭제</button></div></div></div>
 <div id="lb"><div class="tb"><span id="lbt"></span><button id="lbs">저장</button><button id="lba">모두 저장</button><button id="lbx">닫기 ✕</button></div><div class="stg" id="lbg"><button class="nav pv" id="lbp" aria-label="이전 사진">‹</button><img id="lbi" alt=""><button class="nav nx" id="lbn" aria-label="다음 사진">›</button></div><div class="strip" id="lbr"></div><div class="hint">← → 넘기기 · 마우스 휠 확대 · Esc 닫기</div></div>
-<div id="cht" hidden tabindex="0"><div id="chln"><b id="chwho">채팅</b><small id="chmt"></small><span id="chtx"></span><div id="chfld"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500"><div id="chgh"><span></span><span></span></div></div><i class="d" title="연결 상태"></i></div></div>
+<div id="cht" hidden tabindex="0"><div id="chhist"></div><div id="chln"><b id="chwho">채팅</b><small id="chmt"></small><span id="chtx"></span><div id="chfld"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500"><div id="chgh"><span></span><span></span></div></div><i class="d" title="연결 상태"></i></div></div>
 <div id="chset"><div class="in"><h3>이 PC 설정</h3>
  <label class="t">이 PC 위치</label><div class="lc" id="chsl"></div>
  <div id="chlp" hidden><label class="t">비밀번호</label><input type="password" id="chlpw" inputmode="numeric" maxlength="4" autocomplete="off"></div>
@@ -701,7 +705,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 const FBC={apiKey:"AIzaSyDzyAJ4cCOfgz-uWJLqBnqHUFoiIwbg_Bo",authDomain:"brown-pc-chat.firebaseapp.com",databaseURL:"https://brown-pc-chat-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brown-pc-chat",storageBucket:"brown-pc-chat.firebasestorage.app",messagingSenderId:"115694041494",appId:"1:115694041494:web:6a41259ba4eb98f93885b7"};
 const CHL=["진료실1","진료실2","접수실","처치실"],CHD=["네","바로 갈게요","잠시만요","보호자 대기 중입니다","진료실로 와 주세요","처치실로 와 주세요","전화 왔어요","검사 결과 나왔어요","확인했습니다"];
 const CHS={"ㄱㄷ":"바로 갈게요","ㅈㅅ":"잠시만요","ㅇㅋ":"확인했습니다"};
-const CH={loc:LS.g("chat_loc")||"",to:"전체",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null};
+const CH={loc:LS.g("chat_loc")||"",to:"전체",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,wide:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null};
 LS.s("chat_rd",String(CH.rd));
 const chUn=()=>CH.ms.filter(m=>m.f!==CH.loc&&(m.to==="전체"||m.to===CH.loc)&&m.t>CH.rd);
 let AC=null;const acOn=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}};
@@ -732,7 +736,8 @@ function chPaint(){const w=$("cht");if(!w)return;w.hidden=false;const u=chUn(),L
  if(CH.rpl)who="→"+CH.to;
  $("chwho").textContent=who;$("chmt").textContent=mt;$("chtx").textContent=tx;$("chtx").className=me?"me":"";
  const vs=chVis(),th=LS.g("chat_th")||"w";
- w.classList.toggle("on",CH.on);w.classList.toggle("new",!!un&&!k);w.classList.toggle("key",k);w.classList.toggle("rpl",CH.rpl);w.classList.toggle("mini",CH.mini);
+ w.classList.toggle("on",CH.on);w.classList.toggle("new",!!un&&!k);w.classList.toggle("key",k);w.classList.toggle("rpl",CH.rpl);w.classList.toggle("mini",CH.mini);w.classList.toggle("wide",CH.wide&&!CH.mini);
+ if(CH.wide&&!CH.mini){const H=$("chhist");H.innerHTML=chMine().slice(-10,-1).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(me?"→"+m.to:m.f)}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
  ["show","dim","open"].forEach(v=>w.classList.toggle("v-"+v,v===vs));["g","d"].forEach(v=>w.classList.toggle("t-"+v,v===th));
  if(CHAT_ONLY)document.body.style.background=getComputedStyle(w).backgroundColor;
  const op=+(LS.g("chat_op")||100);
@@ -750,6 +755,8 @@ $("chln").addEventListener("pointermove",e=>{if(!chDr)return;const z=parseFloat(
 $("chln").addEventListener("pointerup",()=>{if(!chDr)return;const mv=chDr.mv;chDr=null;$("chln").style.cursor="";if(mv)return;
  if(!CH.loc||CH.need){if(!CHAT_ONLY)chSet();return}CH.mini=false;$("cht").focus();chPaint()});
 $("cht").addEventListener("pointerdown",e=>{if(e.target.closest("#chfld"))return;setTimeout(()=>{if(!$("cht").contains(document.activeElement))$("cht").focus();chPaint()},0)});
+$("chln").addEventListener("dblclick",e=>{if(e.target.closest("#chfld"))return;CH.wide=!CH.wide;CH.mini=false;$("cht").focus();chPaint()});
+$("cht").addEventListener("focusout",()=>setTimeout(()=>{if(CH.wide&&!$("cht").contains(document.activeElement)){CH.wide=false;chPaint()}},0));
 $("cht").addEventListener("contextmenu",e=>{if(CHAT_ONLY)return;e.preventDefault();chSet()});/* 카드에서 오른쪽 버튼 = 이 PC 설정 */
 $("cht").addEventListener("focusin",()=>chPaint());$("cht").addEventListener("focusout",()=>setTimeout(chPaint,0));
 function chAlarm(){const u=chUn();if(u.length&&!chKey()){const fr=u.filter(m=>!CH.told.has(m.id));fr.forEach(m=>CH.told.add(m.id));
@@ -788,7 +795,8 @@ addEventListener("keydown",e=>{const busy=["dlg","deld","lb","chset"].some(id=>$
   const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   if($("cht").hidden||(!CHAT_ONLY&&$("app").hidden))return;e.preventDefault();chReply();return}
  if(!k||e.isComposing)return;
- if(e.key==="Escape"){e.preventDefault();chHide();return}
+ if(e.key==="Escape"){e.preventDefault();if(CH.wide){CH.wide=false;chPaint()}else chHide();return}
+ if(e.ctrlKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")){e.preventDefault();CH.wide=e.key==="ArrowUp";CH.mini=false;chPaint();return}
  if(e.altKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();const r=chTos()[+e.code.slice(5)-1];if(!r)return;if(!CH.rpl)chReply();chTo(r);return}
  if((e.key==="ArrowUp"||e.key==="ArrowDown")&&(!ty||!$("chi").value)){e.preventDefault();chMove(e.key==="ArrowUp"?-1:1);return}
  if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&CH.rpl&&ty&&!$("chi").value){e.preventDefault();const T=chTos(),d=e.key==="ArrowLeft"?-1:1;chTo(T[(T.indexOf(CH.to)+d+T.length)%T.length]);return}
