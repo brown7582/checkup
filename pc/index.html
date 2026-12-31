@@ -306,8 +306,8 @@ input[type=text]:focus,input[type=password]:focus{outline:0;border-color:var(--b
 <div id="cht" hidden><div id="chb"><i class="d"></i><b id="cht1">채팅</b><span class="n" id="chn"></span><button id="chg" title="이 PC 설정" aria-label="이 PC 설정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
  <div id="chw"><div id="chl"></div><div id="chto"></div><div id="chq"></div><div id="chf"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500" placeholder="메시지 입력"><button id="chs2">보내기</button></div><div id="chh">숫자 1–9 + Enter: 자주 쓰는 문구 · Esc: 닫기 · Tab: 열기</div></div></div>
 <div id="chset"><div class="in"><h3>이 PC 설정</h3>
- <label class="t">이 PC 위치 <span class="mute">(진료실1·2는 진료실 화면)</span></label><div class="lc" id="chsl"></div>
- <div id="chlp" hidden><label class="t">위치를 바꾸려면 비밀번호 <span class="mute">(이번 달 연월 4자리)</span></label><input type="password" id="chlpw" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+ <label class="t">이 PC 위치</label><div class="lc" id="chsl"></div>
+ <div id="chlp" hidden><label class="t">비밀번호</label><input type="password" id="chlpw" inputmode="numeric" maxlength="4" autocomplete="off"></div>
  <div id="chsp"><label class="t">채팅 계정 <span class="mute">(이 PC에서 처음 한 번)</span></label><input type="text" id="chem" autocomplete="off" spellcheck="false" placeholder="이메일" style="margin-bottom:6px"><input type="password" id="chpw" autocomplete="off" placeholder="비밀번호"></div>
  <label class="t">자주 쓰는 문구 <span class="mute">(한 줄에 하나, 9개까지 · 모든 PC 같이)</span></label><textarea id="chph" spellcheck="false"></textarea>
  <label class="ck"><input type="checkbox" id="chdm"> 채팅 글자를 흐리게 (보호자에게 잘 안 보이게)</label>
@@ -422,7 +422,7 @@ function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;const ev=evView(
  $("db").innerHTML=(ev&&ev.view)||cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
  phList();
  $("dlg").style.display="flex"}
-/* 테스트 문진표 삭제 (12/31 원장): 비밀번호는 이번 달 연월 네 자리(2026년 12월 → 2612). 시트 스크립트도 한 번 더 확인한다 */
+/* 테스트 문진표 삭제 (12/31 원장): 비밀번호는 sdPw와 같다. 시트 스크립트도 한 번 더 확인한다 */
 let delId=0;
 function delAsk(id){const r=rows.find(x=>x.id===id);if(!r)return;delId=id;$("delw").textContent=r.at+" · "+r.kind+" · "+sigT(sigM(r));$("delpw").value="";$("delm").textContent="";$("delok").disabled=false;$("deld").style.display="flex";$("delpw").focus()}
 function delClose(){$("deld").style.display="none";delId=0}
@@ -680,7 +680,7 @@ addEventListener("blur",()=>{if(sdNew||!sdS.length)return;const r=[...sdS].rever
 async function sdLoad(){try{const r=await fetch(SDU+"list.json",{cache:"no-cache"});if(!r.ok)throw 0;const a=await r.json();LS.s("pc_sd",JSON.stringify(a));sdA=sdAdd(a)}catch(e){if(!sdA.length)try{const a=JSON.parse(LS.g("pc_sd")||"[]");if(a.length)sdA=sdAdd(a)}catch(_){}}if(sdNew)sdPaint()}
 
 /* 진료실 보기 */
-/* PC 위치(12/31 원장): 진료실1·진료실2·접수실·처치실 하나로 정하고, 바꿀 때는 이번 달 연월 비밀번호. 진료실1·2는 진료실 화면(복사), 접수실은 접수실 화면.
+/* PC 위치(12/31 원장): 진료실1·진료실2·접수실·처치실 하나로 정하고, 바꿀 때는 비밀번호(sdPw). 진료실1·2는 진료실 화면(복사), 접수실은 접수실 화면.
    처치실 화면은 원장님 답 전까지 접수실 화면(TREAT_ROOM). 위치를 아직 안 정한 PC는 예전 전환 값(desk_room)을 그대로 쓴다 */
 const ROOMS=["진료실1","진료실2"],TREAT_ROOM=false;
 function room(){const L=LS.g("chat_loc")||"",on=L?(ROOMS.includes(L)||(L==="처치실"&&TREAT_ROOM)):LS.g("desk_room")==="1";LS.s("desk_room",on?"1":"0");document.body.classList.toggle("room",on);$("rbtn").hidden=true;$("hdt").firstChild.textContent=L||(on?"진료실":"접수실");$("hdt").title="이 PC 위치 바꾸기";$("mjk").textContent=on?"복사 전":"진료실에서 복사 전";document.querySelector("meta[name=theme-color]").content=on?"#33479a":"#0f6b72";badge()}
@@ -741,7 +741,7 @@ let chL="";
 function chSet(){chL=CH.loc;$("chsl").innerHTML=CHL.map(x=>`<button data-l="${x}"${x===chL?' class="on"':""}>${x}</button>`).join("");$("chsp").hidden=!CH.need;$("chpw").value="";$("chem").value="";$("chph").value=CH.ph.join("\n");$("chdm").checked=LS.g("chat_dim")==="1";$("chlp").hidden=true;$("chlpw").value="";$("chsm").textContent=!FBC&&!window.__chatMock?"채팅 서버를 연결한 뒤에 쓸 수 있습니다.":"";$("chset").style.display="flex"}
 $("chsl").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;chL=b.dataset.l;$("chsl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.l===chL));$("chlp").hidden=chL===CH.loc;if(chL!==CH.loc)$("chlpw").focus()};
 $("chsx").onclick=()=>$("chset").style.display="none";
-$("chsk").onclick=async()=>{const m=$("chsm");if(!chL){m.textContent="이 PC 위치를 골라 주세요.";return}if(chL!==CH.loc&&$("chlpw").value.trim()!==sdPw()){m.textContent="위치를 바꾸려면 이번 달 비밀번호를 넣어 주세요.";$("chlpw").focus();return}LS.s("chat_dim",$("chdm").checked?"1":"0");
+$("chsk").onclick=async()=>{const m=$("chsm");if(!chL){m.textContent="이 PC 위치를 골라 주세요.";return}if(chL!==CH.loc&&$("chlpw").value.trim()!==sdPw()){m.textContent=$("chlpw").value.trim()?"비밀번호가 맞지 않습니다.":"비밀번호를 넣어 주세요.";$("chlpw").focus();return}LS.s("chat_dim",$("chdm").checked?"1":"0");
  if(CH.need){const em=$("chem").value.trim(),pw=$("chpw").value;if(!em||!pw){m.textContent="채팅 계정 이메일과 비밀번호를 넣어 주세요.";return}m.textContent="확인 중";try{await CH.T.login(em,pw)}catch(e){m.textContent=/network/.test(String(e&&e.code))?"연결하지 못했습니다. 인터넷 연결을 확인해 주세요.":"이메일이나 비밀번호가 맞지 않습니다.";return}chGo()}
  if(chL!==CH.loc){CH.loc=chL;LS.s("chat_loc",chL);CH.to="전체";room();ckPaint();paint();apPaint()}
  const ph=$("chph").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,9);if(CH.T&&!CH.need&&ph.length&&ph.join("\n")!==CH.ph.join("\n")){try{await CH.T.setPh(ph);CH.ph=ph}catch(e){m.textContent="문구를 저장하지 못했습니다.";return}}
