@@ -170,9 +170,9 @@ main{padding-bottom:60px}
 #cht.mini{width:auto}#cht.mini #chln{padding:0 11px;height:26px}#cht.mini #chwho,#cht.mini #chmt,#cht.mini #chtx,#cht.mini #chfld{display:none}#cht.mini.new #chln .d{background:var(--warn)}
 #cht.v-dim #chtx,#cht.v-dim #chi{color:var(--cd)}#cht.v-open:not(.key) #chtx{visibility:hidden}
 #cht.t-g{background:#eceff1}#cht.t-d{background:#1f2427;--cw:#e9edef;--cm:#7f8a90;--ct:#c9d1d4;--cd:#4a545a}#cht.t-d #chtx.me{color:#8fb3ff}
-/* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 9개(모두 10개), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
-#chhist{display:none;max-height:230px;overflow:auto;padding:8px 11px 2px;font-size:12.5px}#cht.wide #chhist{display:block}
-#chhist .hr{display:flex;gap:7px;padding:2px 0;line-height:1.45}#chhist b{flex:none;font-size:12px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:10.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+/* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 5개를 작고 흐리게(커지는 것은 최소로), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
+#chhist{display:none;max-height:120px;overflow:auto;padding:6px 11px 0;font-size:11.5px}#cht.wide #chhist{display:block}
+#chhist .hr{display:flex;gap:6px;padding:1px 0;line-height:1.4;opacity:.55}#chhist b{flex:none;font-size:11px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:10px;padding-top:1px;font-variant-numeric:tabular-nums}
 #chhist span{flex:1;color:var(--ct);word-break:keep-all;overflow-wrap:anywhere}#chhist .me span{color:var(--brand)}#cht.t-d #chhist .me span{color:#8fb3ff}#cht.v-dim #chhist span{color:var(--cd)}
 /* 채팅만 보이는 창(도우미용, ?chat=1) */
 body.chatonly{background:#fff;overflow:hidden}body.chatonly>*:not(#cht){display:none!important}
@@ -717,11 +717,11 @@ const chTm=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateS
 const chKey=()=>$("cht").contains(document.activeElement)&&(CHAT_ONLY||document.hasFocus());
 const chTyping=()=>document.activeElement===$("chi");
 const chVis=()=>LS.g("chat_vis")||(LS.g("chat_dim")==="1"?"dim":"open");
-/* 미니 대화창은 히스토리 없이 마지막 메시지 하나만(12/31 원장 "보내고 받고만 하는 한 줄짜리 공간"). 긴 메시지는 카드 폭에 맞춰 한 줄씩, ↑↓로 이어 본다 */
+/* 미니 대화창은 늘 한 줄. 긴 메시지는 카드 폭에 맞춰 나누고, ↑↓로 한 줄씩 앞 대화까지 넘겨 본다(12/31 원장: 드물게 확인할 때만) */
 let chCv=null;
 function chRows(){const x=$("chtx"),cw=$("cht").clientWidth;if(cw>150)CH.tw=cw;const wd=Math.max(60,(CH.tw||280)-128);/* 대상·시간·표시등 자리를 빼고 늘 같은 폭으로 나눈다 */
  chCv=chCv||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(x);chCv.font="650 "+cs.fontSize+" "+cs.fontFamily;
- const R=[];chMine().slice(-1).forEach(m=>{const t=String(m.m).replace(/\s+/g," ").trim(),P=[];let c="";
+ const R=[];chMine().forEach(m=>{const t=String(m.m).replace(/\s+/g," ").trim(),P=[];let c="";
   for(const ch of t){if(c&&chCv.measureText(c+ch).width>wd){const sp=c.lastIndexOf(" ");if(ch!==" "&&sp>c.length/2){P.push(c.slice(0,sp));c=c.slice(sp+1)+ch}else{P.push(c);c=ch===" "?"":ch}}else c+=ch}
   if(c||!P.length)P.push(c);P.forEach((x,k)=>R.push({m,t:x,k,n:P.length}))});return R}
 function chSeen(){const L=CH.ms;if(L.length){CH.rd=Math.max(CH.rd,L[L.length-1].t);LS.s("chat_rd",String(CH.rd))}chQuiet()}
@@ -737,7 +737,7 @@ function chPaint(){const w=$("cht");if(!w)return;w.hidden=false;const u=chUn(),L
  $("chwho").textContent=who;$("chmt").textContent=mt;$("chtx").textContent=tx;$("chtx").className=me?"me":"";
  const vs=chVis(),th=LS.g("chat_th")||"w";
  w.classList.toggle("on",CH.on);w.classList.toggle("new",!!un&&!k);w.classList.toggle("key",k);w.classList.toggle("rpl",CH.rpl);w.classList.toggle("mini",CH.mini);w.classList.toggle("wide",CH.wide&&!CH.mini);
- if(CH.wide&&!CH.mini){const H=$("chhist");H.innerHTML=chMine().slice(-10,-1).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(me?"→"+m.to:m.f)}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
+ if(CH.wide&&!CH.mini){const H=$("chhist");const A=chMine(),cr=L[CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx],j=cr?A.indexOf(cr.m):A.length;/* 맨 아래 줄에 보이는 메시지 바로 앞 5개 */H.innerHTML=A.slice(Math.max(0,j-5),j).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(me?"→"+m.to:m.f)}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
  ["show","dim","open"].forEach(v=>w.classList.toggle("v-"+v,v===vs));["g","d"].forEach(v=>w.classList.toggle("t-"+v,v===th));
  if(CHAT_ONLY)document.body.style.background=getComputedStyle(w).backgroundColor;
  const op=+(LS.g("chat_op")||100);
