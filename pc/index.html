@@ -246,7 +246,7 @@ main{padding-bottom:72px}
  <div id="chw"><div id="chl"></div><div id="chto"></div><div id="chq"></div><div id="chf"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500" placeholder="메시지 입력"><button id="chs2">보내기</button></div><div id="chh">숫자 1–9 + Enter: 자주 쓰는 문구 · Esc: 닫기 · Tab: 열기</div></div></div>
 <div id="chset"><div class="in"><h3>채팅 설정</h3>
  <label class="t">이 PC 위치</label><div class="lc" id="chsl"></div>
- <div id="chsp"><label class="t">채팅 비밀번호 <span class="mute">(이 PC에서 처음 한 번)</span></label><input type="password" id="chpw" autocomplete="off"></div>
+ <div id="chsp"><label class="t">채팅 계정 <span class="mute">(이 PC에서 처음 한 번)</span></label><input type="text" id="chem" autocomplete="off" spellcheck="false" placeholder="이메일" style="margin-bottom:6px"><input type="password" id="chpw" autocomplete="off" placeholder="비밀번호"></div>
  <label class="t">자주 쓰는 문구 <span class="mute">(한 줄에 하나, 9개까지 · 모든 PC 같이)</span></label><textarea id="chph" spellcheck="false"></textarea>
  <label class="ck"><input type="checkbox" id="chdm"> 채팅 글자를 흐리게 (보호자에게 잘 안 보이게)</label>
  <p id="chsm"></p><div class="row"><button class="btn o" id="chsx">닫기</button><button class="btn" id="chsk">저장</button></div></div></div>
@@ -626,8 +626,8 @@ function start(){$("pinv").hidden=true;$("app").hidden=false;nbtn();poll();loadL
 addEventListener("beforeunload",e=>{if(!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* ───── PC 간 채팅 (12/31 원장): 진료실1·진료실2·접수실·처치실. Firebase 실시간(무료 요금제), 메시지는 7일 뒤 지움 ───── */
-const FBC=null;/* Firebase 웹 앱 설정. 원장님이 프로젝트를 만든 뒤 넣는다 */
-const CHAT_MAIL="";/* 채팅 계정 이메일(병원 PC들이 같이 쓰는 계정) */
+/* Firebase 웹 앱 설정(비밀 아님. 읽고 쓰기는 규칙이 채팅 계정으로만 막는다). 채팅 계정 이메일은 공개 코드에 두지 않고 PC마다 처음 한 번 넣는다 */
+const FBC={apiKey:"AIzaSyDzyAJ4cCOfgz-uWJLqBnqHUFoiIwbg_Bo",authDomain:"brown-pc-chat.firebaseapp.com",databaseURL:"https://brown-pc-chat-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brown-pc-chat",storageBucket:"brown-pc-chat.firebasestorage.app",messagingSenderId:"115694041494",appId:"1:115694041494:web:6a41259ba4eb98f93885b7"};
 const CHL=["진료실1","진료실2","접수실","처치실"],CHD=["네","바로 갈게요","잠시만요","보호자 대기 중입니다","진료실로 와 주세요","처치실로 와 주세요","전화 왔어요","검사 결과 나왔어요","확인했습니다"];
 const CH={loc:LS.g("chat_loc")||"",to:"전체",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,open:false,on:false,T:null,need:false,err:"",told:new Set(),ti:null,bi:null,fi:null};
 LS.s("chat_rd",String(CH.rd));
@@ -673,18 +673,18 @@ addEventListener("keydown",e=>{if(e.key!=="Tab"||e.shiftKey||e.ctrlKey||e.altKey
  if($("cht").hidden||$("app").hidden)return;e.preventDefault();chOpen(true)});
 /* 설정: 이 PC 위치·채팅 비밀번호·자주 쓰는 문구·흐리게 */
 let chL="";
-function chSet(){chL=CH.loc;$("chsl").innerHTML=CHL.map(x=>`<button data-l="${x}"${x===chL?' class="on"':""}>${x}</button>`).join("");$("chsp").hidden=!CH.need;$("chpw").value="";$("chph").value=CH.ph.join("\n");$("chdm").checked=LS.g("chat_dim")==="1";$("chsm").textContent=!FBC&&!window.__chatMock?"채팅 서버를 연결한 뒤에 쓸 수 있습니다.":"";$("chset").style.display="flex"}
+function chSet(){chL=CH.loc;$("chsl").innerHTML=CHL.map(x=>`<button data-l="${x}"${x===chL?' class="on"':""}>${x}</button>`).join("");$("chsp").hidden=!CH.need;$("chpw").value="";$("chem").value="";$("chph").value=CH.ph.join("\n");$("chdm").checked=LS.g("chat_dim")==="1";$("chsm").textContent=!FBC&&!window.__chatMock?"채팅 서버를 연결한 뒤에 쓸 수 있습니다.":"";$("chset").style.display="flex"}
 $("chsl").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;chL=b.dataset.l;$("chsl").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.l===chL))};
 $("chsx").onclick=()=>$("chset").style.display="none";
 $("chsk").onclick=async()=>{const m=$("chsm");if(!chL){m.textContent="이 PC 위치를 골라 주세요.";return}LS.s("chat_dim",$("chdm").checked?"1":"0");
- if(CH.need){const pw=$("chpw").value;if(!pw){m.textContent="채팅 비밀번호를 넣어 주세요.";return}m.textContent="확인 중";try{await CH.T.login(pw)}catch(e){m.textContent="비밀번호가 맞지 않습니다.";return}chGo()}
+ if(CH.need){const em=$("chem").value.trim(),pw=$("chpw").value;if(!em||!pw){m.textContent="채팅 계정 이메일과 비밀번호를 넣어 주세요.";return}m.textContent="확인 중";try{await CH.T.login(em,pw)}catch(e){m.textContent=/network/.test(String(e&&e.code))?"연결하지 못했습니다. 인터넷 연결을 확인해 주세요.":"이메일이나 비밀번호가 맞지 않습니다.";return}chGo()}
  if(chL!==CH.loc){CH.loc=chL;LS.s("chat_loc",chL);CH.to="전체"}
  const ph=$("chph").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,9);if(CH.T&&!CH.need&&ph.length&&ph.join("\n")!==CH.ph.join("\n")){try{await CH.T.setPh(ph);CH.ph=ph}catch(e){m.textContent="문구를 저장하지 못했습니다.";return}}
  $("chset").style.display="none";chPaint();chAlarm()};
 /* Firebase 연결: 화면을 고칠 필요 없이 FBC만 넣으면 켜진다 */
 async function fbT(){const G="https://www.gstatic.com/firebasejs/13.5.1/",[A,U,D]=await Promise.all(["app","auth","database"].map(x=>import(G+"firebase-"+x+".js")));
  const app=A.initializeApp(FBC),au=U.getAuth(app),db=D.getDatabase(app),C=D.ref(db,"chat");
- return {user:()=>new Promise(ok=>{const un=U.onAuthStateChanged(au,u=>{un();ok(u)})}),login:pw=>U.signInWithEmailAndPassword(au,CHAT_MAIL,pw),
+ return {user:()=>new Promise(ok=>{const un=U.onAuthStateChanged(au,u=>{un();ok(u)})}),login:(em,pw)=>U.signInWithEmailAndPassword(au,em,pw),
   start(cb){const wk=Date.now()-7*864e5,q=D.query(C,D.orderByChild("t"),D.startAt(wk),D.limitToLast(200)),v=s=>({id:s.key,...s.val()});
    D.onChildAdded(q,s=>cb.msg(v(s)));D.onChildChanged(q,s=>cb.msg(v(s)));D.onChildRemoved(q,s=>cb.del(s.key));
    D.onValue(D.ref(db,".info/connected"),s=>cb.conn(!!s.val()));D.onValue(D.ref(db,"cfg/phrases"),s=>cb.ph(s.val()));
