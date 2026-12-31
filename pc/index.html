@@ -28,9 +28,12 @@ input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1.5px 
 .btn.o{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
 #cpt{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:8px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{opacity:.5;cursor:default}
-#res{display:none;margin-top:12px;background:var(--soft);border-radius:10px;padding:12px}
-#res pre{white-space:pre-wrap;word-break:break-all;margin:0 0 8px;font-family:inherit;font-size:14px;line-height:1.55}
-#res .ok{color:var(--brand);font-weight:700;font-size:13.5px}
+#res{display:none;margin-top:12px;background:var(--soft);border-radius:10px;padding:10px 12px}
+#res .rl{display:flex;align-items:center;gap:10px}
+#res .ok{flex:1;color:var(--brand);font-weight:700;font-size:14px}
+#again{flex:none;border:1.5px solid var(--brand);background:#fff;color:var(--brand);border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#msg{margin-top:4px;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msg:empty{display:none}
+#res.no #again{display:none}#res.cp #msg{color:var(--ink);font-size:14px;white-space:pre-wrap;word-break:break-all;user-select:all}
 .mute{color:var(--mute);font-size:13px}
 ul{list-style:none;margin:0;padding:0}
 #links li{display:flex;gap:8px;font-size:13.5px;padding:7px 0;border-top:1px solid #eef3f3}
@@ -38,15 +41,19 @@ ul{list-style:none;margin:0;padding:0}
 #links .k{font-weight:700;width:34px;flex:none}
 #links .m{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #links .x{color:var(--mute);flex:none}
-#mj li{display:flex;gap:10px;align-items:center;padding:11px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+#mj li{display:grid;grid-template-columns:8px 42px 84px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;padding:10px 6px 10px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+#mj li.mute{display:block}
 #mj li:hover{background:#f6fafa}
 #mj li.new{border-color:var(--brand);background:#f1f9f9}
 #mj li[data-id]::before,#ap li[data-ap]::before{content:"";width:8px;height:8px;border-radius:50%;background:transparent;flex:none}#mj li.new::before,#ap li.new::before{background:var(--warn)}
 .dotk{float:right;font-size:12.5px;font-weight:400;color:var(--mute);line-height:1.9}.dotk i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-right:5px}
-#mj .t{color:var(--mute);width:44px;flex:none}
-#mj .kd{font-weight:700;width:64px;flex:none}
-#mj .w{flex:1}
-#mj .pb{flex:none;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff;background:#c0392b}
+#mj .t{color:var(--mute);font-variant-numeric:tabular-nums}
+#mj .kd{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mj .w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mj .l2{grid-column:3/-1;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap}
+#mj .why{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#8a2c22}
+#mj .mo{grid-column:5;grid-row:1;border:0;background:none;color:var(--mute);line-height:0;padding:8px 7px;border-radius:6px;cursor:pointer;opacity:.55}#mj .mo:hover{opacity:1;background:#e9eff0}
+#mj .pb{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;background:#c0392b}
 #mj .pb.c{background:#e67e22}
 #mj li.p1{border-color:#e3a39b}
 #mj li.p2{border-color:#f0c48f}
@@ -68,7 +75,7 @@ ul{list-style:none;margin:0;padding:0}
 #lb .hint{text-align:center;color:#cfdadd;font-size:12.5px;padding:0 0 10px}
 body.room #lkcard{display:none}#mjcard{grid-row:span 2}body.room #mjcard{grid-row:auto}#apq{margin:0 0 10px;padding:9px 11px;font-size:14px}#ap{max-height:420px;overflow:auto}#ap li{display:flex;gap:8px;align-items:center;padding:9px 8px;border-top:1px solid #eef3f3;cursor:pointer;font-size:14px}#ap li:hover{background:#f6fafa}#ap li.td{font-weight:700}#ap li.pv{opacity:.55}#ap .d{color:var(--mute);width:84px;flex:none;font-weight:400}#ap .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ap .c{color:var(--mute);flex:none;font-weight:400;font-size:13px}
 body.room main{grid-template-columns:1fr;max-width:760px}
-#mj .w{min-width:0}#mj .w small,#ap .w small{font-size:13px;font-weight:400;color:var(--mute);margin-left:7px}#mj .w small{display:inline-block}#mj .w b{white-space:nowrap}#ap .w b{font-weight:600}#ap li.td .w b{font-weight:700}.sg{font-style:normal;color:var(--brand)}
+#mj .w{min-width:0}#mj .w small,#ap .w small{font-size:13px;font-weight:400;color:var(--mute);margin-left:7px}#mj .w b{white-space:nowrap}#ap .w b{font-weight:600}#ap li.td .w b{font-weight:700}.sg{font-style:normal;color:var(--brand)}
 #rbtn{background:#ffffff22;color:#fff;border:1px solid #ffffff88}
 #dlg{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px}
 #dlg .in{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:86vh;display:flex;flex-direction:column}
@@ -77,6 +84,7 @@ body.room main{grid-template-columns:1fr;max-width:760px}
 #dlg .bd{padding:14px 16px;overflow:auto;line-height:1.6;font-size:14.5px}
 #dlg .ft{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px}
 #pinv{max-width:360px;margin:60px auto}
+#deld{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:20px;z-index:90}#deld .in{background:#fff;border-radius:14px;width:100%;max-width:340px;padding:18px 18px 16px}#deld b{font-size:16px}#delw{margin:8px 0 6px;font-weight:700}#delm{margin:6px 0 0;min-height:18px;font-size:13px;color:var(--warn)}
 .x1{background:none;border:0;font-size:20px;cursor:pointer;color:var(--mute)}
 #ckcard h2{display:flex;align-items:center;gap:8px}
 #ckcard h2 .g{flex:1}
@@ -175,7 +183,7 @@ body.room #mj li.new,body.room #mj li:hover,body.room #ap li:hover{background:#f
  <section class="card" id="lkcard">
   <h2>건강검진 안내 링크 <span class="mute">· 14일 · 기기 3대</span></h2>
   <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
-  <div id="res"><pre id="msg"></pre><span class="ok" id="okm"></span> <button class="btn o" id="again" style="flex:none;padding:6px 12px;font-size:13px;margin-left:6px">다시 복사</button></div>
+  <div id="res"><div class="rl"><span class="ok" id="okm"></span><button id="again">다시 복사</button></div><div id="msg"></div></div>
   <details id="lkd"><summary>최근 만든 링크 보기</summary><ul id="links"><li class="mute">불러오는 중</li></ul></details>
  </section>
  <section class="card" id="sdcard">
@@ -199,6 +207,9 @@ body.room #mj li.new,body.room #mj li:hover,body.room #ap li:hover{background:#f
 </main>
 <div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
  <div class="ft"><button class="btn" id="cpr">서식 포함 복사 (차트 입력용)</button><button id="cpt">글자만 복사</button></div></div></div>
+<div id="deld"><div class="in"><b>문진표 삭제</b><p id="delw"></p><p class="mute" style="margin:0 0 10px;line-height:1.55">목록에서만 지웁니다. 시트에는 '삭제' 표시와 함께 남습니다.</p>
+ <input type="password" id="delpw" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호 4자리"><p id="delm"></p>
+ <div class="row"><button class="btn o" id="delno">취소</button><button class="btn" id="delok">삭제</button></div></div></div>
 <div id="lb"><div class="tb"><span id="lbt"></span><button id="lbs">저장</button><button id="lba">모두 저장</button><button id="lbx">닫기 ✕</button></div><div class="stg" id="lbg"><button class="nav pv" id="lbp" aria-label="이전 사진">‹</button><img id="lbi" alt=""><button class="nav nx" id="lbn" aria-label="다음 사진">›</button></div><div class="strip" id="lbr"></div><div class="hint">← → 넘기기 · 마우스 휠 확대 · Esc 닫기</div></div>
 <script>
 const CK="https://script.google.com/macros/s/AKfycby_C8YTZF-N-Mc8AD3B5-xKa1vgj-0pngxSmuydqSl9AH6tOTtytHWU6OWZz9trBTM5/exec";
@@ -227,12 +238,13 @@ $("pin").onkeydown=e=>{if(e.key==="Enter")$("pinok").click()};
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=async()=>{
  const bs=document.querySelectorAll("[data-kind]");bs.forEach(x=>x.disabled=true);
  try{const r=await api(CK,{act:"new",kind:b.dataset.kind});
-  if(r.ok){const sms="브라운건강검진 링크\n"+r.url;lastMsg=sms;$("msg").textContent=sms;$("res").style.display="block";$("okm").textContent=(await copy(sms))?(r.kind+" 링크를 만들고 문자 문구를 복사했습니다 ("+bytes(sms)+"바이트, "+r.until+"까지)."):"만들었습니다. 위 문구를 직접 복사해 주세요.";loadLinks()}
+  if(r.ok){const sms="브라운건강검진 링크\n"+r.url,ok=await copy(sms);lastMsg=sms;resShow(ok?r.kind+" 링크 복사됨 · "+r.until+"까지":"아래 문구를 직접 복사해 주세요",ok?r.url:sms,ok?"":"cp");loadLinks()}
   else if(r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.")}
-  else{$("res").style.display="block";$("msg").textContent="";$("okm").textContent="링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요."}}
- catch(e){$("res").style.display="block";$("msg").textContent="";$("okm").textContent="연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
+  else resShow("링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.","","no")}
+ catch(e){resShow("연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.","","no")}
  bs.forEach(x=>x.disabled=false)});
-$("again").onclick=async()=>{if(lastMsg)$("okm").textContent=(await copy(lastMsg))?"다시 복사했습니다.":"복사하지 못했습니다."};
+function resShow(t,m,c){const e=$("res");e.className=c||"";e.style.display="block";$("okm").textContent=t;$("msg").textContent=m}
+$("again").onclick=async()=>{if(!lastMsg)return;const t=$("okm").textContent;const ok=await copy(lastMsg);$("okm").textContent=ok?"다시 복사됨":"복사하지 못했습니다";setTimeout(()=>{if(/^(다시 복사됨|복사하지 못했습니다)$/.test($("okm").textContent))$("okm").textContent=t},1500)};
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
  $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
@@ -297,8 +309,11 @@ function badge(){const u=unseen().length+aps.filter(apNew).length;document.title
  try{if(navigator.setAppBadge){u?navigator.setAppBadge(u):navigator.clearAppBadge()}}catch(e){}}
 function paint(){badge();
  const all=sorted(),top=mjTop(all),hid=all.filter(r=>!top.includes(r)),nu=hid.filter(r=>!seen[r.id]).length;moreBtn("mjm",mjOpen,hid.length,nu?" · 새로 온 것 "+nu+"건":"");
- $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"><span class="t">${esc(r.at)}</span><span class="kd">${esc(r.kind)}</span><span class="w">${sigH(sigM(r))}<small>${esc(sigM(r).sp)}</small></span>${p?`<span class="pb${p.n===2?" c":""}" title="${esc(p.why)}">${esc(p.lv+" · "+p.why)}</span>`:""}${rowTag(r)}${r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
- $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=()=>openRow(+li.dataset.id))}
+ $("mj").innerHTML=rows.length?(mjOpen?all:top).map(r=>{const p=prio(r);const l2=(p?`<span class="pb${p.n===2?" c":""}">${esc(p.lv)}</span><span class="why">${esc(p.why)}</span>`:"")+rowTag(r)+(r.ph&&r.ph.length?`<span class="phb">사진 ${r.ph.length}</span>`:"");
+  return `<li data-id="${r.id}" class="${seen[r.id]?"":"new"}${p?" p"+p.n:""}"${p?` title="${esc(p.lv+" · "+p.why)}"`:""}><span class="t">${esc(r.at)}</span><span class="kd" title="${esc(r.kind)}">${esc(KDS[r.kind]||r.kind)}</span><span class="w">${sigH(sigM(r))}<small>${esc(sigM(r).sp)}</small></span><button class="mo" data-del="${r.id}" title="삭제" aria-label="삭제"><svg width="16" height="4" viewBox="0 0 16 4" fill="currentColor"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/></svg></button>${l2?`<div class="l2">${l2}</div>`:""}</li>`}).join(""):'<li class="mute" style="border:0;cursor:default">오늘 들어온 문진표가 아직 없습니다.</li>';
+ $("mj").querySelectorAll("li[data-id]").forEach(li=>li.onclick=e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();delAsk(+d.dataset.del);return}openRow(+li.dataset.id)})}
+/* 목록에서 칸이 좁을 때만 쓰는 짧은 이름 */
+const KDS={"수술·마취 전":"수술 전"};
 /* 목록에 붙는 작은 표시: 항생제 주사 희망(중성화), 지난 평가 있음·번호 확인(아이패드 평가) */
 function rowTag(r){const c=evCmp(r);return (/^항생제 주사 희망/m.test(r.text||"")?'<span class="phb">항생제 주사 희망</span>':"")+(c?c.warn?'<span class="pb c">환자번호 확인</span>':c.L?'<span class="phb">지난 평가 있음</span>':"":"")}
 function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;const ev=evView(cur);if(ev)cur={...cur,html:ev.html,text:ev.text};
@@ -306,6 +321,19 @@ function openRow(id){cur=rows.find(r=>r.id===id);if(!cur)return;const ev=evView(
  $("db").innerHTML=(ev&&ev.view)||cur.html||("<pre style='white-space:pre-wrap;font-family:inherit'>"+esc(cur.text)+"</pre>");
  phList();
  $("dlg").style.display="flex"}
+/* 테스트 문진표 삭제 (12/31 원장): 비밀번호는 이번 달 연월 네 자리(2026년 12월 → 2612). 시트 스크립트도 한 번 더 확인한다 */
+let delId=0;
+function delAsk(id){const r=rows.find(x=>x.id===id);if(!r)return;delId=id;$("delw").textContent=r.at+" · "+r.kind+" · "+sigT(sigM(r));$("delpw").value="";$("delm").textContent="";$("delok").disabled=false;$("deld").style.display="flex";$("delpw").focus()}
+function delClose(){$("deld").style.display="none";delId=0}
+$("delno").onclick=delClose;$("deld").onclick=e=>{if(e.target.id==="deld")delClose()};
+$("delpw").onkeydown=e=>{if(e.key==="Enter")$("delok").click();else if(e.key==="Escape")delClose()};
+$("delok").onclick=async()=>{const id=delId,pw=$("delpw").value.trim();if(!id)return;if(pw!==sdPw()){$("delm").textContent="비밀번호가 맞지 않습니다.";$("delpw").select();return}
+ $("delok").disabled=true;$("delm").textContent="";
+ try{const r=await api(MJ,{act:"del",id,pw});
+  if(r&&r.ok){rows=rows.filter(x=>x.id!==id);delete seen[id];paint();delClose();return}
+  $("delm").textContent=r&&r.why==="pw"?"비밀번호가 맞지 않습니다.":r&&r.why==="nf"?"시트에서 이 문진표를 찾지 못했습니다.":"시트 스크립트를 새로 배포한 뒤에 쓸 수 있습니다."}
+ catch(e){$("delm").textContent="연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
+ $("delok").disabled=false};
 /* 사진 */
 const PHC={};let LB={i:0,z:1};
 const isRoom=()=>document.body.classList.contains("room");
@@ -333,7 +361,9 @@ addEventListener("keydown",e=>{if($("lb").style.display!=="flex")return;if(e.key
 $("lbg").addEventListener("wheel",e=>{e.preventDefault();const m=$("lbi"),r=m.getBoundingClientRect();LB.z=Math.min(5,Math.max(1,LB.z*(e.deltaY<0?1.2:1/1.2)));m.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;m.style.transform=LB.z>1?`scale(${LB.z.toFixed(2)})`:""},{passive:false});
 $("dx").onclick=()=>$("dlg").style.display="none";
 $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
-$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,c.html);$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사 (차트 입력용)",1500)};
+/* 차트에 붙일 때만: 일반 글씨는 진한 회색(#444), 굵은 글씨는 검정. 색을 따로 정한 줄(빨강 등)은 그대로 (12/31 원장) */
+function inkHtml(h){if(!h)return h;const d=document.createElement("div");d.innerHTML=h;const hasC=e=>{for(let x=e;x&&x!==d;x=x.parentElement)if(x.style.color)return true;return false};d.querySelectorAll("*").forEach(e=>{const b=/^(B|STRONG)$/.test(e.tagName)||/^(bold|[6-9]00)$/.test(e.style.fontWeight);if(b&&!hasC(e))e.style.color="#000"});return '<div style="color:#444">'+d.innerHTML+"</div>"}
+$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,inkHtml(c.html));$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사 (차트 입력용)",1500)};
 $("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
 function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+sigT(sigM(r)),tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
 /* 크롬은 가려진 창의 시계를 1분에 한 번으로 늦춘다. 별도 일꾼(Worker)의 시계는 늦추지 않으므로 그 신호로 확인한다 */
