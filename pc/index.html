@@ -327,6 +327,16 @@ body.dark #cpop{background:#151D2C;box-shadow:0 14px 36px #00000066,inset 0 0 0 
 body.dark #cpop button.on{box-shadow:0 0 0 2px #151D2C,0 0 0 3.5px var(--ink)}
 body.dark #dlg .in,body.dark #deld .in,body.dark #chset .in{--ink:#16191b;--mute:#737b80;--line:#e8eaec;--fill:#f3f4f5;--soft:#eaf4f4;--warn:#c4321f;color:#16191b}
 body.dark #dlg input,body.dark #deld input,body.dark #chset input,body.dark #chset textarea{color:#16191b}
+
+/* 진료·업무 도구는 PC 앱 안에서 연다 (12/31 원장). 도구 페이지는 ?pc=1로 이 화면의 밝게·어둡게와 색을 따름 */
+#tlv{display:flex;flex-direction:column;gap:10px}#tlv[hidden]{display:none}
+#tools.open #tlg,#tools.open .tlh{display:none}
+.tlvb{display:flex;align-items:center;gap:14px;white-space:nowrap}
+#tlback{border:0;background:var(--fill);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+#tlback:hover{background:color-mix(in srgb,var(--tc) 14%,var(--fill))}
+#tlvn{font-size:16px;font-weight:750;color:var(--ink)}
+#tlvo{margin-left:auto;color:var(--tct,var(--tc));font-size:13px;font-weight:650;text-decoration:none}
+#tlf{width:100%;height:calc(100vh - 170px);min-height:480px;border:0;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 </head>
 <body>
@@ -377,7 +387,7 @@ body.dark #dlg input,body.dark #deld input,body.dark #chset input,body.dark #chs
   <ul id="ap"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
   <button class="more" id="apm" hidden></button>
  </section>
- <section class="card" id="tools" aria-label="도구"><p class="tlh" id="tlt">진료 전체</p><div id="tlg"></div></section>
+ <section class="card" id="tools" aria-label="도구"><p class="tlh" id="tlt">진료 전체</p><div id="tlg"></div><div id="tlv" hidden><div class="tlvb"><button type="button" id="tlback">← <span id="tlbk">진료 전체</span></button><b id="tlvn"></b><a id="tlvo" href="#" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div><iframe id="tlf" title="도구 화면"></iframe></div></section>
 </main>
 <div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
  <div class="ft"><button class="btn" id="cpr">서식 포함 복사 (차트 입력용)</button><button id="cpt">글자만 복사</button></div></div></div>
@@ -785,8 +795,14 @@ function tlIcon(sh,c){return `<svg class="ico" aria-hidden="true" viewBox="0 0 3
 function tlPaint(t){const c=tcOf(t),L=TOOLS[t];$("tools").style.setProperty("--tc",c);$("tools").style.setProperty("--tct",tctOf(c));$("tlt").textContent=t==="up"?"업무 전체":"진료 전체";
  $("tlg").innerHTML=L.map((x,i)=>`<button class="tile" data-i="${i}" style="animation-delay:${(i*.02).toFixed(2)}s">${tlIcon(x.i,c)}<span class="tx">${t==="jin"?`<span class="l1">${esc(x.e)}</span><span class="l2 k">${esc(x.n)}</span>`:`<span class="l1">${esc(x.n)}</span><span class="l2 e">${esc(x.e)}</span>`}<span class="dsc">${esc(x.d)}</span><span class="go"><span class="gt">열기</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>`).join("")}
 $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)return;const x=TOOLS[curTab]&&TOOLS[curTab][+b.dataset.i];if(!x)return;
- if(x.u){window.open(x.u,"_blank","noopener");return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
-function tab(t){curTab=t;document.body.dataset.tab=t;document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(t==="jin"||t==="up")tlPaint(t);themePaint();tabAlert()}
+ if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
+let toolCur=null;
+function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)}
+function toolOpen(x){toolCur=x;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무 전체":"진료 전체";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open")}
+function toolClose(){if(!toolCur)return;toolCur=null;$("tlv").hidden=true;$("tools").classList.remove("open");$("tlf").removeAttribute("src")}
+function toolRefresh(){if(toolCur){const n=toolSrc(toolCur);if($("tlf").getAttribute("src")!==n)$("tlf").src=n}}
+$("tlback").addEventListener("click",toolClose);
+function tab(t){toolClose();curTab=t;document.body.dataset.tab=t;document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(t==="jin"||t==="up")tlPaint(t);themePaint();tabAlert()}
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.t)));
 (function(){const P=[["12%","0%","-3px","-12px"],["34%","0%","2px","-15px"],["58%","0%","-2px","-11px"],["82%","0%","3px","-14px"],["100%","30%","11px","-6px"],["100%","75%","10px","3px"],["76%","100%","4px","9px"],["40%","100%","-3px","10px"],["0%","70%","-11px","2px"],["0%","25%","-10px","-7px"],["22%","0%","-5px","-9px"],["70%","0%","5px","-10px"]];
  $("tsp").innerHTML=P.map(([x,y,dx,dy],i)=>`<i style="left:${x};top:${y};--dx:${dx};--dy:${dy};--t:${(2.2+(i%4)*.35).toFixed(2)}s;animation-delay:-${((i*.37)%2.6).toFixed(2)}s"></i>`).join("")})();
@@ -805,9 +821,9 @@ function themePaint(){document.body.classList.toggle("dark",thm==="dark"&&!CHAT_
  const tl=curTab==="jin"||curTab==="up";$("cpb").hidden=!tl;if(!tl)$("cpop").hidden=true;
  if(tl){const c=tcOf(curTab);$("tools").style.setProperty("--tc",c);$("tools").style.setProperty("--tct",tctOf(c));$("cpd").style.background=thm==="dark"&&tcs[curTab]==="k"?"#0A0B0D":c;
   $("cpop").innerHTML=SW.map(([n,h])=>`<button type="button" data-h="${h}" aria-label="${n}" title="${n}" class="${(tcs[curTab]||"")===h?"on":""}" style="background:${h==="k"?"#0A0B0D":h}"></button>`).join("")}}
-$("thb").addEventListener("click",()=>{thm=thm==="dark"?"light":"dark";LS.s("pc_theme",thm);themePaint();if(curTab==="jin"||curTab==="up")tlPaint(curTab)});
+$("thb").addEventListener("click",()=>{thm=thm==="dark"?"light":"dark";LS.s("pc_theme",thm);themePaint();if(curTab==="jin"||curTab==="up")tlPaint(curTab);toolRefresh()});
 $("cpb").addEventListener("click",e=>{e.stopPropagation();const o=$("cpop").hidden;$("cpop").hidden=!o;$("cpb").setAttribute("aria-expanded",o)});
-$("cpop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();tcs[curTab]=b.dataset.h;LS.s("pc_tc",JSON.stringify(tcs));$("cpop").hidden=true;$("cpb").setAttribute("aria-expanded","false");tlPaint(curTab);themePaint()});
+$("cpop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();tcs[curTab]=b.dataset.h;LS.s("pc_tc",JSON.stringify(tcs));$("cpop").hidden=true;$("cpb").setAttribute("aria-expanded","false");tlPaint(curTab);themePaint();toolRefresh()});
 document.addEventListener("click",e=>{if(!$("cpop").hidden&&!e.target.closest("#cpw")){$("cpop").hidden=true;$("cpb").setAttribute("aria-expanded","false")}});
 tab("mj");
 
