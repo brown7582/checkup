@@ -160,8 +160,8 @@ body.room #mj li.new,body.room #mj li:hover,body.room #ap li:hover{background:#f
 #cht[hidden]{display:none}
 main{padding-bottom:60px}
 #chln{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 11px;cursor:grab;user-select:none}
-#chwho{flex:none;font-weight:700;font-size:12.5px;color:var(--cw);white-space:nowrap}#cht.new #chwho{color:var(--warn)}
-#chmt{flex:none;color:var(--cm);font-size:11px;font-variant-numeric:tabular-nums}
+#chwho{flex:none;font-weight:650;font-size:11.5px;color:var(--cw);white-space:nowrap}#cht.new #chwho{color:var(--warn)}
+#chmt{flex:none;color:var(--cm);font-size:13px;font-variant-numeric:tabular-nums}
 #chtx{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ct)}#chtx.me{color:var(--brand)}#cht.new #chtx{font-weight:650}
 #chfld{flex:1;position:relative;display:none;height:100%}#cht.rpl #chfld{display:block}#cht.rpl #chtx,#cht.rpl #chmt{display:none}
 #cht #chi{width:100%;height:100%;border:0;border-radius:0;background:transparent;padding:0;font:inherit;font-size:13px;color:var(--ct);outline:0;box-shadow:none;transition:none}
@@ -170,9 +170,9 @@ main{padding-bottom:60px}
 #cht.mini{width:auto}#cht.mini #chln{padding:0 11px;height:26px}#cht.mini #chwho,#cht.mini #chmt,#cht.mini #chtx,#cht.mini #chfld{display:none}#cht.mini.new #chln .d{background:var(--warn)}
 #cht.v-dim #chtx,#cht.v-dim #chi{color:var(--cd)}#cht.v-open:not(.key) #chtx{visibility:hidden}
 #cht.t-g{background:#eceff1}#cht.t-d{background:#1f2427;--cw:#e9edef;--cm:#7f8a90;--ct:#c9d1d4;--cd:#4a545a}#cht.t-d #chtx.me{color:#8fb3ff}
-/* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 5개를 작고 흐리게(커지는 것은 최소로), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
-#chhist{display:none;max-height:120px;overflow:auto;padding:6px 11px 0;font-size:11.5px}#cht.wide #chhist{display:block}
-#chhist .hr{display:flex;gap:6px;padding:1px 0;line-height:1.4;opacity:.55}#chhist b{flex:none;font-size:11px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:10px;padding-top:1px;font-variant-numeric:tabular-nums}
+/* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 5개를 같은 글씨로 흐리게만(커지는 것은 최소로), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
+#chhist{display:none;max-height:120px;overflow:auto;padding:6px 11px 0;font-size:13px}#cht.wide #chhist{display:block}
+#chhist .hr{display:flex;align-items:baseline;gap:7px;padding:1px 0;line-height:1.45;opacity:.45}#chhist b{flex:none;font-weight:650;font-size:11.5px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:13px;font-variant-numeric:tabular-nums}
 #chhist span{flex:1;color:var(--ct);word-break:keep-all;overflow-wrap:anywhere}#chhist .me span{color:var(--brand)}#cht.t-d #chhist .me span{color:#8fb3ff}#cht.v-dim #chhist span{color:var(--cd)}
 /* 채팅만 보이는 창(도우미용, ?chat=1) */
 body.chatonly{background:#fff;overflow:hidden}body.chatonly>*:not(#cht){display:none!important}
@@ -705,13 +705,14 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 const FBC={apiKey:"AIzaSyDzyAJ4cCOfgz-uWJLqBnqHUFoiIwbg_Bo",authDomain:"brown-pc-chat.firebaseapp.com",databaseURL:"https://brown-pc-chat-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brown-pc-chat",storageBucket:"brown-pc-chat.firebasestorage.app",messagingSenderId:"115694041494",appId:"1:115694041494:web:6a41259ba4eb98f93885b7"};
 const CHL=["진료실1","진료실2","접수실","처치실"],CHD=["네","바로 갈게요","잠시만요","보호자 대기 중입니다","진료실로 와 주세요","처치실로 와 주세요","전화 왔어요","검사 결과 나왔어요","확인했습니다"];
 const CHS={"ㄱㄷ":"바로 갈게요","ㅈㅅ":"잠시만요","ㅇㅋ":"확인했습니다"};
-const CH={loc:LS.g("chat_loc")||"",to:"전체",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,wide:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null};
+const CH={loc:LS.g("chat_loc")||"",to:"접수실",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,wide:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null};
 LS.s("chat_rd",String(CH.rd));
 const chUn=()=>CH.ms.filter(m=>m.f!==CH.loc&&(m.to==="전체"||m.to===CH.loc)&&m.t>CH.rd);
 let AC=null;const acOn=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}};
 addEventListener("pointerdown",acOn);addEventListener("keydown",acOn);
 function beep(){try{acOn();const t=AC.currentTime;[[784,0],[1046,.2],[784,.4]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.start(t+d);o.stop(t+d+.19)})}catch(e){}}
-const CHO=["접수실","처치실","진료실1","진료실2"],chTos=()=>[...CHO.filter(x=>x!==CH.loc),"전체"];
+const CHO=["접수실","처치실","진료실1","진료실2"],chTos=()=>CHO.filter(x=>x!==CH.loc);/* 전체 채팅은 안 씀(12/31 원장) — 1:1만 */
+const chWho=m=>m.f===CH.loc?m.to:m.f;/* 1:1이라 화살표 없이 상대 이름만. 내가 보낸 줄은 글자색으로 구분 */
 const chMine=()=>CH.ms.filter(m=>m.f===CH.loc||m.to==="전체"||m.to===CH.loc);
 const chTm=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateString()?"":(d.getMonth()+1)+"/"+d.getDate()+" ")+d.toTimeString().slice(0,5)};
 const chKey=()=>$("cht").contains(document.activeElement)&&(CHAT_ONLY||document.hasFocus());
@@ -732,12 +733,12 @@ function chPaint(){const w=$("cht");if(!w)return;w.hidden=false;const u=chUn(),L
  if(!FBC&&!window.__chatMock)tx="준비 중";
  else if(CH.err)tx=CH.err;
  else if(!CH.loc||CH.need)tx=CHAT_ONLY?"PC 앱에서 이 PC 설정 먼저":"처음 설정 필요";
- else if(L.length){const i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,r=L[i],m=r.m;me=m.f===CH.loc;who=me?"→"+m.to:m.f;mt=r.k?"⋯":chTm(m.t);tx=r.t}
- if(CH.rpl)who="→"+CH.to;
+ else if(L.length){const i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,r=L[i],m=r.m;me=m.f===CH.loc;who=chWho(m);mt=r.k?"⋯":chTm(m.t);tx=r.t}
+ if(CH.rpl)who=CH.to;
  $("chwho").textContent=who;$("chmt").textContent=mt;$("chtx").textContent=tx;$("chtx").className=me?"me":"";
  const vs=chVis(),th=LS.g("chat_th")||"w";
  w.classList.toggle("on",CH.on);w.classList.toggle("new",!!un&&!k);w.classList.toggle("key",k);w.classList.toggle("rpl",CH.rpl);w.classList.toggle("mini",CH.mini);w.classList.toggle("wide",CH.wide&&!CH.mini);
- if(CH.wide&&!CH.mini){const H=$("chhist");const A=chMine(),cr=L[CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx],j=cr?A.indexOf(cr.m):A.length;/* 맨 아래 줄에 보이는 메시지 바로 앞 5개 */H.innerHTML=A.slice(Math.max(0,j-5),j).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(me?"→"+m.to:m.f)}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
+ if(CH.wide&&!CH.mini){const H=$("chhist");const A=chMine(),cr=L[CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx],j=cr?A.indexOf(cr.m):A.length;/* 맨 아래 줄에 보이는 메시지 바로 앞 5개 */H.innerHTML=A.slice(Math.max(0,j-5),j).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(chWho(m))}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
  ["show","dim","open"].forEach(v=>w.classList.toggle("v-"+v,v===vs));["g","d"].forEach(v=>w.classList.toggle("t-"+v,v===th));
  if(CHAT_ONLY)document.body.style.background=getComputedStyle(w).backgroundColor;
  const op=+(LS.g("chat_op")||100);
@@ -770,7 +771,7 @@ function chMsg(m){if(!m||!m.id||typeof m.m!=="string")return;m.t=+m.t||Date.now(
  if(nw&&m.f!==CH.loc&&(m.to==="전체"||m.to===CH.loc)&&m.t>CH.rd&&!CH.rpl){CH.idx=-1;CH.jump=m.id;CH.mini=false;CH.vis=true}chPaint();chAlarm()}
 /* 답장: 지금 보이는 줄의 보낸 곳으로 (내가 보낸 줄이면 그 받는 곳으로) */
 function chReply(dg){if(!CH.loc||CH.need){if(!CHAT_ONLY)chSet();return}const L=chRows(),i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,m=L[i]&&L[i].m;
- if(!CH.rpl&&m)CH.to=m.f===CH.loc?m.to:(m.to==="전체"&&m.f===CH.loc?"전체":m.f);if(!chTos().includes(CH.to))CH.to="전체";
+ if(!CH.rpl&&m)CH.to=chWho(m);if(!chTos().includes(CH.to))CH.to=chTos()[0];
  CH.rpl=true;CH.mini=false;CH.vis=true;clearTimeout(CH.hi);chSeen();chPaint();$("chi").focus();if(dg)$("chi").value=dg;chGh();chPaint();chIdle()}
 function chHide(){CH.rpl=false;$("chi").value="";chGh();clearTimeout(CH.ti);
  if(CHAT_ONLY){CH.vis=false;document.activeElement&&document.activeElement.blur()}else{CH.mini=true;document.activeElement&&document.activeElement.blur()}chPaint()}
@@ -821,7 +822,7 @@ $("chsk").onclick=async()=>{const m=$("chsm");if(!chL){m.textContent="이 PC 위
  if(bad){m.textContent="단축어 줄을 \"ㄱㄷ = 바로 갈게요\"처럼 써 주세요: "+bad;return}
  LS.s("chat_vis",$("chvs").dataset.v);LS.s("chat_th",$("chth").dataset.v);LS.s("chat_helper",$("chhp").checked?"1":"0");LS.s("chat_op",$("chop").value);
  if(CH.need){const em=$("chem").value.trim(),pw=$("chpw").value;if(!em||!pw){m.textContent="채팅 계정 이메일과 비밀번호를 넣어 주세요.";return}m.textContent="확인 중";try{await CH.T.login(em,pw)}catch(e){m.textContent=/network/.test(String(e&&e.code))?"연결하지 못했습니다. 인터넷 연결을 확인해 주세요.":"이메일이나 비밀번호가 맞지 않습니다.";return}chGo()}
- if(chL!==CH.loc){CH.loc=chL;LS.s("chat_loc",chL);CH.to="전체";CH.idx=-1;room();ckPaint();paint();apPaint()}
+ if(chL!==CH.loc){CH.loc=chL;LS.s("chat_loc",chL);CH.to=chTos()[0];CH.idx=-1;room();ckPaint();paint();apPaint()}
  const ph=$("chph").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,9);if(CH.T&&!CH.need&&ph.length&&ph.join("\n")!==CH.ph.join("\n")){try{await CH.T.setPh(ph);CH.ph=ph}catch(e){m.textContent="문구를 저장하지 못했습니다.";return}}
  if(CH.T&&!CH.need&&CH.T.setSc&&scTx(sc)!==scTx(CH.sc)){try{await CH.T.setSc(sc);CH.sc=sc}catch(e){m.textContent="단축어를 저장하지 못했습니다.";return}}
  $("chset").style.display="none";chPaint();chAlarm()};
