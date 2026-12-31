@@ -713,12 +713,12 @@ const chTm=t=>{const d=new Date(t);return (d.toDateString()===new Date().toDateS
 const chKey=()=>$("cht").contains(document.activeElement)&&(CHAT_ONLY||document.hasFocus());
 const chTyping=()=>document.activeElement===$("chi");
 const chVis=()=>LS.g("chat_vis")||(LS.g("chat_dim")==="1"?"dim":"open");
-/* 긴 메시지·여러 메시지 모두 카드 폭에 맞춘 한 줄씩. ↑↓로 한 줄씩 본다 */
+/* 미니 대화창은 히스토리 없이 마지막 메시지 하나만(12/31 원장 "보내고 받고만 하는 한 줄짜리 공간"). 긴 메시지는 카드 폭에 맞춰 한 줄씩, ↑↓로 이어 본다 */
 let chCv=null;
-function chRows(){const x=$("chtx"),cw=$("cht").clientWidth;if(cw>150)CH.tw=cw;const wd=Math.max(60,(CH.tw||280)-140);/* 대상·시간·표시등 자리를 빼고 늘 같은 폭으로 나눈다 */
+function chRows(){const x=$("chtx"),cw=$("cht").clientWidth;if(cw>150)CH.tw=cw;const wd=Math.max(60,(CH.tw||280)-128);/* 대상·시간·표시등 자리를 빼고 늘 같은 폭으로 나눈다 */
  chCv=chCv||document.createElement("canvas").getContext("2d");const cs=getComputedStyle(x);chCv.font="650 "+cs.fontSize+" "+cs.fontFamily;
- const R=[];chMine().forEach(m=>{const t=String(m.m).replace(/\s+/g," ").trim(),P=[];let c="";
-  for(const ch of t){if(c&&chCv.measureText(c+ch).width>wd){P.push(c);c=ch===" "?"":ch}else c+=ch}
+ const R=[];chMine().slice(-1).forEach(m=>{const t=String(m.m).replace(/\s+/g," ").trim(),P=[];let c="";
+  for(const ch of t){if(c&&chCv.measureText(c+ch).width>wd){const sp=c.lastIndexOf(" ");if(ch!==" "&&sp>c.length/2){P.push(c.slice(0,sp));c=c.slice(sp+1)+ch}else{P.push(c);c=ch===" "?"":ch}}else c+=ch}
   if(c||!P.length)P.push(c);P.forEach((x,k)=>R.push({m,t:x,k,n:P.length}))});return R}
 function chSeen(){const L=CH.ms;if(L.length){CH.rd=Math.max(CH.rd,L[L.length-1].t);LS.s("chat_rd",String(CH.rd))}chQuiet()}
 function chPaint(){const w=$("cht");if(!w)return;w.hidden=false;const u=chUn(),L=chRows(),k=chKey();
