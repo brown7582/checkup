@@ -102,9 +102,15 @@
             if (el.__h && el.__h[type]) { el.__h[type](e); if (e.cancelBubble) break; }
             el = el.parentNode;
           }
+          if (type === 'click') flush();
           if (raf) { cancelAnimationFrame(raf); draw(); }
         });
       });
+      // 다른 곳을 누르면 열린 칸을 닫기: 누른 단추가 먼저 일하고, 그 단추가 바꾸지 않은 것만 닫는다
+      let pending = null, snap = null;
+      const flush = () => { if (!pending) return; const p = pending; pending = null; const o = {}; Object.keys(p).forEach((k) => { if (!snap || comp.state[k] === snap[k]) o[k] = p[k]; }); if (Object.keys(o).length) comp.setState(o); if (raf) { cancelAnimationFrame(raf); draw(); } };
+      host.addEventListener('mousedown', (e) => { pending = comp.outside ? comp.outside(e.target) : null; snap = pending ? comp.state : null; }, true);
+      host.addEventListener('mouseup', () => { setTimeout(flush, 0); }, true);
       draw();
       return comp;
     }
@@ -130,7 +136,7 @@
         loaded = true; note('');
       } catch (e) { note('net'); }
     }
-    function apply(data) { if (!comp) return; comp.__skipSave = true; comp.setState(data); comp.__skipSave = false; }
+    function apply(data) { if (!comp) return; if (cfg.migrate && data) data = cfg.migrate(data); comp.__skipSave = true; comp.setState(data); comp.__skipSave = false; }
     async function save() {
       timer = 0;
       if (!comp || !loaded) return;
