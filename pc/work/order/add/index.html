@@ -74,7 +74,7 @@ details li .k{font-size:12px;color:var(--mute);margin-right:.4em}
 <details id="openw" hidden><summary id="opens"></summary><ul id="openl"></ul></details>
 </main>
 <div class="go"><button id="go" disabled>올리기</button></div>
-<script src="../../api.js?v=20270101c"></script>
+<script src="../../api.js?v=20270101d"></script>
 <script>
 const TG = window.Telegram && Telegram.WebApp; try { TG.ready(); TG.expand(); } catch (e) {}
 const INIT = (TG && TG.initData) || '';
@@ -109,7 +109,9 @@ function search() {
   const add = (h) => { const k = norm(h.name + h.pack); if (seen.has(k) || hits.length >= 8) return; seen.add(k); hits.push(h); };
   const sc = (n) => (norm(n).startsWith(q) ? 0 : 1);
   D.drugs.filter((d) => norm(d[0]).includes(q)).sort((a, b) => sc(a[0]) - sc(b[0]) || b[6] - a[6]).forEach((d) => add({ name: d[0], dose: d[1], pack: d[2], sup: d[3], sub: [d[3] + ' ' + won(d[4]), d[5] ? d[5].slice(2).replace(/-/g, '.') : '', d[6] ? '1년 ' + d[6] + '통' : ''].filter(Boolean).join(' · ') }));
-  D.dict.filter((d) => norm(d[0]).includes(q)).sort((a, b) => sc(a[0]) - sc(b[0]) || b[3] - a[3]).forEach((d) => add({ name: d[0], dose: d[1], pack: d[2], sup: '', sub: '전에 적은 약' }));
+  // 직접 적은 이름은 원장에 같은 약이 있으면 빼고(원장 기준), 남은 것만 "직접 적음"
+  const inLed = (x) => { const dn = norm(x[0]), pk = norm(x[2]); if (dn.length < 2) return false; return D.drugs.some((d) => { const nn = norm(d[0]); return (nn === dn || nn.startsWith(dn) || dn.startsWith(nn)) && (!pk || !d[2] || norm(d[2]) === pk); }); };
+  D.dict.filter((d) => norm(d[0]).includes(q) && !inLed(d)).sort((a, b) => sc(a[0]) - sc(b[0]) || b[3] - a[3]).forEach((d) => add({ name: d[0], dose: d[1], pack: d[2], sup: '', sub: '직접 적음' }));
   const raw = $('q').value.trim();
   box.innerHTML = hits.map((h, i) => '<button class="it" data-i="' + i + '"><b>' + esc(h.name) + '</b><span class="p">' + esc([h.dose, h.pack].filter(Boolean).join(' ')) + '</span>' + (onList(h.name) ? '<span class="on">리스트에 있음</span>' : '') + '<span class="s">' + esc(h.sub) + '</span></button>').join('')
     + '<button class="it free" data-i="-1"><b>"' + esc(raw) + '"</b> 그대로 적기</button>';

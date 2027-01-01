@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": "auth != null && auth.token.email == '채팅계정이메일'",
+    ".write": "auth != null && auth.token.email == '채팅계정이메일'",
+    "chat": {
+      ".indexOn": ["t"],
+      "$id": {
+        ".validate": "newData.hasChildren(['f', 'to', 'm', 't']) && newData.child('m').isString() && newData.child('m').val().length <= 500 && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000"
+      }
+    },
+    "cfg": {
+      "phrases": { ".validate": "newData.hasChildren()" }
+    }
+  }
+}
