@@ -180,20 +180,20 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><div class="selbar"><span class="sn">{{nSel}}가지 고름</span><button class="pri" onClick="{{bOrder}}">주문함</button><button class="sec" onClick="{{bDefer}}">미루기</button><button class="sec" onClick="{{openSup}}">약국 바꾸기</button><button class="sec" onClick="{{bWatch}}">지켜보기로</button><button class="sec" style="margin-left: auto" onClick="{{bClear}}">고르기 풀기</button>
 <sc-if value="{{supPick}}" hint-placeholder-val="{{ false }}"><div class="supl"><sc-for list="{{supList}}" as="p" hint-placeholder-count="2"><button class="sup" onClick="{{p.go}}">{{p.n}}</button></sc-for><input id="sup-new" aria-label="다른 약국" placeholder="다른 약국 · Enter" value="{{supNew}}" onChange="{{onSupNew}}" onKeyDown="{{supNewKey}}" autocomplete="off"></div></sc-if></div></sc-if>
 <sc-for list="{{orderGroups}}" as="g" hint-placeholder-count="2"><div class="og"><div class="ogh"><button class="ck" data-on="{{g.all}}" aria-label="이 약국 모두 고르기" onClick="{{g.toggle}}"></button><button class="ogt" onClick="{{g.toggle}}">{{g.name}}</button><span class="ogn">{{g.n}}</span></div>
-<sc-for list="{{g.rows}}" as="o" hint-placeholder-count="3"><div class="or" data-sel="{{o.sel}}" data-def="{{o.def}}">
+<sc-for list="{{g.rows}}" as="o" hint-placeholder-count="3"><div class="or" data-id="{{o.id}}" data-sel="{{o.sel}}" data-def="{{o.def}}">
 <button class="ck" data-on="{{o.sel}}" data-def="{{o.def}}" aria-label="고르기" onClick="{{o.tog}}"></button><span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if><sc-if value="{{o.defTxt}}" hint-placeholder-val="{{ false }}"><button class="dfr" title="눌러서 미루기 풀기" onClick="{{o.undefer}}">{{o.defTxt}}</button></sc-if></span></sc-if></span>
-<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문함</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">주문함</button></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if><sc-if value="{{o.defTxt}}" hint-placeholder-val="{{ false }}"><button class="dfr" title="눌러서 미루기 풀기" onClick="{{o.undefer}}">{{o.defTxt}}</button></sc-if></span></sc-if></span>
+<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문함</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="done" onClick="{{o.ask}}">주문함</button></span></sc-if></span>
 </div></sc-for></div></sc-for>
 <sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">이번 주 주문이 없습니다</div></sc-if>
 </div></sc-if>
 
 <sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}"><div>
-<sc-for list="{{watches}}" as="o" hint-placeholder-count="2"><div class="or w">
+<sc-for list="{{watches}}" as="o" hint-placeholder-count="2"><div class="or w" data-id="{{o.id}}">
 <span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if></span></sc-if></span>
 <button class="bell" data-on="{{o.bellOn}}" title="눌러서 알림 날짜 바꾸기" onClick="{{o.nextAlert}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>{{o.alert}}</button>
-<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">끝낼까요?<button class="pri" onClick="{{o.confirm}}">끝</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toOrder}}">이번 주 주문으로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">끝</button></span></sc-if></span>
+<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">끝낼까요?<button class="pri" onClick="{{o.confirm}}">끝</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toOrder}}">이번 주 주문으로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="done" onClick="{{o.ask}}">끝</button></span></sc-if></span>
 </div></sc-for>
 <sc-if value="{{watchEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">지켜보는 약품이 없습니다</div></sc-if>
 </div></sc-if>
@@ -328,6 +328,17 @@ class Component extends DCLogic {
   }
   renderVals() {
     const st = this.state, accent = this.props.accent ?? '#7B6CF6';
+    // 여백이나 다른 줄을 누르면 열린 것을 되돌림(수정 중이던 글은 저장하지 않음, 고른 줄은 여백을 누를 때 풀림)
+    this.outside = (t) => {
+      const s2 = this.state, c = (q) => !!(t.closest && t.closest(q)); const rid = c('[data-id]') ? t.closest('[data-id]').getAttribute('data-id') : null;
+      const patch = {};
+      if (s2.editId != null && !c('#edit-in')) patch.editId = null;
+      if (s2.asking != null && rid !== String(s2.asking)) patch.asking = null;
+      if (s2.supPick && !c('.selbar')) patch.supPick = false;
+      if (s2.sel && Object.keys(s2.sel).length && !c('button, input, label, a, .or, .selbar, .acbox, .ogh')) patch.sel = {};
+      if (!s2.acOff && s2.draft && !c('.nwrap')) patch.acOff = true;
+      return Object.keys(patch).length ? patch : null;
+    };
     const dark = st.theme === 'dark';
     const WD = '일월화수목금토';
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -428,7 +439,7 @@ class Component extends DCLogic {
         toast(x.kind === 'order' ? '주문함으로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
       };
       return {
-        when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)),
+        id: String(x.id), when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)),
         editing, show: !editing, eDraft: st.eDraft,
         onEDraft: (e) => this.setState({ eDraft: e.target.value }),
         eKey: (e) => { if (e.key === 'Enter') { const v = this.state.eDraft.trim(); if (v) { setItem(x.id, { raw: v }); this.setState({ dict: learn(this.state.dict || [], v) }); } this.setState({ editId: null }); } else if (e.key === 'Escape') this.setState({ editId: null }); },
