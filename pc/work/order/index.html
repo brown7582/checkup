@@ -177,13 +177,13 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div></sc-if>
 
 <sc-if value="{{isOrder}}" hint-placeholder-val="{{ true }}"><div>
-<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><div class="selbar"><span class="sn">{{nSel}}가지 고름</span><button class="pri" onClick="{{bOrder}}">주문함</button><button class="sec" onClick="{{bDefer}}">미루기</button><button class="sec" onClick="{{openSup}}">약국 바꾸기</button><button class="sec" onClick="{{bWatch}}">지켜보기로</button><button class="sec" style="margin-left: auto" onClick="{{bClear}}">고르기 풀기</button>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}"><div class="selbar"><span class="sn">{{nSel}}가지 고름</span><button class="pri" onClick="{{bOrder}}">주문 완료</button><button class="sec" onClick="{{bDefer}}">미루기</button><button class="sec" onClick="{{openSup}}">약국 바꾸기</button><button class="sec" onClick="{{bWatch}}">지켜보기로</button><button class="sec" style="margin-left: auto" onClick="{{bClear}}">고르기 풀기</button>
 <sc-if value="{{supPick}}" hint-placeholder-val="{{ false }}"><div class="supl"><sc-for list="{{supList}}" as="p" hint-placeholder-count="2"><button class="sup" onClick="{{p.go}}">{{p.n}}</button></sc-for><input id="sup-new" aria-label="다른 약국" placeholder="다른 약국 · Enter" value="{{supNew}}" onChange="{{onSupNew}}" onKeyDown="{{supNewKey}}" autocomplete="off"></div></sc-if></div></sc-if>
 <sc-for list="{{orderGroups}}" as="g" hint-placeholder-count="2"><div class="og"><div class="ogh"><button class="ck" data-on="{{g.all}}" aria-label="이 약국 모두 고르기" onClick="{{g.toggle}}"></button><button class="ogt" onClick="{{g.toggle}}">{{g.name}}</button><span class="ogn">{{g.n}}</span></div>
 <sc-for list="{{g.rows}}" as="o" hint-placeholder-count="3"><div class="or" data-id="{{o.id}}" data-sel="{{o.sel}}" data-def="{{o.def}}">
 <button class="ck" data-on="{{o.sel}}" data-def="{{o.def}}" aria-label="고르기" onClick="{{o.tog}}"></button><span class="d">{{o.when}}</span>
 <span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if><sc-if value="{{o.defTxt}}" hint-placeholder-val="{{ false }}"><button class="dfr" title="눌러서 미루기 풀기" onClick="{{o.undefer}}">{{o.defTxt}}</button></sc-if></span></sc-if></span>
-<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문함</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="done" onClick="{{o.ask}}">주문함</button></span></sc-if></span>
+<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문 완료</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="done" onClick="{{o.ask}}">주문 완료</button></span></sc-if></span>
 </div></sc-for></div></sc-for>
 <sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">이번 주 주문이 없습니다</div></sc-if>
 </div></sc-if>
@@ -436,7 +436,7 @@ class Component extends DCLogic {
         const prev = this.state.items;
         setItem(x.id, { done: x.kind === 'order' ? 'ordered' : 'ended', doneAt: Date.now() });
         this.setState({ asking: null });
-        toast(x.kind === 'order' ? '주문함으로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
+        toast(x.kind === 'order' ? '주문 완료로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
       };
       return {
         id: String(x.id), when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)),
@@ -454,7 +454,7 @@ class Component extends DCLogic {
       };
     };
     const live = st.items.filter((x) => !x.done).sort((a, b) => b.at - a.at);
-    // 이번 주 주문: 약국별 묶음(고른 약국 → 거래원장 마지막 약국 → 약국 미정), 고르기·주문함·미루기·약국 바꾸기
+    // 이번 주 주문: 약국별 묶음(고른 약국 → 거래원장 마지막 약국 → 약국 미정), 고르기·주문 완료·미루기·약국 바꾸기
     const NOW = Date.now(), NOSUP = '약국 미정';
     const WHO = (() => { try { return localStorage.getItem('chat_loc') || ''; } catch (e) { return ''; } })();
     const supOf = (x) => { if (x.sup) return x.sup; const d = ledFor(split(x.raw).item); return (d && LX.sups[d.last[1]]) || NOSUP; };
@@ -477,7 +477,7 @@ class Component extends DCLogic {
       };
     });
     const bulk = (patchOf, msg) => { const prev = this.state.items; const ids = new Set(selIds); this.setState({ items: this.state.items.map((x) => (ids.has(x.id) ? { ...x, ...patchOf(x) } : x)), sel: {}, supPick: false }); toast(msg, () => this.setState({ items: prev, toast: null })); };
-    const bOrder = () => { const by = {}; oLive.filter((x) => sel[x.id]).forEach((x) => { const g = supOf(x); by[g] = (by[g] || 0) + 1; }); bulk((x) => ({ done: 'ordered', doneAt: Date.now(), osup: supOf(x) === NOSUP ? '' : supOf(x), by: WHO }), Object.keys(by).map((g) => g + ' ' + by[g]).join(' · ') + '가지를 주문함으로 옮겼습니다'); };
+    const bOrder = () => { const by = {}; oLive.filter((x) => sel[x.id]).forEach((x) => { const g = supOf(x); by[g] = (by[g] || 0) + 1; }); bulk((x) => ({ done: 'ordered', doneAt: Date.now(), osup: supOf(x) === NOSUP ? '' : supOf(x), by: WHO }), Object.keys(by).map((g) => g + ' ' + by[g]).join(' · ') + '가지를 주문 완료로 옮겼습니다'); };
     const bDefer = () => { const t = nextMon(); bulk(() => ({ defer: t }), selIds.length + '가지를 ' + md(t) + '까지 미뤘습니다'); };
     const bWatch = () => bulk((x) => ({ kind: 'watch', alert: autoAlert(x.raw) }), selIds.length + '가지를 지켜보는 중으로 옮겼습니다');
     const bSup = (name) => { const n = String(name || '').trim(); if (!n) return; bulk(() => ({ sup: n }), selIds.length + '가지를 ' + n + '으로 옮겼습니다'); };
@@ -487,7 +487,7 @@ class Component extends DCLogic {
     const watches = live.filter((x) => x.kind === 'watch').sort((a, b) => (a.alert || 9e15) - (b.alert || 9e15)).map(row);
     const hist = st.items.filter((x) => x.done).sort((a, b) => b.doneAt - a.doneAt).map((x) => {
       const s = split(x.raw);
-      return { when: when(x.doneAt), kind: x.done === 'ordered' ? '주문함' + (x.osup ? ' · ' + x.osup : '') + (x.by ? ' · ' + x.by : '') : '끝', kc: x.done === 'ordered' ? '' : 'end', item: s.item, memo: s.memo, hasMemo: !!s.memo, restore: () => setItem(x.id, { done: null, doneAt: null }) };
+      return { when: when(x.doneAt), kind: x.done === 'ordered' ? '주문 완료' + (x.osup ? ' · ' + x.osup : '') + (x.by ? ' · ' + x.by : '') : '끝', kc: x.done === 'ordered' ? '' : 'end', item: s.item, memo: s.memo, hasMemo: !!s.memo, restore: () => setItem(x.id, { done: null, doneAt: null }) };
     });
 
     const pq = LG.norm(st.priceQ);
