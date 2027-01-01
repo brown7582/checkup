@@ -50,6 +50,13 @@ details{margin-top:22px;color:var(--mute);font-size:14px}
 details summary{cursor:pointer;padding:6px 0}
 details li{padding:3px 0;color:var(--ink)}
 details li .k{font-size:12px;color:var(--mute);margin-right:.4em}
+#openl li{cursor:pointer}
+#openl li[data-ed="1"]{cursor:default}
+.ein{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--acc);outline:0;padding:.3em .1em;margin:.2em 0}
+.ea{display:flex;gap:1.2em;margin:.35em 0 .2em}
+.ea button{font:inherit;font-size:14px;background:none;border:0;padding:.2em 0;color:var(--mute)}
+.ea .es{color:var(--acc);font-weight:650}
+.ea .ex{color:var(--bad,#E5484D)}
 </style>
 </head>
 <body>
@@ -74,7 +81,7 @@ details li .k{font-size:12px;color:var(--mute);margin-right:.4em}
 <details id="openw" hidden><summary id="opens"></summary><ul id="openl"></ul></details>
 </main>
 <div class="go"><button id="go" disabled>올리기</button></div>
-<script src="../../api.js?v=20270101f"></script>
+<script src="../../api.js?v=20270101g"></script>
 <script>
 const TG = window.Telegram && Telegram.WebApp; try { TG.ready(); TG.expand(); } catch (e) {}
 const INIT = (TG && TG.initData) || '';
@@ -98,8 +105,25 @@ async function load() {
 }
 function showOpen() {
   const o = (D && D.open) || []; $('openw').hidden = !o.length;
-  $('opens').textContent = '지금 리스트에 있는 것 ' + o.length + '가지';
-  $('openl').innerHTML = o.map((x) => '<li><span class="k">' + (x[0] === 'watch' ? '지켜보는 중' : '이번 주') + '</span>' + esc(x[1]) + '</li>').join('');
+  $('opens').textContent = '지금 리스트에 있는 것 ' + o.length + '가지 · 눌러서 수정';
+  $('openl').innerHTML = o.map((x, i) => '<li data-i="' + i + '"' + (editI === i ? ' data-ed="1"' : '') + '><span class="k">' + (x[0] === 'watch' ? '지켜보는 중' : '이번 주') + '</span>'
+    + (editI === i ? '<input class="ein" id="ein" value="' + esc(x[1]) + '" aria-label="줄 수정"><span class="ea"><button type="button" class="es" data-a="save">수정</button><button type="button" class="ex" data-a="rm">빼기</button><button type="button" class="ec" data-a="no">취소</button></span>'
+      : '<span class="t">' + esc(x[1]) + '</span>') + '</li>').join('');
+  if (editI != null) setTimeout(() => { const e = $('ein'); if (e) e.focus(); }, 30);
+}
+let editI = null, rmAsk = false;
+async function editOpen(a) {
+  const o = D.open[editI]; if (!o) return;
+  if (a === 'no') { editI = null; rmAsk = false; showOpen(); return; }
+  if (a === 'rm' && !rmAsk) { rmAsk = true; const b = document.querySelector('#openl .ex'); if (b) b.textContent = '뺄까요? 한 번 더'; return; }
+  const raw = a === 'save' ? ($('ein').value || '').trim() : ''; if (a === 'save' && !raw) return;
+  say(a === 'rm' ? '빼는 중…' : '수정하는 중…');
+  try {
+    const r = await fetch(WORK_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'medit', init: INIT, id: o[2], raw, remove: a === 'rm' }) });
+    const j = await r.json();
+    if (j.ok) { if (a === 'rm') D.open.splice(editI, 1); else o[1] = raw; editI = null; rmAsk = false; showOpen(); say(a === 'rm' ? '✓ 리스트에서 뺐습니다.' : '✓ 수정했습니다.', 'ok'); }
+    else say('✕ ' + (j.why === 'gone' ? '이미 주문 완료되었거나 빠진 줄입니다.' : (WHY[j.why] || '잠시 뒤 다시 눌러 주세요.')), 'bad');
+  } catch (e) { say('✕ 인터넷 연결을 확인해 주세요.', 'bad'); }
 }
 function onList(name) { const n = norm(name).slice(0, 6); return n && ((D && D.open) || []).some((x) => norm(x[1]).includes(n)); }
 function search() {
@@ -144,7 +168,7 @@ async function send() {
     const r = await fetch(WORK_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'madd', init: INIT, items: basket }) });
     const j = await r.json();
     if (j.ok) {
-      (D.open = D.open || []).unshift(...basket.map((b) => [b.kind, b.raw])); showOpen();
+      (D.open = D.open || []).unshift(...basket.map((b) => [b.kind, b.raw, null])); showOpen(); setTimeout(load, 1500);
       basket = []; drawBasket(); say('✓ ' + j.n + '가지를 올렸습니다. PC 앱에는 1분쯤 안에 보입니다.', 'ok');
       try { TG.HapticFeedback.notificationOccurred('success'); } catch (e) {}
     } else { say('✕ 올리지 못했습니다 · ' + (WHY[j.why] || '잠시 뒤 다시 눌러 주세요.'), 'bad'); drawBasket(); }
@@ -160,6 +184,8 @@ $('put').addEventListener('click', put);
 $('me').addEventListener('keydown', (e) => { if (e.key === 'Enter') put(); });
 $('bkl').addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; basket.splice(+b.dataset.x, 1); drawBasket(); });
 $('go').addEventListener('click', send);
+$('openl').addEventListener('click', (e) => { const a = e.target.closest('[data-a]'); if (a) { editOpen(a.dataset.a); return; } const li = e.target.closest('li'); if (!li || editI === +li.dataset.i || !D.open[+li.dataset.i] || D.open[+li.dataset.i][2] == null) return; editI = +li.dataset.i; rmAsk = false; showOpen(); });
+$('openl').addEventListener('keydown', (e) => { if (e.target.id === 'ein') { if (e.key === 'Enter') editOpen('save'); else if (e.key === 'Escape') editOpen('no'); } });
 load();
 </script>
 </body>

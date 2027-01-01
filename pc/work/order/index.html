@@ -128,6 +128,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .pr{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 7em 6em 5em;column-gap:1em;padding:.55em .3em;border-bottom:1px solid var(--line);font-size:.9em}
 .pr .pp{text-align:left;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dotted transparent;transition:border-color .2s}
 .pr .pp:hover{border-color:color-mix(in srgb,var(--acc) 70%,transparent)}
+.old{display:block;font-size:.8em;color:var(--warn);opacity:.8}
 .man{margin-left:.4em;font-size:.72em;color:var(--warn);font-weight:600}
 .ph2{grid-column:3/-1;margin:.45em 0 .15em;animation:up .2s ease both}
 .pe{display:flex;align-items:baseline;gap:.7em;margin-bottom:.35em}
@@ -171,9 +172,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .aci:hover .acx{opacity:1}
 .acx:hover{color:var(--zero,#EF7B7B)}
 </style>
-<script src="../dc.js?v=20270101f"></script>
-<script src="../api.js?v=20270101f"></script>
-<script src="../xls.js?v=20270101f"></script>
+<script src="../dc.js?v=20270101g"></script>
+<script src="../api.js?v=20270101g"></script>
+<script src="../xls.js?v=20270101g"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -232,7 +233,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <div class="nrow nfind" data-open="{{pOpen}}"><label class="nbtn" for="price-in" title="약 이름 찾기 (글을 쓰고 있지 않을 때 /)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>약 이름 찾기<kbd class="k1">/</kbd></label><div class="olin"><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름 · 제조사" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}" autocomplete="off"></div><label class="ledl" for="ledFile" title="{{ledNote}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v4h14v-4"></path></svg>거래원장 넣기</label><input id="ledFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="sweep"></span></div>
 <sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><div class="upst" data-s="{{upS}}">{{upText}}<sc-if value="{{upBad}}" hint-placeholder-val="{{ false }}"><span class="upb">{{upBad}}</span></sc-if><sc-if value="{{upAsk}}" hint-placeholder-val="{{ false }}"><span class="upask"><input id="sup-ask" aria-label="약국 이름" placeholder="약국 이름" value="{{supAsk}}" onChange="{{onSupAsk}}" onKeyDown="{{supKey}}" autocomplete="off"><button class="sec" onClick="{{supGo}}">넣기</button></span></sc-if></div></sc-if>
 <div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
-<sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}" data-pk="{{r.pkey}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><button class="pp" data-lo="{{r.lo}}" title="눌러서 단가 수정 · 히스토리" onClick="{{r.openP}}">{{r.price}}<sc-if value="{{r.man}}" hint-placeholder-val="{{ false }}"><span class="man">직접</span></sc-if><sc-if value="{{r.gap}}" hint-placeholder-val="{{ false }}"><span class="gap">{{r.gap}}</span></sc-if></button><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span>
+<sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}" data-pk="{{r.pkey}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><button class="pp" data-lo="{{r.lo}}" title="눌러서 단가 수정 · 히스토리" onClick="{{r.openP}}">{{r.price}}<sc-if value="{{r.man}}" hint-placeholder-val="{{ false }}"><span class="man">직접</span></sc-if><sc-if value="{{r.gap}}" hint-placeholder-val="{{ false }}"><span class="gap">{{r.gap}}</span></sc-if></button><span class="pd">{{r.date}}<sc-if value="{{r.old}}" hint-placeholder-val="{{ false }}"><span class="old">{{r.old}}</span></sc-if></span><span class="pd">{{r.qty}}</span>
 <sc-if value="{{r.pOn}}" hint-placeholder-val="{{ false }}"><div class="ph2"><div class="pe"><input id="p-in" inputmode="numeric" aria-label="새 단가" placeholder="새 단가" value="{{r.pDraft}}" onChange="{{r.onPDraft}}" onKeyDown="{{r.pKey}}"><button class="pri" onClick="{{r.pSave}}">반영</button></div><sc-for list="{{r.hist}}" as="h" hint-placeholder-count="3"><div class="phr"><span class="pp">{{h.price}}<sc-if value="{{h.man}}" hint-placeholder-val="{{ false }}"><span class="man">직접</span></sc-if><sc-if value="{{h.up}}" hint-placeholder-val="{{ false }}"><span class="up">{{h.up}}</span></sc-if><sc-if value="{{h.down}}" hint-placeholder-val="{{ false }}"><span class="dn">{{h.down}}</span></sc-if></span><span class="pd">{{h.date}}</span><span class="pd">{{h.qty}}</span></div></sc-for></div></sc-if></div></sc-for>
 <sc-if value="{{hasPages}}" hint-placeholder-val="{{ false }}"><div class="pg"><button class="pgb" aria-label="앞 쪽" data-off="{{pPrevOff}}" onClick="{{pPrev}}">‹</button><sc-for list="{{pages}}" as="g" hint-placeholder-count="3"><button class="pgn" data-on="{{g.on}}" onClick="{{g.go}}">{{g.n}}</button></sc-for><button class="pgb" aria-label="다음 쪽" data-off="{{pNextOff}}" onClick="{{pNext}}">›</button><span class="pgc">{{pCount}}</span></div></sc-if>
 <sc-if value="{{priceEmpty}}" hint-placeholder-val="{{ true }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">{{priceEmptyText}}</div></sc-if>
@@ -433,7 +434,8 @@ class Component extends DCLogic {
       return c.sort((a, b) => (b.last[2] > a.last[2] ? 1 : -1))[0];
     };
     const ledText = (d) => d ? ('1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ' + won(d.last[3]) + ' (' + mdS(d.last[2]) + ')') : '';
-    const ledParts = (d) => d ? { ledA: '1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ', ledP: won(d.last[3]), ledB: ' (' + mdS(d.last[2]) + ')' } : { ledA: '', ledP: '', ledB: '' };
+    const oldL = (d) => { const n = new Date(), k = (n.getFullYear() - +d.slice(0, 4)) * 12 + (n.getMonth() + 1 - +d.slice(5, 7)); return k >= 12 ? k + '개월 전 단가' : ''; };
+    const ledParts = (d) => d ? { ledA: '1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ', ledP: won(d.last[3]), ledB: ' (' + mdS(d.last[2]) + ')' + (oldL(d.last[2]) ? ' · ' + oldL(d.last[2]) : '') } : { ledA: '', ledP: '', ledB: '' };
     const dr = st.draft.trim();
     const acQ = /\d/.test(dr) ? '' : dr.toLowerCase();
     // 직접 적은 이름은 원장에 같은 약이 있으면 자동완성에서 빼고(원장 기준), 남은 것은 "직접 적음"
@@ -519,6 +521,7 @@ class Component extends DCLogic {
 
     const pq = LG.norm(st.priceQ);
     const priceRows = [];
+    const oldM = (d) => { const n = new Date(), y = +d.slice(0, 4), m = +d.slice(5, 7); const k = (n.getFullYear() - y) * 12 + (n.getMonth() + 1 - m); return k >= 12 ? k + '개월 전' : ''; };
     const todayS = (() => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); })();
     // 단가를 누르면 고치기 + 그 약국 단가 히스토리(오른 것·내린 것). 고친 단가는 "직접"으로 남고, 그 약국 원장이 같은 기간으로 들어오면 원장 것으로 바뀜
     const pEditOf = (d, r) => {
@@ -539,7 +542,7 @@ class Component extends DCLogic {
       ds.slice(pg * PS, pg * PS + PS).forEach((d) => {
         const rs = Object.values(d.by).sort((a, b) => (b[2] > a[2] ? 1 : -1));
         const ps = rs.filter((r) => r[3] != null).map((r) => r[3]); const lo = ps.length > 1 && Math.min(...ps) < Math.max(...ps) ? Math.min(...ps) : null;
-        rs.forEach((r, j) => priceRows.push({ ...pEditOf(d, r), name: j === 0 ? d.name : '', pack: j === 0 ? d.pack : '', sub: j === 0 ? ('1년 ' + d.yq + '통' + (d.ex ? ' · 유효 ' + d.ex : '')) : '', cls: j === 0 ? '' : 'cont', sup: LX.sups[r[1]] || '', price: won(r[3]), lo: lo != null && r[3] === lo ? '1' : '0', gap: lo != null && r[3] != null && r[3] > lo ? '+' + Number(r[3] - lo).toLocaleString('ko-KR') : false, date: ymd(r[2]), qty: r[4] == null ? '—' : String(r[4]), man: r[6] === 'm' }));
+        rs.forEach((r, j) => priceRows.push({ ...pEditOf(d, r), name: j === 0 ? d.name : '', pack: j === 0 ? d.pack : '', sub: j === 0 ? ('1년 ' + d.yq + '통' + (d.ex ? ' · 유효 ' + d.ex : '')) : '', cls: j === 0 ? '' : 'cont', sup: LX.sups[r[1]] || '', price: won(r[3]), lo: lo != null && r[3] === lo ? '1' : '0', gap: lo != null && r[3] != null && r[3] > lo ? '+' + Number(r[3] - lo).toLocaleString('ko-KR') : false, date: ymd(r[2]), qty: r[4] == null ? '—' : String(r[4]), man: r[6] === 'm', old: oldM(r[2]) }));
       });
     }
     const mx = st.mx || {};
@@ -614,6 +617,12 @@ document.addEventListener('keydown', (e) => {
   const go = (tab, id) => { e.preventDefault(); if (comp.state.tab !== tab && !(id === 'new-in' && comp.state.tab === 'watch')) comp.setState({ tab }); setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); };
   if (e.key === 'n' || e.key === 'N' || e.key === 'ㅜ') go('order', 'new-in');
   else if (e.key === '/') go('price', 'price-in');
+  else if (e.key === 'Escape') { // 찾기 칸을 누르지 않아도 Esc로 약 이름 찾기 지우기
+    const st = comp.state;
+    if (st.pEdit) comp.setState({ pEdit: null });
+    else if (st.tab === 'price' && st.priceQ) { e.preventDefault(); comp.setState({ priceQ: '', pPage: 0 }); }
+    else if (st.tab !== 'price' && st.draft) { e.preventDefault(); comp.setState({ draft: '', force: null }); }
+  }
 });
 document.addEventListener('change', (e) => { if (e.target && e.target.id === 'ledFile' && comp) { comp.importLedger(e.target.files); e.target.value = ''; } });
 </script>
