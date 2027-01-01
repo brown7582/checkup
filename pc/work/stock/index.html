@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>백신·예방약</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;background:transparent;cursor:pointer;color:inherit;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.root[data-theme="dark"]{--pop:#151E30;--fe:#8FC9C2;--bg:#0B1220;--ink:#EEF2F8;--txt:#DCE4EE;--mute:#8592A6;--faint:#5E6A82;--hov:rgba(255,255,255,.04);--line:rgba(255,255,255,.07);--warn:#F0B35A;--zero:#EF7B7B}
+.root[data-theme="light"]{--pop:#FFFFFF;--fe:#3F8880;--bg:#FFFFFF;--ink:#16191B;--txt:#2B3134;--mute:#6E777C;--faint:#8F979D;--hov:#F5F6F8;--line:#EDEFF2;--warn:#A86400;--zero:#C23B3B}
+.root{height:100vh;min-height:0!important}
+.tabt{font-size:.95em;color:var(--mute);padding:.25em 0;border-bottom:2px solid transparent;white-space:nowrap}
+.tabt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
+.kbd{display:inline-flex;align-items:center;gap:.45em;font-size:.84em;color:var(--mute);padding:.35em .7em;border-radius:8px;transition:color .2s,background .2s}
+.kbd:hover{color:var(--ink);background:var(--hov)}
+main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 35%,transparent) transparent}
+.toprow{display:flex;align-items:baseline;gap:1em;margin-bottom:.7em}
+.back{font-size:.8em;color:var(--faint);transition:color .2s}
+.back:hover{color:var(--ink)}
+.flt{font-size:.86em;color:var(--mute);padding-bottom:.2em;border-bottom:1.5px solid transparent;transition:color .2s}
+.flt:hover{color:var(--ink)}
+.flt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
+.frow{display:flex;align-items:baseline;gap:1.3em;margin:.2em 0 .6em}
+.sbox{display:inline-flex;align-items:center;gap:.45em;margin-left:auto;padding:.28em .45em;border-radius:8px;border:1px solid transparent;color:var(--faint);transition:border-color .25s,box-shadow .25s}
+.sbox button{display:inline-flex;color:var(--faint);transition:color .2s}
+.sbox button:hover{color:var(--ink)}
+.sbox[data-open="1"]{border-color:color-mix(in srgb,var(--mute) 30%,transparent)}
+.sbox[data-open="1"]:focus-within{border-color:color-mix(in srgb,var(--acc) 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 13%,transparent),0 0 18px -4px color-mix(in srgb,var(--acc) 55%,transparent)}
+.sbox input{width:11em;border:0;background:transparent;color:var(--ink);font:inherit;font-size:.86em;outline:0;animation:grow .28s cubic-bezier(.2,.8,.2,1) both}
+.sbox input::placeholder{color:var(--faint)}
+@keyframes grow{from{width:0;opacity:0}to{width:11em;opacity:1}}
+.req{margin:0 0 1em;padding:.2em 0 .4em}
+.reqh{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4em 1.7em;font-size:.9em;color:var(--ink);margin-bottom:.35em}
+.reqt{position:relative;font-weight:700;padding:0 .1em}
+.rc{display:inline-flex;align-items:baseline;gap:.4em;color:var(--mute);padding-bottom:.2em;border-bottom:1.5px solid transparent;transition:color .2s,border-color .2s}
+.rc:hover{color:var(--ink)}
+.rc b{font-size:1.08em;font-variant-numeric:tabular-nums}
+.rc.tbd b{color:var(--zero)}
+.rc.req b{color:var(--acc)}
+.rc.nod b{color:var(--warn)}
+.rc.hold,.rc.hold b{color:var(--faint)}
+.rc[data-on="1"]{color:var(--ink);font-weight:650;border-color:currentColor}
+.rc.hold[data-on="1"]{color:var(--mute)}
+.glow{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent),0 0 10px var(--acc);animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 10%,transparent),0 0 16px var(--acc)}}
+.rq{display:grid;grid-template-columns:6.8em 4.4em minmax(0,1fr) auto;align-items:baseline;column-gap:1em;padding:.5em .3em;border-bottom:1px solid var(--line);font-size:.9em;animation:up .3s ease both}
+.rq .d{color:var(--faint);font-size:.88em;font-variant-numeric:tabular-nums}
+.rq.auto .d{color:var(--zero)}
+.rq.nod .d{color:var(--warn)}
+.rq.late .d{color:var(--warn);font-weight:650}
+.rq .m{color:var(--txt);line-height:1.55}
+.rq .st{font-size:.86em;font-weight:700;white-space:nowrap}
+.rq .st.tbd{color:var(--zero)}
+.rq .st.req{color:var(--acc)}
+.rq .st.plan{color:var(--fe)}
+.rq .st.hold{color:var(--faint)}
+.rq.hold .m,.rq.hold .d{color:var(--faint)}
+.rq .acts button{font-size:.92em}
+.tabw{position:relative}
+.sparks{position:absolute;inset:0;pointer-events:none}
+.sparks i{position:absolute;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#FFC46B;box-shadow:0 0 4px 1px rgba(255,190,90,.95),0 0 9px 2px rgba(240,160,40,.45);opacity:0;animation:spark var(--t,2.6s) ease-out infinite}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}18%{opacity:1;transform:translate(calc(var(--dx)*.25),calc(var(--dy)*.25)) scale(1)}65%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.rq .acts{display:flex;gap:1.1em;white-space:nowrap}
+.pri{color:var(--acc);font-weight:700}
+.sec{color:var(--mute)}
+.pri:hover,.sec:hover{text-decoration:underline;text-underline-offset:3px}
+.grid6{display:grid;grid-template-columns:7.6em 12.4em 27em 7.2em 5em 3.4em;justify-content:start;align-items:center;column-gap:1em}
+.hd{padding:.2em .3em .35em;border-bottom:1px solid var(--line);font-size:.92em}
+.hd span{font-size:.76em;color:var(--faint)}
+.gh{display:flex;align-items:center;gap:.6em;font-size:.78em;font-weight:700;color:var(--mute);padding:1.05em .3em .3em}
+.gh button{font-weight:700;color:var(--mute);border-radius:6px;padding:.05em .3em;margin-left:-.3em;transition:color .2s,background .2s}
+.gh button:hover{color:var(--ink);background:var(--hov)}
+.gh button[data-on="1"]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sr{padding:.38em .3em;border-bottom:1px solid var(--line);font-size:.92em;border-radius:8px;transition:background .25s,box-shadow .25s}
+.sr:hover{background:var(--hov)}
+.sr.sel{background:color-mix(in srgb,var(--acc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
+.sr.pv .c1{display:none}
+.sr.pv .c2{grid-column:1 / 3}
+.c1{color:var(--mute);font-size:.9em;white-space:nowrap;display:flex;align-items:center;gap:.3em}
+.sr.fe .c1{color:var(--fe)}
+.c2{min-width:0;color:var(--ink);font-weight:600;white-space:nowrap}
+.nmw{display:flex;align-items:center;gap:.2em;min-width:0}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;text-align:left;border-radius:5px;padding:0 .15em;margin-left:-.15em;transition:color .2s,background .2s}
+.nm:hover{color:var(--acc)}
+.c2 .ed{width:1.5em;height:1.4em;opacity:0;flex:none}
+.c2:hover .ed{opacity:.85}
+.c3{display:flex;flex-wrap:wrap;align-items:baseline;font-variant-numeric:tabular-nums}
+.cell{position:relative;display:inline-flex;align-items:baseline;gap:.3em;width:5.4em;flex-wrap:wrap}
+.szb{font-size:.78em;color:var(--faint);border-radius:4px;padding:0 .15em;margin-left:-.15em;transition:color .2s,background .2s}
+.szb:hover{color:var(--acc)}
+.szb[data-on="1"]{color:var(--acc);font-weight:700}
+.num{min-width:1.2em;text-align:left;color:var(--txt);font-weight:600;border-radius:5px;padding:0 .15em;transition:background .2s}
+.num:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.num.z,.num.low{color:var(--zero)}
+.num.multi{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--mute) 80%,transparent);text-underline-offset:3px}
+.num.nod{text-decoration:underline dashed;text-decoration-color:color-mix(in srgb,var(--warn) 70%,transparent);text-underline-offset:3px}
+.ord{font-size:.7em;color:var(--acc);font-weight:650;white-space:nowrap}
+.tipbox{display:none;position:absolute;left:-.5em;top:calc(100% + .4em);z-index:5;min-width:7.6em;padding:.5em .7em;border-radius:8px;background:var(--pop);box-shadow:0 12px 28px -10px rgba(0,0,0,.55),0 0 0 1px var(--line);font-size:.86em;flex-direction:column;gap:.22em;white-space:nowrap;cursor:default}
+.cell:hover .tipbox{display:flex}
+.tt{color:var(--faint);font-size:.9em}
+.tl{display:flex;justify-content:space-between;gap:1.4em;color:var(--mute)}
+.tl b{font-weight:650;color:var(--ink)}
+.tl.warn span{color:var(--warn);font-weight:650}
+.tl.none span{color:var(--faint)}
+.min{display:block;width:2.6em;border:0;border-bottom:1px solid color-mix(in srgb,var(--mute) 45%,transparent);background:transparent;color:var(--mute);font:inherit;font-size:.78em;outline:0;padding:0;margin-top:.1em}
+.min:focus{border-color:var(--acc);color:var(--ink)}
+.min::placeholder{color:var(--faint)}
+.unit{font-size:.78em;color:var(--faint)}
+.c4{font-size:.86em;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.c4.soon{color:var(--warn);font-weight:650}
+.c4 small{font-weight:400;color:var(--mute);font-size:.9em}
+.c5{font-size:.84em;color:var(--faint);text-align:left;transition:color .2s}
+.c5:hover{color:var(--ink)}
+.c6{display:flex;align-items:center;justify-content:flex-end;gap:.6em}
+.act{font-size:.8em;color:var(--acc);font-weight:650;opacity:.55;transition:opacity .2s}
+.sr:hover .act,.act:focus-visible{opacity:1}
+.act.nod{color:var(--warn);opacity:.9}
+.ed{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--faint);transition:color .2s,background .2s}
+.ed:hover{color:var(--ink);background:var(--hov)}
+.plusb{display:inline-flex;align-items:center;justify-content:center;width:1.4em;height:1.4em;border-radius:6px;color:var(--faint);opacity:0;transition:opacity .2s,color .2s}
+.sr:hover .plusb{opacity:1}
+.plusb:hover{color:var(--ink)}
+.nin,.cin,.fi{border:0;border-bottom:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent);background:transparent;color:var(--ink);font:inherit;outline:0;padding:.05em 0}
+.nin{width:100%;font-weight:600}
+.nin::placeholder,.fi::placeholder{color:var(--faint);font-weight:400}
+.nin:focus,.cin:focus,.fi:focus{border-color:var(--acc)}
+.cin{width:2.6em;font-weight:600}
+.sub{padding:.5em .3em .6em;border-bottom:1px solid var(--line);font-size:.92em;animation:up .22s ease both;align-items:start}
+.sub .lbl{font-size:.86em;color:var(--acc);font-weight:700;padding-top:.15em}
+.bxs{display:flex;flex-wrap:wrap}
+.bx{width:5.4em;display:flex;flex-direction:column;gap:.35em}
+.fi{width:4.2em;font-variant-numeric:tabular-nums;font-weight:600}
+.fi.e{font-weight:500;color:var(--txt)}
+.fi.e::placeholder{color:color-mix(in srgb,var(--mute) 70%,transparent)}
+.fi:disabled{opacity:.25;border-color:transparent}
+.dup{font-size:.7em;color:var(--warn);white-space:nowrap}
+.yr{display:none;gap:.5em;font-size:.74em;color:var(--faint)}
+.yr button[data-on="1"]{color:var(--acc);font-weight:700}
+@media (max-width: 640px), (pointer: coarse){.yr{display:flex}}
+.sacts{grid-column:4 / 7;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5em 1.1em;padding-top:.1em;font-size:.88em}
+.sv{display:inline-flex;color:var(--acc)}
+.more{color:var(--mute)}
+.more:hover{color:var(--ink)}
+.selbar{display:flex;align-items:center;gap:1.3em;font-size:.88em;color:var(--ink);margin:.1em 0 .5em;animation:up .25s ease both}
+.selbar b{font-weight:650}
+.er5{display:grid;grid-template-columns:12em 6.5em 3.6em 5.4em minmax(0,1fr);align-items:center;column-gap:1em;padding:.44em .3em;border-bottom:1px solid var(--line);font-size:.92em;border-radius:8px;transition:background .2s}
+.er5:hover{background:var(--hov)}
+.er5.hd5 span{font-size:.76em;color:var(--faint)}
+.er5 .p{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.er5 .p.rep{color:var(--faint);font-weight:400}
+.er5 .s{color:var(--mute);font-size:.9em}
+.er5 .n{font-variant-numeric:tabular-nums;color:var(--txt);font-weight:600}
+.eb{font-variant-numeric:tabular-nums;color:var(--mute);border-radius:5px;padding:0 .2em;text-align:left;transition:background .2s}
+.eb:hover{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.eb.warn{color:var(--warn);font-weight:650}
+.eb.none{color:var(--faint)}
+.er5 .a{display:flex;justify-content:flex-end;gap:.9em;opacity:0;transition:opacity .2s}
+.er5:hover .a{opacity:1}
+.hr{display:grid;grid-template-columns:7.4em 6.6em minmax(0,1fr) auto;align-items:baseline;column-gap:1em;padding:.5em .3em;border-bottom:1px solid var(--line);font-size:.9em}
+.hr .d{color:var(--faint);font-size:.88em;font-variant-numeric:tabular-nums}
+.hr .k{font-size:.86em;font-weight:650}
+.hr .k.order{color:var(--acc)}
+.hr .k.staff{color:var(--fe)}
+.hr .k.hold{color:var(--mute)}
+.hr .k.in{color:var(--txt)}
+.hr .k.name{color:var(--warn)}
+.hr .t{color:var(--txt);line-height:1.5}
+.chip{display:inline-flex;align-items:center;gap:.45em;font-size:.82em;color:var(--acc);font-weight:650}
+.toast{font-size:.86em;color:var(--mute);margin-top:.8em;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.sparks{display:none}.glow,.rq,.sub,.selbar,.toast,.sbox input{animation:none}}
+.note{font-size:.8em;color:var(--warn)}
+</style>
+<script src="../dc.js"></script>
+<script src="../api.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div class="root" data-theme="{{theme}}" style="--acc: {{accent}}; position: relative; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-size: clamp(11.5px, calc(0.5vw + 8.8px), 13.5px); transition: background .35s ease, color .35s ease; overflow: hidden">
+<main>
+<div class="toprow">
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><span class="note">{{noteText}}</span></sc-if>
+<span class="sbox" data-open="{{qOpenS}}"><button aria-label="찾기" title="찾기" onClick="{{toggleQ}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button><sc-if value="{{qOpen}}" hint-placeholder-val="{{ false }}"><input id="q-in" aria-label="찾기" placeholder="제품·분류" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onQKey}}"></sc-if></span>
+</div>
+
+<sc-if value="{{showReqSec}}" hint-placeholder-val="{{ true }}"><section class="req">
+<div class="reqh"><span class="reqt"><sc-if value="{{sparkOn}}" hint-placeholder-val="{{ false }}"><span class="sparks" aria-hidden="true"><sc-for list="{{sparks}}" as="k" hint-placeholder-count="12"><i style="left: {{k.x}}; top: {{k.y}}; --dx: {{k.dx}}; --dy: {{k.dy}}; --t: {{k.t}}; animation-delay: {{k.d}}"></i></sc-for></span></sc-if>확인 요청</span><sc-for list="{{rcs}}" as="c" hint-placeholder-count="4"><button class="rc {{c.cls}}" data-on="{{c.on}}" onClick="{{c.pick}}">{{c.label}} <b>{{c.n}}</b></button></sc-for></div>
+<sc-if value="{{showNod}}" hint-placeholder-val="{{ false }}"><div class="rq nod"><span class="d">7일 넘음</span><span class="st" style="color: var(--warn)">날짜</span><span class="m">{{nodText}}</span><span class="acts"><button class="pri" onClick="{{nodOpen}}">날짜 넣기</button></span></div></sc-if>
+<sc-for list="{{reqsShown}}" as="r" hint-placeholder-count="0"><div class="rq {{r.rowCls}}"><span class="d">{{r.when}}</span><span class="st {{r.st}}">{{r.stText}}</span><span class="m">{{r.text}}</span><span class="acts"><sc-for list="{{r.acts}}" as="x" hint-placeholder-count="3"><button class="{{x.cls}}" onClick="{{x.on}}">{{x.label}}</button></sc-for></span></div></sc-for>
+</section></sc-if>
+
+<div class="frow">
+<button class="flt" data-on="{{t1}}" onClick="{{goStock}}">재고</button>
+<button class="flt" data-on="{{t2}}" onClick="{{goExp}}">사이즈별 유효기간</button>
+<button class="flt" data-on="{{t3}}" onClick="{{goHist}}">주문 기록 {{nHist}}</button>
+<sc-if value="{{isStock}}" hint-placeholder-val="{{ true }}"><button class="flt" style="margin-left: auto" data-on="{{minOn}}" onClick="{{toggleMin}}">최소 수량</button></sc-if>
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}"><button class="flt" style="margin-left: auto" data-on="{{soonOn}}" onClick="{{toggleSoon}}">6개월 안만</button></sc-if>
+</div>
+
+<sc-if value="{{isStock}}" hint-placeholder-val="{{ true }}"><div>
+<sc-if value="{{hasGrp}}" hint-placeholder-val="{{ false }}"><div class="selbar"><b>{{grpName}} 전체</b><button class="chip" onClick="{{sendGrpReq}}">주문 요청</button><button class="chip" style="color: var(--fe)" onClick="{{sendGrpPlan}}">직접 주문<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button><button style="color: var(--mute)" onClick="{{clearGrp}}">선택 해제</button></div></sc-if>
+<div class="grid6 hd"><span>분류</span><span>제품</span><span>재고</span><span>유효기간</span><span>마지막 주문</span><span></span></div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<div class="gh"><button data-on="{{g.on}}" title="누르면 이 묶음 전체를 골라 확인 요청" onClick="{{g.pick}}">{{g.title}}</button></div>
+<sc-for list="{{g.rows}}" as="p" hint-placeholder-count="3">
+<div class="sr grid6 {{p.cls}}">
+<span class="c1">{{p.cat}}<sc-if value="{{p.canAdd}}" hint-placeholder-val="{{ false }}"><button class="plusb" aria-label="이 분류에 제품 더하기" title="제품 더하기" onClick="{{p.addProd}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if></span>
+<span class="c2"><sc-if value="{{p.naming}}" hint-placeholder-val="{{ false }}"><input id="{{p.nameId}}" class="nin" aria-label="제품 이름" placeholder="{{p.namePh}}" value="{{p.nameDraft}}" onChange="{{p.onName}}" onKeyDown="{{p.nameKey}}"></sc-if><sc-if value="{{p.showName}}" hint-placeholder-val="{{ true }}"><span class="nmw"><button class="nm" title="주문 수량 넣기" onClick="{{p.openOrd}}">{{p.name}}</button><button class="ed" aria-label="이름 바꾸기" title="이름 바꾸기" onClick="{{p.rename}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button></span></sc-if></span>
+<span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.hasLabel}}" hint-placeholder-val="{{ true }}"><button class="szb" data-on="{{c.szOn}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
+<span class="c4 {{p.expCls}}">{{p.near}}<sc-if value="{{p.hasMore}}" hint-placeholder-val="{{ false }}"><small> 외 {{p.more}}</small></sc-if></span>
+<button class="c5" title="주문 기록 보기" onClick="{{p.showLog}}">{{p.last}}</button>
+<span class="c6"><sc-if value="{{p.named}}" hint-placeholder-val="{{ true }}"><sc-if value="{{p.hasNod}}" hint-placeholder-val="{{ false }}"><button class="act nod" title="유효기간 넣기" onClick="{{p.openDate}}">날짜</button></sc-if><button class="act" onClick="{{p.openIn}}">입고</button></sc-if></span>
+</div>
+
+<sc-if value="{{p.inOpen}}" hint-placeholder-val="{{ false }}"><div class="sub grid6">
+<span></span><span class="lbl">{{p.inTitle}}</span>
+<span class="bxs"><sc-for list="{{p.inBoxes}}" as="b" hint-placeholder-count="3"><span class="bx"><sc-if value="{{b.qShow}}" hint-placeholder-val="{{ true }}"><input id="{{b.qid}}" class="fi" aria-label="{{b.qAria}}" placeholder="0" value="{{b.q}}" onChange="{{b.onQ}}" onKeyDown="{{b.qKey}}"></sc-if><sc-if value="{{b.eShow}}" hint-placeholder-val="{{ true }}"><input id="{{b.eid}}" class="fi e" aria-label="{{b.eAria}}" placeholder="{{b.ePh}}" value="{{b.e}}" disabled="{{b.eOff}}" onChange="{{b.onE}}" onKeyDown="{{b.eKey}}"><span class="yr"><sc-for list="{{b.years}}" as="y" hint-placeholder-count="3"><button data-on="{{y.on}}" onClick="{{y.pick}}">{{y.y}}</button></sc-for></span></sc-if></span></sc-for></span>
+<span class="sacts"><sc-if value="{{p.canLater}}" hint-placeholder-val="{{ true }}"><button class="more" onClick="{{p.saveLater}}">날짜는 나중에</button></sc-if><sc-if value="{{p.expToggle}}" hint-placeholder-val="{{ false }}"><button class="more" onClick="{{p.openInExp}}">+ 날짜</button></sc-if><button class="sv" aria-label="넣기" title="넣기 · Enter" onClick="{{p.saveIn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></span>
+</div></sc-if>
+
+<sc-if value="{{p.ordOpen}}" hint-placeholder-val="{{ false }}"><div class="sub grid6">
+<span></span><span class="lbl">주문 수량</span>
+<span class="bxs"><sc-for list="{{p.ordBoxes}}" as="b" hint-placeholder-count="3"><span class="bx"><input id="{{b.id}}" class="fi" aria-label="{{b.aria}}" placeholder="0" value="{{b.v}}" onChange="{{b.on}}" onKeyDown="{{b.key}}"><sc-if value="{{b.hasDup}}" hint-placeholder-val="{{ false }}"><span class="dup">{{b.dup}}</span></sc-if></span></sc-for></span>
+<span class="sacts"><button class="pri" onClick="{{p.sendOrdReq}}">주문 요청</button><button class="sec" style="color: var(--fe); font-weight: 650" onClick="{{p.sendOrdPlan}}">직접 주문</button><button class="sec" onClick="{{p.staffOrdered}}">주문했습니다</button><button class="sec" onClick="{{p.closeOrd}}">닫기</button></span>
+</div></sc-if>
+</sc-for>
+</sc-for>
+<sc-if value="{{stockEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">찾는 제품이 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}"><div>
+<div class="er5 hd5"><span>제품</span><span>사이즈</span><span>개수</span><span>유효기간</span><span></span></div>
+<sc-for list="{{lots}}" as="l" hint-placeholder-count="6"><div class="er5">
+<span class="p {{l.pCls}}">{{l.name}}</span>
+<span class="s" title="{{l.tip}}">{{l.size}}</span>
+<span class="n">{{l.n}}</span>
+<span><sc-if value="{{l.editing}}" hint-placeholder-val="{{ false }}"><input id="exp-in" class="cin" style="width: 3.4em" aria-label="유효기간" placeholder="28.11" value="{{l.eDraft}}" onChange="{{l.onEDraft}}" onKeyDown="{{l.eKey}}"></sc-if><sc-if value="{{l.show}}" hint-placeholder-val="{{ true }}"><button class="eb {{l.eCls}}" title="눌러서 날짜 고치기" onClick="{{l.editExp}}">{{l.exp}}</button></sc-if></span>
+<span class="a"><sc-if value="{{l.splitting}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; gap: .7em; align-items: center; font-size: .9em"><input id="split-n" class="cin" aria-label="나눌 개수" placeholder="개수" value="{{l.sN}}" onChange="{{l.onSN}}" onKeyDown="{{l.sKey}}"><input class="cin" style="width: 3.4em" aria-label="그 개수의 유효기간" placeholder="28.11" value="{{l.sExp}}" onChange="{{l.onSExp}}" onKeyDown="{{l.sKey}}"><button class="pri" onClick="{{l.doSplit}}">나누기</button></span></sc-if><sc-if value="{{l.canSplit}}" hint-placeholder-val="{{ true }}"><button class="act" style="opacity: 1" onClick="{{l.split}}">날짜 나누기</button></sc-if></span>
+</div></sc-for>
+<sc-if value="{{lotsEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">6개월 안에 끝나는 재고가 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isHist}}" hint-placeholder-val="{{ false }}"><div>
+<sc-if value="{{hasLogFor}}" hint-placeholder-val="{{ false }}"><div style="margin: -.1em 0 .6em"><button class="chip" onClick="{{clearLog}}">{{logForName}} <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button></div></sc-if>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="4"><div class="hr"><span class="d">{{h.when}}</span><span class="k {{h.kc}}">{{h.kind}}</span><span class="t">{{h.text}}</span><span><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button class="sec" onClick="{{h.undo}}">되돌리기</button></sc-if></span></div></sc-for>
+<sc-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">기록이 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></sc-if></div></sc-if>
+</main>
+</div></template>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = (n, h, m) => { const x = new Date(); x.setHours(h || 0, m || 0, 0, 0); x.setDate(x.getDate() + n); return x.getTime(); };
+    const S = (ks) => ks.map((x) => ({ k: x[0], label: x[0], kg: x[1] || '' }));
+    const L = (arr, exp) => { const o = {}; arr.forEach((n, i) => { o[i] = [{ n, exp: exp || null }]; }); return o; };
+    const P = (id, g, cat, name, sizes, lots, last, extra) => ({ id, g, cat, name, sizes, lots, last, ...(extra || {}) });
+    const V = [['', '']];
+    const Z = (n) => L(Array(n).fill(0));
+    const U = new URLSearchParams(location.search);
+    this.state = {
+      theme: U.get('theme') === 'light' ? 'light' : 'dark', tab: 'stock', q: '', qOpen: false, soon: false,
+      minMode: false, mins: {},
+      naming: {}, renaming: null, cellEdit: null, cDraft: '',
+      inOpen: null, inMode: 'in', inQ: {}, inE: {}, inRaw: {}, inMan: {}, inExpOpen: false,
+      ordOpen: null, ordFocus: null, ordQ: {}, grpSel: null, reqOpen: null,
+      expEdit: null, eDraft: '', split: null, sN: '', sExp: '', logFor: null, toast: null, seq: 100, note: '',
+      reqs: [],
+      onOrder: {},
+      prods: [
+        P('v1', 'vac', 'DHPPi', '', S(V), Z(1), null),
+        P('v2', 'vac', 'CCV', '', S(V), Z(1), null),
+        P('v3', 'vac', 'Kennel cough', '', S(V), Z(1), null),
+        P('v4', 'vac', 'Canine influenza', '', S(V), Z(1), null),
+        P('v5', 'vac', 'Rabies', 'Rabisin', S(V), Z(1), null),
+        P('v6', 'vac', 'Rabies', '디펜서', S(V), Z(1), null),
+        P('c1', 'vac', 'RCPCh (4가)', '퓨어박스 고양이 종합백신', S(V), Z(1), null, { fe: true, alias: 'rccp 4가 종합 퓨어박스 고양이' }),
+        P('h1', 'hw', '', '넥스가드 스펙트라', S([['XS', '1.35–3.5kg'], ['S', '3.5–7.5kg'], ['M', '7.5–15kg'], ['L', '15–30kg'], ['XL', '30–60kg']]), Z(5), null, { alias: 'nexgard spectra 넥스가드' }),
+        P('h2', 'hw', '', '크레델리오 플러스', S([['노랑', '1.4–2.8kg'], ['분홍', '2.8–5.5kg'], ['주황', '5.5–11kg'], ['초록', '11–22kg'], ['파랑', '22–45kg']]), Z(5), null, { alias: 'credelio plus' }),
+        P('h3', 'hw', '', '애드보킷', S([['~4kg', '4kg 미만'], ['4–10', '4–10kg'], ['10–25', '10–25kg'], ['25–40', '25–40kg']]), Z(4), null, { alias: 'advocate' }),
+        P('h4', 'hw', '', '하트가드 플러스', S([['파랑', '1–11kg'], ['초록', '11–22kg'], ['갈색', '22–45kg']]), Z(3), null, { alias: 'heartgard plus' }),
+        P('e1', 'ep', '', '프론트라인 플러스', S([['~10kg', '10kg 이하'], ['10–20', '10–20kg'], ['20–40', '20–40kg']]), Z(3), null, { alias: 'frontline plus' }),
+        P('e2', 'ep', '', '브라벡토', S([['2–4.5', '2–4.5kg'], ['4.5–10', '4.5–10kg'], ['10–20', '10–20kg'], ['20–40', '20–40kg']]), Z(4), null, { alias: 'bravecto 먹는' }),
+        P('e3', 'ep', '', '브라벡토 스팟온', S([['1.2–2.8', '1.2–2.8kg'], ['2.8–6.25', '2.8–6.25kg'], ['6.25–12.5', '6.25–12.5kg']]), Z(3), null, { alias: 'bravecto spot-on 스팟' }),
+        P('k1', 'cp', '', '넥스가드 캣 콤보', S([['S', '~2.5kg'], ['L', '2.5–7.5kg']]), Z(2), null, { alias: 'nexgard cat combo' }),
+        P('k2', 'cp', '', '애드보킷 캣', S([['~4kg', '4kg 미만'], ['4–8', '4–8kg']]), Z(2), null, { alias: 'advocate cat' }),
+        P('i1', 'ip', '', '드론탈 플러스', S(V), Z(1), null, { unit: '정', alias: 'drontal plus' })
+      ],
+      hist: []
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const st = this.state, accent = this.props.accent ?? '#7B6CF6', WHO = this.props.who || '접수실';
+    const dark = st.theme === 'dark';
+    const WD = '일월화수목금토';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const hm = (t) => { const x = new Date(t); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+    const ymd = (t) => { const x = new Date(t); return pad(x.getFullYear() % 100) + '.' + pad(x.getMonth() + 1) + '.' + pad(x.getDate()); };
+    const md = (t) => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate(); };
+    const dayOf = (t) => { const x = new Date(t); x.setHours(0, 0, 0, 0); const diff = Math.round((today - x) / 864e5); return diff === 0 ? '오늘' : diff === 1 ? '어제' : md(t) + '(' + WD[x.getDay()] + ')'; };
+    const when = (t) => dayOf(t) + ' ' + hm(t);
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) { el.focus(); if (el.select) el.select(); } }, 30);
+    const curY = today.getFullYear() % 100, curM = today.getMonth() + 1;
+    const nowYM = curY * 100 + curM;
+    const pad = (n) => String(n).padStart(2, '0');
+    const ymNum = (e) => { if (!e) return 99999; const m = e.split('.'); return +m[0] * 100 + +m[1]; };
+    const addM = (ym, k) => { let y = Math.floor(ym / 100), m = ym % 100 + k; while (m > 12) { m -= 12; y++; } return y * 100 + m; };
+    const near3 = (e) => e && ymNum(e) <= addM(nowYM, 3);
+    const in6 = (e) => e && ymNum(e) <= addM(nowYM, 6);
+    const monthTo = (m) => (m > curM ? curY : curY + 1) + '.' + pad(m);
+    const parseExp = (v) => { const s = String(v || '').trim(); if (!s) return null; const m = s.match(/^(?:20)?(\d{2})\s*[.\/\-]\s*(\d{1,2})$/) || s.match(/^(\d{2})(\d{2})$/); if (!m) return undefined; const mm = +m[2]; if (mm < 1 || mm > 12) return undefined; return m[1] + '.' + pad(mm); };
+    const shiftY = (e, k) => { const p = parseExp(e); if (!p) return e; const [y, m] = p.split('.').map(Number); const ny = y + k; if (ny * 100 + m <= nowYM) return p; return pad(ny) + '.' + pad(m); };
+    const tot = (p, i) => (p.lots[i] || []).reduce((a, b) => a + (+b.n || 0), 0);
+    const single = (p) => p.sizes.length === 1 && !p.sizes[0].k;
+    const minOf = (p, i) => { const m = (st.mins[p.id] || {})[i]; return m === undefined || m === null || m === '' ? null : +m; };
+    const seq = () => { const n = this.state.seq + 1; this.setState({ seq: n }); return n; };
+    const pushHist = (h) => [{ id: 'h' + Date.now() + Math.random(), at: Date.now(), ...h }, ...this.state.hist];
+    const toast = (text, undo) => { clearTimeout(this.tt); this.setState({ toast: { text, undo } }); this.tt = setTimeout(() => this.setState({ toast: null }), 5000); };
+    const unit = (p) => p.unit || '개';
+    const GROUPS = [{ id: 'vac', title: '백신' }, { id: 'hw', title: '심장사상충' }, { id: 'ep', title: '외부기생충' }, { id: 'cp', title: '고양이 예방약' }, { id: 'ip', title: '내부구충제' }];
+    const isVac = (g) => g === 'vac';
+    const ql = st.q.trim().toLowerCase();
+    const match = (p) => !ql || [p.name, p.cat, p.alias || '', GROUPS.find((g) => g.id === p.g).title].join(' ').toLowerCase().includes(ql);
+    const snap = (p) => (p.name || p.cat) + ' · ' + (single(p) ? '재고 ' + tot(p, 0) + unit(p) : p.sizes.map((s, i) => s.label + ' ' + tot(p, i)).join(' · '));
+    const undatedOf = (p) => { const out = []; p.sizes.forEach((s, i) => (p.lots[i] || []).forEach((l, j) => { if (l.n > 0 && !l.exp && l.inAt) out.push({ i, j, l, s }); })); return out; };
+
+    // 이름
+    const saveName = (p) => {
+      const v = String((this.state.naming[p.id] ?? '')).trim(); if (!v) return;
+      const nm = { ...this.state.naming }; delete nm[p.id];
+      const prods = this.state.prods.map((x) => (x.id === p.id ? { ...x, name: v } : x));
+      if (p.name && p.name !== v) this.setState({ naming: nm, renaming: null, prods, hist: pushHist({ kind: 'name', text: p.name + ' → ' + v + ' · ' + WHO, pids: [p.id], rn: { id: p.id, from: p.name, to: v } }) });
+      else this.setState({ naming: nm, renaming: null, prods });
+    };
+
+    // 입고 · 날짜 넣기
+    const openIn = (p, mode) => { this.setState({ inOpen: this.state.inOpen === p.id && this.state.inMode === mode ? null : p.id, inMode: mode, inQ: {}, inE: {}, inRaw: {}, inMan: {}, inExpOpen: mode === 'date', ordOpen: null }); focus(mode === 'date' ? 'in-e-' + (undatedOf(p)[0] || { i: 0 }).i : 'in-q-0'); };
+    const firstExp = (p) => { for (let i = 0; i < p.sizes.length; i++) { const v = parseExp(this.state.inE[i]); if (v) return v; } return null; };
+    const saveIn = (p, later) => {
+      const s2 = this.state;
+      if (s2.inMode === 'date') {
+        const lots = { ...p.lots }; const parts = [];
+        undatedOf(p).forEach((u) => { const ex = parseExp(s2.inE[u.i]) || firstExp(p); if (!ex) return; const arr = lots[u.i].map((l) => ({ ...l })); arr[u.j] = { ...arr[u.j], exp: ex, inAt: undefined }; lots[u.i] = arr; parts.push((u.s.label ? u.s.label + ' ' : '') + ex); });
+        if (!parts.length) return;
+        this.setState({ prods: s2.prods.map((x) => (x.id === p.id ? { ...x, lots } : x)), inOpen: null, hist: pushHist({ kind: 'in', text: p.name + ' · 날짜 ' + parts.join(' · '), pids: [p.id] }) });
+        toast('유효기간을 넣었습니다'); return;
+      }
+      const fe = later ? null : firstExp(p);
+      const lots = { ...p.lots }; const parts = []; const ord = { ...(s2.onOrder[p.id] || {}) };
+      let bad = false, anyLater = false;
+      p.sizes.forEach((s, i) => {
+        const n = parseInt(s2.inQ[i], 10) || 0; if (!n) return;
+        let ex = later ? null : parseExp(s2.inE[i]);
+        if (ex === undefined) { bad = true; return; }
+        if (!ex && !later) ex = fe;
+        const arr = (lots[i] || []).map((l) => ({ ...l })).filter((l) => l.n > 0);
+        const same = ex && arr.find((l) => l.exp === ex);
+        if (same) same.n += n; else arr.push(ex ? { n, exp: ex } : { n, exp: null, inAt: Date.now() });
+        lots[i] = arr; delete ord[i];
+        parts.push((s.label ? s.label + ' ' : '') + n + (ex ? ' ' + ex : '')); if (!ex) anyLater = true;
+      });
+      if (bad || !parts.length) return;
+      const reqs2 = s2.reqs.map((r) => { if ((r.status !== 'req' && r.status !== 'plan') || !r.pids.includes(p.id)) return r; const pids = r.pids.filter((x) => x !== p.id); return pids.length ? { ...r, pids } : null; }).filter(Boolean);
+      this.setState({ prods: s2.prods.map((x) => (x.id === p.id ? { ...x, lots } : x)), onOrder: { ...s2.onOrder, [p.id]: ord }, reqs: reqs2, inOpen: null, hist: pushHist({ kind: 'in', text: (p.name || p.cat) + ' · ' + parts.join(' · ') + (anyLater ? ' · 날짜 나중에' : ''), pids: [p.id] }) });
+      toast(anyLater ? '수량만 넣었습니다 · 날짜는 나중에 넣을 수 있습니다' : '입고를 넣었습니다');
+    };
+    const setE = (i, v, raw, man) => this.setState({ inE: { ...this.state.inE, [i]: v }, inRaw: { ...this.state.inRaw, [i]: raw }, inMan: { ...this.state.inMan, [i]: man } });
+    const expKey = (p, i, boxes) => (ev) => {
+      const k = ev.key; const s2 = this.state; const man = !!s2.inMan[i]; const raw = s2.inRaw[i] || '';
+      const nextI = boxes.indexOf(i) + 1 < boxes.length ? boxes[boxes.indexOf(i) + 1] : null;
+      const prevI = boxes.indexOf(i) > 0 ? boxes[boxes.indexOf(i) - 1] : null;
+      if (k === 'Enter') { ev.preventDefault(); saveIn(p, false); return; }
+      if (k === 'Escape') { this.setState({ inOpen: null }); return; }
+      if (k === 'ArrowUp' || k === 'ArrowDown') { ev.preventDefault(); const cur = s2.inE[i] || (p.sizes.length ? firstExp(p) : ''); if (cur) setE(i, shiftY(cur, k === 'ArrowUp' ? 1 : -1), '', false); return; }
+      if (k === 'ArrowRight' || (k === 'Tab' && !ev.shiftKey)) { if (nextI !== null) { ev.preventDefault(); focus('in-e-' + nextI); } return; }
+      if (k === 'ArrowLeft' || (k === 'Tab' && ev.shiftKey)) { if (prevI !== null) { ev.preventDefault(); focus('in-e-' + prevI); } else if (s2.inMode === 'in' && k === 'ArrowLeft') { ev.preventDefault(); focus('in-q-' + i); } return; }
+      if (k === 'Backspace' && !man) { ev.preventDefault(); setE(i, '', '', false); return; }
+      if (/^\d$/.test(k) && !man) {
+        ev.preventDefault();
+        const r = raw.length === 1 ? raw + k : k; const n = +r;
+        if (r.length === 2) { if (n >= 1 && n <= 12) setE(i, monthTo(n), r, false); else if (n >= 20) setE(i, r, '', true); else setE(i, monthTo(+k), k, false); }
+        else if (n >= 1) setE(i, monthTo(n), r, false); else setE(i, '', '0', false);
+      }
+    };
+    const qKey = (p, i) => (ev) => {
+      const k = ev.key; const n = p.sizes.length;
+      if (k === 'Enter') { ev.preventDefault(); saveIn(p, false); }
+      else if (k === 'Escape') this.setState({ inOpen: null });
+      else if (k === 'ArrowRight' && i + 1 < n) { ev.preventDefault(); focus('in-q-' + (i + 1)); }
+      else if (k === 'ArrowLeft' && i > 0) { ev.preventDefault(); focus('in-q-' + (i - 1)); }
+      else if (k === 'ArrowDown' && (!isVac(p.g) || this.state.inExpOpen)) { ev.preventDefault(); focus('in-e-' + i); }
+    };
+
+    // 주문 중: 직원이 이미 산 것(onOrder) + 주문 요청·직접 주문 줄 (입고하면 닫힘)
+    const ordFor = (pid, i) => {
+      const direct = (st.onOrder[pid] || {})[i]; if (direct) return direct;
+      for (const r of st.reqs) {
+        if ((r.status !== 'req' && r.status !== 'plan') || !r.pids.includes(pid)) continue;
+        const by = r.status === 'req' ? '주문 요청' : '직접 주문';
+        const q = r.qty && r.qty[pid];
+        if (q && Object.keys(q).length) { if (q[i]) return { n: q[i], at: r.at, by }; continue; }
+        const li = r.lowIdx && r.lowIdx[pid];
+        if (li) { if (li.includes(i)) return { n: null, at: r.at, by }; continue; }
+        return { n: null, at: r.at, by };
+      }
+      return null;
+    };
+    const stamp = (status, text, pids) => (this.__ev && this.__ev({ t: status, text, who: WHO }), { hist: pushHist({ kind: status === 'req' ? 'order' : 'plan', text: text + (status === 'plan' ? ' · ' + WHO : ''), pids }), prods: this.state.prods.map((x) => (pids.includes(x.id) ? { ...x, last: Date.now() } : x)) });
+    // 주문 수량 (확인 요청 · 직원 주문)
+    const ordText = (p) => { const s2 = this.state; const parts = p.sizes.map((s, i) => { const n = parseInt(s2.ordQ[i], 10) || 0; return n ? (s.label ? s.label + ' ' : '') + n + unit(p) : null; }).filter(Boolean); return parts; };
+    const sendOrd = (p, status) => { const parts = ordText(p); const text = parts.length ? (p.name || p.cat) + ' · ' + parts.join(' · ') : snap(p) + ' · 수량 미정'; const qty = {}; p.sizes.forEach((s, i) => { const n = parseInt(this.state.ordQ[i], 10) || 0; if (n) qty[i] = n; }); this.setState({ reqs: [...this.state.reqs, { id: 'r' + seq(), at: Date.now(), status, pids: [p.id], qty: { [p.id]: qty }, text }], ...stamp(status, text, [p.id]), ordOpen: null, ordQ: {} }); toast(status === 'req' ? '주문 요청을 올렸습니다 · 입고하면 닫힙니다' : '직접 주문으로 올렸습니다 · 입고하면 닫힙니다'); };
+    const sendOrdReq = (p) => sendOrd(p, 'req');
+    const markOrdered = (qtyMap, by) => { const o = { ...this.state.onOrder }; Object.keys(qtyMap || {}).forEach((pid) => { const cur = { ...(o[pid] || {}) }; Object.keys(qtyMap[pid]).forEach((i) => { const prev = cur[i] ? cur[i].n : 0; cur[i] = { n: prev + qtyMap[pid][i], at: Date.now(), by }; }); o[pid] = cur; }); return o; };
+    const staffOrdered = (p) => { const parts = ordText(p); if (!parts.length) { focus('ord-' + p.id + '-0'); return; } const qty = {}; p.sizes.forEach((s, i) => { const n = parseInt(this.state.ordQ[i], 10) || 0; if (n) qty[i] = n; }); const prev = { onOrder: this.state.onOrder, hist: this.state.hist, prods: this.state.prods }; this.setState({ onOrder: markOrdered({ [p.id]: qty }, WHO), hist: pushHist({ kind: 'staff', text: (p.name || p.cat) + ' · ' + parts.join(' · ') + ' · ' + WHO, pids: [p.id] }), prods: this.state.prods.map((x) => (x.id === p.id ? { ...x, last: Date.now() } : x)), ordOpen: null, ordQ: {} }); this.__ev && this.__ev({ t: 'bought', text: (p.name || p.cat) + ' · ' + parts.join(' · '), who: WHO }); toast('주문 기록에 남기고 텔레그램으로 알렸습니다', () => this.setState({ ...prev, toast: null })); };
+    const ordKey = (p, i) => (ev) => { const k = ev.key; if (k === 'Enter') { ev.preventDefault(); sendOrdReq(p); } else if (k === 'Escape') this.setState({ ordOpen: null }); else if (k === 'ArrowRight' && i + 1 < p.sizes.length) { ev.preventDefault(); focus('ord-' + p.id + '-' + (i + 1)); } else if (k === 'ArrowLeft' && i > 0) { ev.preventDefault(); focus('ord-' + p.id + '-' + (i - 1)); } };
+    const openOrd = (p, i) => { this.setState({ ordOpen: p.id, ordFocus: i, ordQ: {}, inOpen: null, grpSel: null }); focus('ord-' + p.id + '-' + (i || 0)); };
+
+    // 센 개수
+    const setCount = (p, i, v) => {
+      const n = Math.max(0, parseInt(v, 10) || 0);
+      const arr = (p.lots[i] || []).map((l) => ({ ...l })).sort((a, b) => ymNum(a.exp) - ymNum(b.exp));
+      const cur = arr.reduce((a, b) => a + b.n, 0);
+      if (n < cur) { let cut = cur - n; for (const l of arr) { const k = Math.min(l.n, cut); l.n -= k; cut -= k; } }
+      else if (n > cur) { if (arr.length) arr[arr.length - 1].n += n - cur; else arr.push({ n, exp: null }); }
+      const kept = arr.filter((l) => l.n > 0);
+      this.setState({ cellEdit: null, prods: this.state.prods.map((x) => (x.id === p.id ? { ...x, lots: { ...x.lots, [i]: kept.length ? kept : [{ n: 0, exp: null }] } } : x)) });
+    };
+
+    // 재고 목록
+    const groups = [];
+    GROUPS.forEach((g) => {
+      const ps = st.prods.filter((p) => p.g === g.id && match(p));
+      if (!ps.length) return;
+      let lastCat = null;
+      const gOn = st.grpSel === g.id;
+      const rows = ps.map((p) => {
+        const first = isVac(g.id) && p.cat !== lastCat; lastCat = p.cat;
+        const naming = !p.name || st.renaming === p.id;
+        const nearL = [];
+        p.sizes.forEach((s, i) => (p.lots[i] || []).forEach((l) => { if (l.n > 0 && l.exp && (isVac(g.id) || in6(l.exp))) nearL.push({ exp: l.exp, label: s.label }); }));
+        nearL.sort((a, b) => ymNum(a.exp) - ymNum(b.exp));
+        const nod = undatedOf(p);
+        const inOpenHere = st.inOpen === p.id, dateMode = st.inMode === 'date';
+        const expVisible = true;
+        const boxIdx = dateMode ? nod.map((u) => u.i).filter((v, k, a) => a.indexOf(v) === k) : p.sizes.map((_, i) => i);
+        const fe = inOpenHere ? firstExp(p) : null;
+        const ordHere = st.ordOpen === p.id;
+        return {
+          cls: (isVac(g.id) ? '' : 'pv') + (p.fe ? ' fe' : '') + ((gOn || ordHere) ? ' sel' : ''),
+          cat: first ? p.cat : '', canAdd: first,
+          addProd: () => { const id = 'n' + seq(); const ps2 = [...this.state.prods]; const at = ps2.map((x) => x.cat + x.g).lastIndexOf(p.cat + p.g); ps2.splice(at + 1, 0, { id, g: p.g, cat: p.cat, name: '', sizes: [{ k: '', label: '', kg: '' }], lots: { 0: [{ n: 0, exp: null }] }, last: null }); this.setState({ prods: ps2 }); focus('nm-' + id); },
+          naming, showName: !naming, name: p.name, named: !!p.name,
+          nameId: 'nm-' + p.id, namePh: p.name ? '새 이름 · Enter' : '제품 이름 · Enter',
+          nameDraft: st.naming[p.id] ?? (st.renaming === p.id ? p.name : ''),
+          onName: (ev) => this.setState({ naming: { ...this.state.naming, [p.id]: ev.target.value } }),
+          nameKey: (ev) => { if (ev.key === 'Enter') saveName(p); else if (ev.key === 'Escape') { const nm = { ...this.state.naming }; delete nm[p.id]; this.setState({ naming: nm, renaming: null }); } },
+          rename: () => { this.setState({ renaming: p.id, naming: { ...this.state.naming, [p.id]: p.name } }); focus('nm-' + p.id); },
+          openOrd: () => (ordHere ? this.setState({ ordOpen: null }) : openOrd(p, 0)),
+          cells: p.sizes.map((s, i) => {
+            const n = tot(p, i); const editing = !!(st.cellEdit && st.cellEdit.pid === p.id && st.cellEdit.i === i);
+            const ls = (p.lots[i] || []).filter((l) => l.n > 0).slice().sort((x, y) => ymNum(x.exp) - ymNum(y.exp));
+            const dated = ls.filter((l) => l.exp); const hasNod = ls.some((l) => !l.exp && l.inAt);
+            const mv = minOf(p, i); const low = mv !== null && n < mv;
+            const oo = ordFor(p.id, i);
+            return {
+              draft: st.cDraft, onDraft: (ev) => this.setState({ cDraft: ev.target.value }),
+              label: s.label, hasLabel: !!s.label, szOn: ordHere && st.ordFocus === i ? '1' : '0',
+              pickSize: () => openOrd(p, i),
+              n, editing, show: !editing,
+              cls: (n === 0 ? 'z' : low ? 'low' : '') + (hasNod ? ' nod' : (ls.length >= 2 && dated.length ? ' multi' : '')),
+              aria: (s.label ? s.label + ' ' : '') + n + unit(p) + ', 눌러서 센 개수로 바꾸기',
+              hasOrd: !!oo, ordN: oo && oo.n ? oo.n : '', ordTip: oo ? md(oo.at) + ' ' + oo.by : '',
+              hasTip: dated.length > 0 || hasNod, hasHead: !!(s.label || s.kg),
+              tipHead: [s.label, s.kg].filter(Boolean).join(' · '),
+              lots: ls.map((l) => ({ exp: l.exp || '날짜 미입력', n: l.n + unit(p), cls: !l.exp ? 'none' : near3(l.exp) ? 'warn' : '' })),
+              minMode: st.minMode, min: mv === null ? '' : String(mv),
+              onMin: (ev) => { const v = ev.target.value.replace(/[^0-9]/g, ''); const cur = { ...(this.state.mins[p.id] || {}) }; if (v === '') delete cur[i]; else cur[i] = +v; this.setState({ mins: { ...this.state.mins, [p.id]: cur } }); },
+              edit: () => { this.setState({ cellEdit: { pid: p.id, i }, cDraft: String(n) }); focus('cell-in'); },
+              key: (ev) => { if (ev.key === 'Enter') setCount(p, i, this.state.cDraft); else if (ev.key === 'Escape') this.setState({ cellEdit: null }); }
+            };
+          }),
+          hasUnit: !!p.unit, unit: p.unit || '',
+          near: nearL.length ? (nearL[0].label ? nearL[0].label + ' ' : '') + nearL[0].exp : '',
+          expCls: nearL.length && (!isVac(g.id) || near3(nearL[0].exp)) ? 'soon' : '',
+          hasMore: !isVac(g.id) && nearL.length > 1, more: nearL.length - 1,
+          last: p.last ? ymd(p.last) : '—',
+          showLog: () => this.setState({ tab: 'hist', logFor: p.id }),
+          hasNod: nod.length > 0,
+          openDate: () => openIn(p, 'date'),
+          openIn: () => openIn(p, 'in'),
+          inOpen: inOpenHere, inTitle: dateMode ? '날짜 넣기' : '입고',
+          inBoxes: p.sizes.map((s, i) => ({
+            qShow: !dateMode, eShow: expVisible,
+            qid: 'in-q-' + i, eid: 'in-e-' + i,
+            qAria: (s.label || p.name) + ' 입고 수량', eAria: (s.label || p.name) + ' 유효기간',
+            q: st.inQ[i] || '', e: st.inE[i] || '',
+            eOff: dateMode && !boxIdx.includes(i),
+            ePh: dateMode && !boxIdx.includes(i) ? '' : (fe && !st.inE[i] ? fe : '유효기간'),
+            onQ: (ev) => this.setState({ inQ: { ...this.state.inQ, [i]: ev.target.value.replace(/[^0-9]/g, '') } }),
+            onE: (ev) => setE(i, ev.target.value, '', true),
+            qKey: qKey(p, i), eKey: expKey(p, i, boxIdx),
+            years: (() => { const cur = parseExp(st.inE[i] || fe); if (!cur) return []; const mm = +cur.split('.')[1]; const by = +monthTo(mm).split('.')[0]; return [0, 1, 2].map((k) => { const y = pad(by + k); return { y, on: cur.split('.')[0] === y ? '1' : '0', pick: () => setE(i, y + '.' + pad(mm), '', false) }; }); })()
+          })),
+          canLater: !dateMode, expToggle: false,
+          openInExp: () => this.setState({ inExpOpen: true }),
+          saveIn: () => saveIn(p, false), saveLater: () => saveIn(p, true),
+          ordOpen: ordHere,
+          ordBoxes: p.sizes.map((s, i) => { const oo = ordFor(p.id, i); return { id: 'ord-' + p.id + '-' + i, aria: (s.label || p.name) + ' 주문 수량', v: st.ordQ[i] || '', on: (ev) => this.setState({ ordQ: { ...this.state.ordQ, [i]: ev.target.value.replace(/[^0-9]/g, '') } }), key: ordKey(p, i), hasDup: !!oo, dup: oo ? md(oo.at) + ' ' + (oo.n ? oo.n + unit(p) + ' ' : '') + '주문 중' : '' }; }),
+          sendOrdReq: () => sendOrd(p, 'req'), sendOrdPlan: () => sendOrd(p, 'plan'), staffOrdered: () => staffOrdered(p), closeOrd: () => this.setState({ ordOpen: null })
+        };
+      });
+      groups.push({ title: g.title, on: gOn ? '1' : '0', pick: () => this.setState({ grpSel: gOn ? null : g.id, ordOpen: null }), rows });
+    });
+    const grp = GROUPS.find((g) => g.id === st.grpSel);
+    const sendGrp = (status) => { const ps = this.state.prods.filter((p) => p.g === this.state.grpSel && p.name); if (!ps.length) return; const gt = grp.title + ' 전체  /  ' + ps.map(snap).join('  /  '); this.setState({ reqs: [...this.state.reqs, { id: 'r' + seq(), at: Date.now(), status, pids: ps.map((p) => p.id), text: gt }], ...stamp(status, gt, ps.map((p) => p.id)), grpSel: null }); toast(status === 'req' ? '주문 요청을 올렸습니다' : '직접 주문으로 올렸습니다'); };
+
+    // 최소 수량 아래 (자동)
+    const lowItems = [];
+    st.prods.forEach((p) => p.sizes.forEach((s, i) => { const m = minOf(p, i); if (p.name && m !== null && tot(p, i) < m) lowItems.push({ p, i, label: s.label, n: tot(p, i), m }); }));
+
+
+    // 날짜 미입력 7일 넘음 (알림)
+    const nodItems = [];
+    st.prods.forEach((p) => undatedOf(p).forEach((u) => { if (Date.now() - u.l.inAt >= 7 * 864e5) nodItems.push({ p, u }); }));
+    const nodText = nodItems.map((x) => x.p.name + ' ' + (x.u.s.label ? x.u.s.label + ' ' : '') + x.u.l.n + unit(x.p) + ' · ' + md(x.u.l.inAt) + ' 입고').join('  /  ');
+
+    // 확인 요청: 미정 · 주문 요청 · 직접 주문 · 보류
+    const totOf = (pids) => pids.reduce((a, id) => { const p = st.prods.find((x) => x.id === id); return a + (p ? p.sizes.reduce((b, _, i) => b + tot(p, i), 0) : 0); }, 0);
+    const taken = new Set(st.reqs.flatMap((r) => r.pids));
+    const autoRows = [...new Set(lowItems.map((x) => x.p.id))].filter((id) => !taken.has(id)).map((id) => { const its = lowItems.filter((x) => x.p.id === id); const p = its[0].p; return { id: 'auto:' + id, auto: true, at: null, status: 'tbd', pids: [id], lowIdx: { [id]: its.map((x) => x.i) }, text: p.name + ' · ' + its.map((x) => (x.label ? x.label + ' ' : '') + x.n + unit(p) + ', 최소 ' + x.m).join(' · ') }; });
+    const effSt = (r) => (r.status === 'hold' && totOf(r.pids) < (r.holdTot ?? 0) ? 'tbd' : r.status);
+    const setSt = (r, status) => {
+      const extra = status === 'hold' ? { holdTot: totOf(r.pids) } : {};
+      const go = status === 'req' || status === 'plan';
+      const rec = go ? stamp(status, r.text, r.pids) : {};
+      const at = go ? { at: Date.now() } : {};
+      if (r.auto) this.setState({ reqs: [...this.state.reqs, { id: 'r' + seq(), at: Date.now(), status, pids: r.pids, lowIdx: r.lowIdx, text: r.text, qty: {}, ...extra }], ...rec });
+      else this.setState({ reqs: this.state.reqs.map((x) => (x.id === r.id ? { ...x, status, ...extra, ...at } : x)), ...rec });
+      toast(status === 'req' ? '주문 요청 · 주문 중으로 두고 입고하면 닫힙니다' : status === 'plan' ? '직접 주문 · 주문 중으로 두고 입고하면 닫힙니다' : '보류로 두었습니다');
+    };
+    const ST = { tbd: '미정', req: '주문 요청', plan: '직접 주문', hold: '보류' };
+    const ORDER = { tbd: 0, req: 1, plan: 2, hold: 3 };
+    const allReq = [...autoRows, ...st.reqs].map((r) => ({ r, s: effSt(r) })).sort((a, b) => ORDER[a.s] - ORDER[b.s] || (b.r.at || 9e15) - (a.r.at || 9e15));
+    const B = (label, cls, on) => ({ label, cls, on });
+    const isLate = (r, s) => (s === 'req' || s === 'plan') && !r.auto && r.at && Date.now() - r.at >= 7 * 864e5;
+    const reqs = allReq.map(({ r, s }) => ({
+      when: r.auto ? '자동' : isLate(r, s) ? '입고 전 7일' : when(r.at), st: s, stText: ST[s], rowCls: s === 'hold' ? 'hold' : isLate(r, s) ? 'late' : '', text: r.text,
+      acts: s === 'tbd' ? [B('주문 요청', 'pri', () => setSt(r, 'req')), B('직접 주문', 'sec', () => setSt(r, 'plan')), B('보류', 'sec', () => setSt(r, 'hold'))]
+        : s === 'req' ? [B('직접 주문', 'sec', () => setSt(r, 'plan')), B('보류', 'sec', () => setSt(r, 'hold'))]
+        : s === 'plan' ? [B('주문 요청', 'sec', () => setSt(r, 'req')), B('보류', 'sec', () => setSt(r, 'hold'))]
+        : [B('주문 요청', 'sec', () => setSt(r, 'req')), B('직접 주문', 'sec', () => setSt(r, 'plan'))]
+    }));
+    const kindOf = (s) => (s === 'tbd' ? 'low' : s === 'hold' ? 'hold' : 'req');
+    const cnt = { low: 0, req: 0, nod: nodItems.length, hold: 0 };
+    allReq.forEach((x) => { cnt[kindOf(x.s)]++; });
+    const openK = st.reqOpen && cnt[st.reqOpen] ? st.reqOpen : null;
+    const RC = [['low', '최소 수량 미달', 'tbd'], ['req', '주문 중', 'req'], ['nod', '유효기간 미입력', 'nod'], ['hold', '보류', 'hold']];
+    const rcs = RC.filter(([k]) => cnt[k] > 0).map(([k, label, cls]) => ({ label, cls, n: cnt[k], on: openK === k ? '1' : '0', pick: () => this.setState({ reqOpen: openK === k ? null : k }) }));
+    const reqsShown = openK && openK !== 'nod' ? reqs.filter((_, i) => kindOf(allReq[i].s) === openK) : [];
+    const amber = allReq.some((x) => x.s === 'tbd' || isLate(x.r, x.s));
+    const SP = [{"x": "12%", "y": "0%", "dx": "-3px", "dy": "-12px", "t": "2.20s", "d": "-0.00s"}, {"x": "34%", "y": "0%", "dx": "2px", "dy": "-15px", "t": "2.55s", "d": "-2.23s"}, {"x": "58%", "y": "0%", "dx": "-2px", "dy": "-11px", "t": "2.90s", "d": "-1.86s"}, {"x": "82%", "y": "0%", "dx": "3px", "dy": "-14px", "t": "3.25s", "d": "-1.49s"}, {"x": "100%", "y": "30%", "dx": "11px", "dy": "-6px", "t": "2.20s", "d": "-1.12s"}, {"x": "100%", "y": "75%", "dx": "10px", "dy": "3px", "t": "2.55s", "d": "-0.75s"}, {"x": "76%", "y": "100%", "dx": "4px", "dy": "9px", "t": "2.90s", "d": "-0.38s"}, {"x": "40%", "y": "100%", "dx": "-3px", "dy": "10px", "t": "3.25s", "d": "-0.01s"}, {"x": "0%", "y": "70%", "dx": "-11px", "dy": "2px", "t": "2.20s", "d": "-2.24s"}, {"x": "0%", "y": "25%", "dx": "-10px", "dy": "-7px", "t": "2.55s", "d": "-1.87s"}, {"x": "22%", "y": "0%", "dx": "-5px", "dy": "-9px", "t": "2.90s", "d": "-1.50s"}, {"x": "70%", "y": "0%", "dx": "5px", "dy": "-10px", "t": "3.25s", "d": "-1.13s"}];
+
+    // 사이즈별 유효기간
+    const lots = [];
+    st.prods.filter((p) => p.name).forEach((p) => p.sizes.forEach((s, i) => (p.lots[i] || []).forEach((l, j) => { if (l.n > 0 && (!isVac(p.g) || l.exp || l.inAt)) lots.push({ p, s, i, j, l }); })));
+    lots.sort((a, b) => ymNum(a.l.exp) - ymNum(b.l.exp) || a.p.name.localeCompare(b.p.name));
+    const lotRows = lots.filter((x) => !st.soon || in6(x.l.exp)).map((x, k, arr) => {
+      const key = x.p.id + ':' + x.i + ':' + x.j;
+      const editing = st.expEdit === key, splitting = st.split === key;
+      const setLot = (fn) => this.setState({ prods: this.state.prods.map((p) => { if (p.id !== x.p.id) return p; const a2 = p.lots[x.i].map((l) => ({ ...l })); fn(a2); return { ...p, lots: { ...p.lots, [x.i]: a2 } }; }) });
+      const saveExp = () => { const v = this.state.eDraft.trim(); const ex = /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 12 ? monthTo(+v) : parseExp(v); if (ex === undefined) return; setLot((a2) => { a2[x.j].exp = ex; delete a2[x.j].inAt; }); this.setState({ expEdit: null }); };
+      const doSplit = () => { const n = parseInt(this.state.sN, 10); const v = this.state.sExp.trim(); const ex = /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 12 ? monthTo(+v) : parseExp(v); if (!n || n >= x.l.n || !ex) return; setLot((a2) => { a2[x.j].n -= n; const same = a2.find((l) => l.exp === ex); if (same) same.n += n; else a2.push({ n, exp: ex }); }); this.setState({ split: null, sN: '', sExp: '' }); };
+      return {
+        name: x.p.name, pCls: k > 0 && arr[k - 1].p.id === x.p.id ? 'rep' : '', size: x.s.label || '—', tip: x.s.kg, n: x.l.n + unit(x.p),
+        exp: x.l.exp || '날짜 미입력', eCls: !x.l.exp ? 'none' : near3(x.l.exp) ? 'warn' : '',
+        editing, show: !editing, eDraft: st.eDraft, onEDraft: (ev) => this.setState({ eDraft: ev.target.value }),
+        sN: st.sN, sExp: st.sExp, onSN: (ev) => this.setState({ sN: ev.target.value }), onSExp: (ev) => this.setState({ sExp: ev.target.value }),
+        editExp: () => { this.setState({ expEdit: key, eDraft: x.l.exp || '' }); focus('exp-in'); },
+        eKey: (ev) => { if (ev.key === 'Enter') saveExp(); else if (ev.key === 'Escape') this.setState({ expEdit: null }); },
+        splitting, canSplit: !splitting && x.l.n > 1,
+        split: () => { this.setState({ split: key, sN: '', sExp: '' }); focus('split-n'); },
+        sKey: (ev) => { if (ev.key === 'Enter') doSplit(); else if (ev.key === 'Escape') this.setState({ split: null }); },
+        doSplit
+      };
+    });
+
+    // 주문 기록
+    const KIND = { order: ['주문 요청', 'order'], plan: ['직접 주문', 'staff'], staff: ['직원 주문', 'staff'], hold: ['보류', 'hold'], in: ['입고', 'in'], name: ['이름 바꿈', 'name'] };
+    const hist = [...st.hist].sort((a, b) => b.at - a.at).filter((h) => !st.logFor || (h.pids || []).includes(st.logFor)).map((h) => ({
+      when: when(h.at), kind: KIND[h.kind][0], kc: KIND[h.kind][1], text: h.text,
+      canUndo: h.kind === 'name' && !!h.rn && !h.undone,
+      undo: () => { const rn = h.rn; this.setState({ prods: this.state.prods.map((p) => (p.id === rn.id ? { ...p, name: rn.from } : p)), hist: this.state.hist.map((x) => (x.id === h.id ? { ...x, undone: true, text: x.text + ' · 되돌림' } : x)) }); toast('이름을 되돌렸습니다'); }
+    }));
+    const logForP = st.prods.find((p) => p.id === st.logFor);
+    const firstNod = nodItems[0];
+
+    return {
+      accent, theme: st.theme, stop,
+      __sum: { tbd: allReq.filter((x) => x.s === 'tbd').map((x) => x.r.text), nod: (() => { const o = []; st.prods.forEach((p) => undatedOf(p).forEach((u) => { if (u.l.inAt) o.push({ text: p.name + ' ' + (u.s.label ? u.s.label + ' ' : '') + u.l.n + unit(p), inAt: u.l.inAt }); })); return o; })(), open: st.reqs.filter((r) => r.status === 'req' || r.status === 'plan').map((r) => ({ text: r.text, at: r.at, st: r.status })) },
+      hasNote: !!st.note, noteText: ({ pin: 'PC 앱 비밀번호가 필요합니다 · 문진표 탭에서 한 번 넣어 주세요', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
+      themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+      toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
+      qOpen: st.qOpen, qOpenS: st.qOpen ? '1' : '0', q: st.q,
+      toggleQ: () => { const o = !this.state.qOpen; this.setState({ qOpen: o, q: o ? this.state.q : '', tab: 'stock' }); if (o) focus('q-in'); },
+      onQ: (e) => this.setState({ q: e.target.value }),
+      onQKey: (e) => { if (e.key === 'Escape') this.setState({ q: '', qOpen: false }); },
+      rcs, reqsShown, sparks: SP, sparkOn: amber,
+      showNod: openK === 'nod', nodText, nodOpen: () => { if (firstNod) { this.setState({ tab: 'stock', q: '' }); openIn(firstNod.p, 'date'); } },
+      showReqSec: allReq.length > 0 || nodItems.length > 0,
+      minOn: st.minMode ? '1' : '0', toggleMin: () => this.setState({ minMode: !this.state.minMode }),
+      t1: st.tab === 'stock' ? '1' : '0', t2: st.tab === 'exp' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0',
+      goStock: () => this.setState({ tab: 'stock' }), goExp: () => this.setState({ tab: 'exp' }), goHist: () => this.setState({ tab: 'hist', logFor: null }),
+      nHist: st.hist.length,
+      isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
+      hasGrp: !!grp, grpName: grp ? grp.title : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
+      groups, stockEmpty: groups.length === 0,
+      soonOn: st.soon ? '1' : '0', toggleSoon: () => this.setState({ soon: !this.state.soon }),
+      lots: lotRows, lotsEmpty: lotRows.length === 0,
+      hist, histEmpty: hist.length === 0,
+      hasLogFor: !!logForP, logForName: logForP ? (logForP.name || logForP.cat) : '', clearLog: () => this.setState({ logFor: null }),
+      hasToast: !!st.toast, toastText: st.toast ? st.toast.text : '', toastUndo: !!(st.toast && st.toast.undo),
+      undoToast: () => { const u = this.state.toast && this.state.toast.undo; if (u) u(); clearTimeout(this.tt); }
+    };
+  }
+}
+const U = new URLSearchParams(location.search);
+const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
+let who = '접수실'; try { who = localStorage.getItem('chat_loc') || '접수실'; } catch (e) { }
+const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq'], summary: (c) => c.renderVals().__sum, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+let comp = null;
+comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc, who }, onChange: (a, b, c) => store.changed(a, b, c) });
+comp.__ev = (ev) => store.event(comp, ev);
+store.attach(comp);
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>약품 주문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;border:0;background:transparent;cursor:pointer;color:inherit;padding:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.root[data-theme="dark"]{--bg:#0B1220;--ink:#EEF2F8;--txt:#DCE4EE;--mute:#8592A6;--faint:#5E6A82;--hov:rgba(255,255,255,.04);--line:rgba(255,255,255,.07);--warn:#F0B35A}
+.root[data-theme="light"]{--bg:#FFFFFF;--ink:#16191B;--txt:#2B3134;--mute:#6E777C;--faint:#8F979D;--hov:#F5F6F8;--line:#EDEFF2;--warn:#A86400}
+.root{height:100vh;min-height:0!important}
+.tabt{font-size:.95em;color:var(--mute);padding:.25em 0;border-bottom:2px solid transparent;white-space:nowrap}
+.tabt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
+.kbd{display:inline-flex;align-items:center;gap:.45em;font-size:.84em;color:var(--mute);padding:.35em .7em;border-radius:8px;transition:color .2s,background .2s}
+.kbd:hover{color:var(--ink);background:var(--hov)}
+main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 35%,transparent) transparent}
+.toprow{display:flex;align-items:baseline;gap:1em;margin-bottom:.7em}
+.back{font-size:.8em;color:var(--faint);transition:color .2s}
+.back:hover{color:var(--ink)}
+.flt{font-size:.86em;color:var(--mute);padding-bottom:.2em;border-bottom:1.5px solid transparent;transition:color .2s}
+.flt:hover{color:var(--ink)}
+.flt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
+.frow{display:flex;align-items:baseline;gap:1.3em;margin:.2em 0 .7em}
+.addrow{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:1em;padding:.7em .2em .65em}
+.addrow::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:100%;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 0%,transparent));opacity:.45;transition:opacity .3s,box-shadow .3s}
+.addrow:focus-within::after{opacity:1;box-shadow:0 0 12px var(--acc)}
+.plus{color:var(--acc);font-weight:650;font-size:.92em;white-space:nowrap;display:inline-flex;align-items:center;gap:.4em}
+.addrow input{border:0;background:transparent;color:var(--ink);font:inherit;font-size:1em;padding:.2em 0;outline:0;min-width:0}
+.addrow input::placeholder{color:var(--faint);font-size:.9em}
+.go2{color:var(--acc);opacity:.45;display:inline-flex;transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.25,1.25)}
+.addrow:focus-within .go2,.go2:hover{opacity:1}
+.go2:hover{transform:translateX(3px)}
+.prev{min-height:1.6em;font-size:.8em;color:var(--faint);padding:.35em .2em 0;margin-bottom:.5em;display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.prev .to{color:var(--acc);font-weight:650;border-bottom:1px dashed color-mix(in srgb,var(--acc) 60%,transparent)}
+.prev b{color:var(--mute);font-weight:650}
+.or{display:grid;grid-template-columns:6.8em minmax(0,1fr) auto;align-items:baseline;column-gap:1em;padding:.6em .3em;border-bottom:1px solid var(--line);font-size:.93em;border-radius:8px;transition:background .2s}
+.or:hover{background:var(--hov)}
+.or.w{grid-template-columns:6.8em minmax(0,1fr) 8.6em auto}
+.or .d{color:var(--faint);font-size:.86em;font-variant-numeric:tabular-nums}
+.or .m{min-width:0;line-height:1.55}
+.or .m b{color:var(--ink);font-weight:650}
+.or .m em{font-style:normal;color:var(--mute);font-size:.9em;margin-left:.7em}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-right:.55em;vertical-align:.15em;box-shadow:0 0 8px color-mix(in srgb,var(--warn) 70%,transparent)}
+.bell{display:inline-flex;align-items:center;gap:.4em;font-size:.84em;color:var(--faint);border-radius:6px;padding:.1em .3em;transition:color .2s,background .2s;white-space:nowrap}
+.bell:hover{color:var(--ink);background:var(--hov)}
+.bell[data-on="1"]{color:var(--acc);font-weight:650}
+.acts{display:flex;align-items:baseline;justify-content:flex-end;gap:1em;white-space:nowrap}
+.soft{font-size:.82em;color:var(--faint);opacity:0;transition:opacity .2s,color .2s}
+.or:hover .soft{opacity:1}
+.soft:hover{color:var(--ink)}
+.done{font-size:.84em;color:var(--mute);font-weight:650;transition:color .2s}
+.done:hover{color:var(--acc)}
+.ask{display:inline-flex;align-items:baseline;gap:.9em;font-size:.84em;color:var(--ink);animation:up .2s ease both}
+.pri{color:var(--acc);font-weight:700}
+.sec{color:var(--mute)}
+.pri:hover,.sec:hover{text-decoration:underline;text-underline-offset:3px}
+.ein{width:100%;border:0;border-bottom:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent);background:transparent;color:var(--ink);font:inherit;outline:0;padding:.05em 0}
+.ein:focus{border-color:var(--acc)}
+.hint{font-size:.8em;color:var(--faint);margin:-.1em 0 .6em}
+.hr .k{font-size:.86em;font-weight:650;color:var(--acc)}
+.nmb{color:var(--ink);font-weight:650;text-align:left;border-bottom:1px dotted transparent;transition:border-color .2s,color .2s}
+.nmb:hover{border-color:color-mix(in srgb,var(--acc) 70%,transparent);color:var(--ink)}
+.pr{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 7em 6em 5em;column-gap:1em;padding:.55em .3em;border-bottom:1px solid var(--line);font-size:.9em}
+.pr.ph span{font-size:.82em;color:var(--faint)}
+.hr .k.end{color:var(--mute)}
+.toast{font-size:.86em;color:var(--mute);margin-top:.8em;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.ask,.toast{animation:none}}
+.note{font-size:.8em;color:var(--warn);margin:0 0 .5em}
+.ac{margin:-.2em 0 .5em;padding:.2em 0;font-size:.9em}
+.aci{display:flex;align-items:baseline;gap:.6em;border-radius:7px;transition:background .15s}
+.aci[data-on="1"]{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.aci:hover{background:var(--hov)}
+.acp{flex:1;display:flex;align-items:baseline;gap:.8em;text-align:left;padding:.35em .5em}
+.acp b{color:var(--ink);font-weight:650}
+.acp span{color:var(--mute);font-size:.9em}
+.acx{color:var(--faint);padding:0 .6em;opacity:0;transition:opacity .2s}
+.aci:hover .acx{opacity:1}
+.acx:hover{color:var(--zero,#EF7B7B)}
+</style>
+<script src="../dc.js"></script>
+<script src="../api.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl"><div class="root" data-theme="{{theme}}" style="--acc: {{accent}}; position: relative; display: flex; flex-direction: column; background: var(--bg); color: var(--txt); font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-size: clamp(11.5px, calc(0.5vw + 8.8px), 13.5px); transition: background .35s ease, color .35s ease; overflow: hidden">
+<main>
+<sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="note">{{noteText}}</div></sc-if>
+
+<div class="frow">
+<button class="flt" data-on="{{t1}}" onClick="{{goOrder}}">이번 주 주문 {{nOrder}}</button>
+<button class="flt" data-on="{{t2}}" onClick="{{goWatch}}">지켜보는 중 {{nWatch}}</button>
+<button class="flt" data-on="{{t3}}" style="margin-left: auto" onClick="{{goHist}}">히스토리 {{nHist}}</button>
+<button class="flt" data-on="{{t4}}" onClick="{{goPrice}}">가격 조회</button>
+</div>
+
+<sc-if value="{{showAdd}}" hint-placeholder-val="{{ true }}"><div>
+<div class="addrow">
+<span class="plus"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새 줄</span>
+<input id="new-in" aria-label="주문할 약품 적기" placeholder="약 이름 · 용량 · 수량 · 메모" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}">
+<button class="go2" aria-label="넣기" title="넣기 (Enter)" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button>
+</div>
+<sc-if value="{{acShow}}" hint-placeholder-val="{{ false }}"><div class="ac" role="listbox" aria-label="전에 적은 약"><sc-for list="{{acList}}" as="a" hint-placeholder-count="3"><div class="aci" data-on="{{a.on}}" role="option"><button class="acp" onClick="{{a.pick}}"><b>{{a.name}}</b><span>{{a.rest}}</span></button><button class="acx" title="목록에서 빼기" aria-label="목록에서 빼기" onClick="{{a.drop}}">×</button></div></sc-for></div></sc-if>
+<div class="prev"><sc-if value="{{hasDraft}}" hint-placeholder-val="{{ false }}"><span><button class="to" title="눌러서 바꾸기" onClick="{{flipKind}}">{{pvKind}}</button>에 넣습니다</span><span><b>약</b> {{pvItem}}</span><sc-if value="{{pvHasMemo}}" hint-placeholder-val="{{ false }}"><span><b>메모</b> {{pvMemo}}</span></sc-if><sc-if value="{{pvHasAlert}}" hint-placeholder-val="{{ false }}"><span><b>알림</b> {{pvAlert}}</span></sc-if></sc-if></div>
+</div></sc-if>
+
+<sc-if value="{{isOrder}}" hint-placeholder-val="{{ true }}"><div>
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="4"><div class="or">
+<span class="d">{{o.when}}</span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if></span></sc-if></span>
+<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문함</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">주문함</button></span></sc-if></span>
+</div></sc-for>
+<sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">이번 주 주문이 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}"><div>
+<sc-for list="{{watches}}" as="o" hint-placeholder-count="2"><div class="or w">
+<span class="d">{{o.when}}</span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if></span></sc-if></span>
+<button class="bell" data-on="{{o.bellOn}}" title="눌러서 알림 날짜 바꾸기" onClick="{{o.nextAlert}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>{{o.alert}}</button>
+<span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">끝낼까요?<button class="pri" onClick="{{o.confirm}}">끝</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toOrder}}">이번 주 주문으로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">끝</button></span></sc-if></span>
+</div></sc-for>
+<sc-if value="{{watchEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">지켜보는 약품이 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isHist}}" hint-placeholder-val="{{ false }}"><div>
+<sc-for list="{{hist}}" as="o" hint-placeholder-count="2"><div class="or hr">
+<span class="d">{{o.when}}</span>
+<span class="m"><span class="k {{o.kc}}" style="margin-right: .8em">{{o.kind}}</span><b>{{o.item}}</b><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if></span>
+<span class="acts"><button class="sec" onClick="{{o.restore}}">되살리기</button></span>
+</div></sc-for>
+<sc-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">아직 없습니다</div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isPrice}}" hint-placeholder-val="{{ false }}"><div>
+<div class="addrow"><span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}"><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if></div>
+<div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
+<div style="color: var(--faint); font-size: .9em; padding: .8em .3em">거래원장을 넣으면 여기에 나옵니다</div>
+</div></sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></div></sc-if>
+</main>
+</div></template>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const d = (n, h, m) => { const x = new Date(); x.setHours(h || 0, m || 0, 0, 0); x.setDate(x.getDate() + n); return x.getTime(); };
+    const nm1 = () => { const x = new Date(); x.setHours(9, 0, 0, 0); x.setDate(1); x.setMonth(x.getMonth() + 1); return x.getTime(); };
+    const U = new URLSearchParams(location.search);
+    this.state = {
+      theme: U.get('theme') === 'light' ? 'light' : 'dark', tab: 'order', priceQ: '', priceFrom: null, draft: '', force: null, asking: null, editId: null, eDraft: '', toast: null, seq: 10, note: '',
+      acIdx: 0, acOff: false,
+      items: [],
+      dict: []
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const st = this.state, accent = this.props.accent ?? '#7B6CF6';
+    const dark = st.theme === 'dark';
+    const WD = '일월화수목금토';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const hm = (t) => { const x = new Date(t); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+    const md = (t) => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + '(' + WD[x.getDay()] + ')'; };
+    const dayOf = (t) => { const x = new Date(t); x.setHours(0, 0, 0, 0); const diff = Math.round((today - x) / 864e5); return diff === 0 ? '오늘' : diff === 1 ? '어제' : md(t); };
+    const when = (t) => dayOf(t) + ' ' + hm(t);
+    const focus = (id) => setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30);
+    const KW = /(유효기간|가격|프로모션|소량|남아|다음\s?달|확인\s?필요|재고)/;
+    const split = (raw) => {
+      const s = String(raw || '').trim();
+      let cut = s.length; const p = s.indexOf('('); if (p >= 0) cut = p;
+      const m = s.match(KW); if (m && m.index < cut && m.index > 0) cut = m.index;
+      const item = s.slice(0, cut).replace(/[.,·\s]+$/, '').trim() || s;
+      const memo = s.slice(cut).split(/[().,，]+/).map((x) => x.trim()).filter(Boolean).join(' · ');
+      return { item, memo, check: /(확인|비교|프로모션)/.test(memo) };
+    };
+    const nextMonth1 = () => { const x = new Date(); x.setHours(9, 0, 0, 0); x.setDate(1); x.setMonth(x.getMonth() + 1); return x.getTime(); };
+    const autoKind = (raw) => (/(다음\s?달|남아|소량|지켜)/.test(raw) ? 'watch' : 'order');
+    const autoAlert = (raw) => (/다음\s?달/.test(raw) ? nextMonth1() : null);
+    const ALERTS = () => {
+      const t = new Date(); t.setHours(9, 0, 0, 0);
+      const tom = new Date(t); tom.setDate(t.getDate() + 1);
+      const mon = new Date(t); mon.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
+      return [null, tom.getTime(), mon.getTime(), nextMonth1()];
+    };
+    const alertText = (a) => (a ? md(a) + ' 알림' : '알림 없음');
+    const toast = (text, undo) => { clearTimeout(this.tt); this.setState({ toast: { text, undo } }); this.tt = setTimeout(() => this.setState({ toast: null }), 5000); };
+    const setItem = (id, patch) => this.setState({ items: this.state.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+
+    // 자동완성: 한 번 적은 약(이름·용량·포장 단위)을 기억해 다음에 후보로 보여 준다. 처음 목록은 비어 있다.
+    const DOSE = /^\d+(?:[.,]\d+)?\s*(?:mg|mcg|μg|ug|g|ml|mL|iu|IU|%|㎎|㎖|밀리)(?:\/\S+)?$/i;
+    const PACK = /^\d+\s*(?:c|t|정|캡슐?|cap|tab|포|병|v|vial|a|앰플?|ea|매)$/i;
+    const learnOf = (raw) => {
+      const toks = split(raw).item.split(/\s+/).filter(Boolean);
+      const ni = toks.findIndex((t) => /\d/.test(t));
+      const name = (ni < 0 ? toks : toks.slice(0, ni)).join(' ');
+      if (!name || name.length < 2) return null;
+      const rest = ni < 0 ? [] : toks.slice(ni);
+      const dose = rest.find((t) => DOSE.test(t)) || '';
+      const pack = rest.find((t) => PACK.test(t)) || '';
+      return { name, dose, pack };
+    };
+    const learn = (dict, raw) => {
+      const e = learnOf(raw); if (!e) return dict;
+      const key = (e.name + '|' + e.dose + '|' + e.pack).toLowerCase();
+      const old = dict.find((x) => x.key === key);
+      if (old) return dict.map((x) => (x.key === key ? { ...x, n: x.n + 1, at: Date.now() } : x));
+      return [{ key, ...e, n: 1, at: Date.now() }, ...dict].slice(0, 500);
+    };
+    this.__learn = learn;
+    const dr = st.draft.trim();
+    const acQ = /\d/.test(dr) ? '' : dr.toLowerCase();
+    const acAll = acQ && !st.acOff ? (st.dict || []).filter((x) => { const n = x.name.toLowerCase(); return n.startsWith(acQ) || (acQ.length >= 2 && n.includes(acQ)); })
+      .sort((x, y) => (y.name.toLowerCase().startsWith(acQ) - x.name.toLowerCase().startsWith(acQ)) || (y.n - x.n) || (y.at - x.at)).slice(0, 6) : [];
+    const acI = Math.min(st.acIdx, Math.max(acAll.length - 1, 0));
+    const acPick = (x) => { this.setState({ draft: [x.name, x.dose, x.pack].filter(Boolean).join(' ') + ' ', acIdx: 0 }); focus('new-in'); };
+    const kind = st.force || autoKind(dr);
+    const sp = split(dr);
+    const add = () => {
+      const raw = this.state.draft.trim(); if (!raw) return;
+      const k = this.state.force || autoKind(raw);
+      const n = this.state.seq + 1;
+      this.setState({ seq: n, draft: '', force: null, acOff: false, acIdx: 0, tab: k, dict: learn(this.state.dict || [], raw), items: [{ id: n, raw, at: Date.now(), kind: k, alert: k === 'watch' ? autoAlert(raw) : null }, ...this.state.items] });
+    };
+
+    const row = (x) => {
+      const s = split(x.raw); const editing = st.editId === x.id; const asking = st.asking === x.id;
+      const finish = () => {
+        const prev = this.state.items;
+        setItem(x.id, { done: x.kind === 'order' ? 'ordered' : 'ended', doneAt: Date.now() });
+        this.setState({ asking: null });
+        toast(x.kind === 'order' ? '주문함으로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
+      };
+      return {
+        when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check,
+        editing, show: !editing, eDraft: st.eDraft,
+        onEDraft: (e) => this.setState({ eDraft: e.target.value }),
+        eKey: (e) => { if (e.key === 'Enter') { const v = this.state.eDraft.trim(); if (v) { setItem(x.id, { raw: v }); this.setState({ dict: learn(this.state.dict || [], v) }); } this.setState({ editId: null }); } else if (e.key === 'Escape') this.setState({ editId: null }); },
+        edit: () => { this.setState({ editId: x.id, eDraft: x.raw, asking: null }); focus('edit-in'); },
+        asking, idle: !asking,
+        ask: () => this.setState({ asking: x.id }), cancel: () => this.setState({ asking: null }), confirm: finish,
+        toWatch: () => setItem(x.id, { kind: 'watch', alert: autoAlert(x.raw) }),
+        toOrder: () => setItem(x.id, { kind: 'order' }),
+        price: () => { this.setState({ tab: 'price', priceQ: s.item.split(/\s+/)[0], priceFrom: x.kind }); focus('price-in'); },
+        alert: alertText(x.alert), bellOn: x.alert ? '1' : '0',
+        nextAlert: () => { const A = ALERTS(); const i = A.findIndex((a) => (a && x.alert ? new Date(a).toDateString() === new Date(x.alert).toDateString() : a === x.alert)); setItem(x.id, { alert: A[(i + 1) % A.length] }); }
+      };
+    };
+    const live = st.items.filter((x) => !x.done).sort((a, b) => b.at - a.at);
+    const orders = live.filter((x) => x.kind === 'order').map(row);
+    const watches = live.filter((x) => x.kind === 'watch').sort((a, b) => (a.alert || 9e15) - (b.alert || 9e15)).map(row);
+    const hist = st.items.filter((x) => x.done).sort((a, b) => b.doneAt - a.doneAt).map((x) => {
+      const s = split(x.raw);
+      return { when: when(x.doneAt), kind: x.done === 'ordered' ? '주문함' : '끝', kc: x.done === 'ordered' ? '' : 'end', item: s.item, memo: s.memo, hasMemo: !!s.memo, restore: () => setItem(x.id, { done: null, doneAt: null }) };
+    });
+
+    return {
+      accent, theme: st.theme,
+      hasNote: !!st.note, noteText: ({ pin: 'PC 앱 비밀번호가 필요합니다 · 문진표 탭에서 한 번 넣어 주세요', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
+      themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+      toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
+      t1: st.tab === 'order' ? '1' : '0', t2: st.tab === 'watch' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0', t4: st.tab === 'price' ? '1' : '0',
+      goOrder: () => this.setState({ tab: 'order' }), goWatch: () => this.setState({ tab: 'watch' }), goHist: () => this.setState({ tab: 'hist' }), goPrice: () => { this.setState({ tab: 'price', priceFrom: null }); focus('price-in'); },
+      nOrder: orders.length, nWatch: watches.length, nHist: hist.length,
+      isOrder: st.tab === 'order', isWatch: st.tab === 'watch', isHist: st.tab === 'hist', notHist: st.tab !== 'hist', showAdd: st.tab === 'order' || st.tab === 'watch', isPrice: st.tab === 'price',
+      priceQ: st.priceQ, onPriceQ: (e) => this.setState({ priceQ: e.target.value }),
+      onPriceKey: (e) => { if (e.key === 'Escape') this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }); },
+      hasFrom: !!st.priceFrom, fromName: st.priceFrom === 'watch' ? '지켜보는 중' : '이번 주 주문', backFrom: () => this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }),
+      draft: st.draft, onDraft: (e) => this.setState({ draft: e.target.value, acIdx: 0, acOff: false }),
+      onDraftKey: (e) => {
+        if (acAll.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); this.setState({ acIdx: (acI + (e.key === 'ArrowDown' ? 1 : acAll.length - 1)) % acAll.length }); return; }
+        if (acAll.length && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); acPick(acAll[acI]); return; }
+        if (e.key === 'Enter') add();
+        else if (e.key === 'Escape') { if (acAll.length) this.setState({ acOff: true }); else this.setState({ draft: '', force: null }); }
+      },
+      acShow: acAll.length > 0,
+      acList: acAll.map((x, i) => ({ name: x.name, rest: [x.dose, x.pack].filter(Boolean).join(' · '), on: i === acI ? '1' : '0', pick: () => acPick(x), drop: () => { this.setState({ dict: (this.state.dict || []).filter((y) => y.key !== x.key) }); focus('new-in'); } })),
+      add, hasDraft: !!dr,
+      pvKind: kind === 'watch' ? '지켜보는 중' : '이번 주 주문',
+      flipKind: () => this.setState({ force: kind === 'watch' ? 'order' : 'watch' }),
+      pvItem: sp.item, pvMemo: sp.memo, pvHasMemo: !!sp.memo,
+      pvHasAlert: kind === 'watch', pvAlert: kind === 'watch' ? alertText(autoAlert(dr)) + (autoAlert(dr) ? '' : ' · 넣은 뒤 정할 수 있습니다') : '',
+      orders, orderEmpty: orders.length === 0, watches, watchEmpty: watches.length === 0, hist, histEmpty: hist.length === 0,
+      hasToast: !!st.toast, toastText: st.toast ? st.toast.text : '',
+      undoToast: () => { const u = this.state.toast && this.state.toast.undo; if (u) u(); clearTimeout(this.tt); }
+    };
+  }
+}
+const U = new URLSearchParams(location.search);
+const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
+const store = DC.store({ api: WORK_API, key: 'order', keys: ['items', 'seq', 'dict'], onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+let comp = null;
+comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc }, onChange: (a, b, c) => store.changed(a, b, c) });
+store.attach(comp);
+</script>
+</body>
+</html>
