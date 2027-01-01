@@ -194,9 +194,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .szb[class*="cl-"]{font-weight:650}
 .szi{width:3.4em;font-size:.78em}
 </style>
-<script src="../dc.js?v=20270101g"></script>
-<script src="../api.js?v=20270101g"></script>
-<script src="../xls.js?v=20270101g"></script>
+<script src="../dc.js?v=20270101h"></script>
+<script src="../api.js?v=20270101h"></script>
+<script src="../xls.js?v=20270101h"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -419,7 +419,9 @@ class Component extends DCLogic {
     const cancelName = () => { const r = this.state.renaming; if (!r) return; const nm = { ...this.state.naming }; delete nm[r]; this.setState({ naming: nm, renaming: null, szDraft: {} }); };
     const COLS = { 노랑: 'cl-y', 분홍: 'cl-p', 주황: 'cl-o', 초록: 'cl-g', 파랑: 'cl-b', 보라: 'cl-v', 빨강: 'cl-r', 갈색: 'cl-br' };
     const colOf = (label) => COLS[String(label || '').trim()] || '';
-    const szTip = (z) => [z.k && z.k !== z.label ? z.k : '', z.kg].filter(Boolean).join(' · ');
+    // 애드보킷·프론트라인처럼 이름이 곧 체중이면 체중을 한 번만 (~4kg · 4kg 미만 → 4kg 미만)
+    const kgDup = (z) => { const a = String(z.label || '').replace(/[^0-9.]/g, ''), b = String(z.kg || '').replace(/[^0-9.]/g, ''); return !!a && a === b; };
+    const szTip = (z) => (kgDup(z) ? z.kg : [z.k && z.k !== z.label ? z.k : '', z.kg].filter(Boolean).join(' · '));
     // 다른 곳을 누르면 열린 칸을 닫는다(적던 것은 저장하지 않음)
     this.outside = (t) => {
       const s2 = this.state, pid = t.closest && t.closest('[data-pid]') ? t.closest('[data-pid]').getAttribute('data-pid') : null;
@@ -625,7 +627,7 @@ class Component extends DCLogic {
               aria: (s.label ? s.label + ' ' : '') + n + unit(p) + ', 눌러서 센 개수로 바꾸기',
               hasOrd: !!oo, ordN: oo && oo.n ? oo.n : '', ordTip: oo ? md(oo.at) + ' ' + oo.by : '',
               useT: useLine(p.id, i), bars: (baseOf(p.id, i) || {}).bars || [], hasBars: !!baseOf(p.id, i), hasTip: dated.length > 0 || hasNod || !!useOf(p.id, i) || !!baseOf(p.id, i), hasHead: !!(s.label || s.kg),
-              tipHead: [s.label, s.k && s.k !== s.label ? s.k : '', s.kg].filter(Boolean).join(' · '),
+              tipHead: kgDup(s) ? s.kg : [s.label, s.k && s.k !== s.label ? s.k : '', s.kg].filter(Boolean).join(' · '),
               lots: ls.map((l) => ({ exp: l.exp || '날짜 미입력', n: l.n + unit(p), cls: !l.exp ? 'none' : near3(l.exp) ? 'warn' : '' })),
               minMode: st.minMode, min: mv === null ? '' : String(mv),
               onMin: (ev) => { const v = ev.target.value.replace(/[^0-9]/g, ''); const cur = { ...(this.state.mins[p.id] || {}) }; if (v === '') delete cur[i]; else cur[i] = +v; this.setState({ mins: { ...this.state.mins, [p.id]: cur } }); },
