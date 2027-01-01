@@ -169,7 +169,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <main>
 <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="note">{{noteText}}</div></sc-if>
 
-<div class="mrow"><button class="mt" data-on="{{m1}}" onClick="{{goMain}}">주문</button><button class="mt" data-on="{{t4}}" onClick="{{goPrice}}">가격 조회</button><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="bk" style="margin-left: auto; align-self: center" title="돌아가기 (Alt+← · 마우스 뒤로 버튼)" onClick="{{goBack}}">← 돌아가기</button></sc-if></div>
+<div class="mrow"><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="bk" style="align-self: center; margin-right: .6em" title="돌아가기 (Alt+← · 마우스 뒤로 버튼)" onClick="{{goBack}}">← 돌아가기</button></sc-if><button class="mt" data-on="{{m1}}" onClick="{{goMain}}">주문</button><button class="mt" data-on="{{t4}}" onClick="{{goPrice}}">가격 조회</button></div>
 <sc-if value="{{notPrice}}" hint-placeholder-val="{{ true }}"><div class="frow">
 <button class="flt" data-on="{{t1}}" onClick="{{goOrder}}">이번 주 주문 {{nOrder}}</button>
 <button class="flt" data-on="{{t2}}" onClick="{{goWatch}}">지켜보는 중 {{nWatch}}</button>
@@ -545,7 +545,7 @@ class Component extends DCLogic {
       isOrder: st.tab === 'order', isWatch: st.tab === 'watch', isHist: st.tab === 'hist', notHist: st.tab !== 'hist', showAdd: st.tab === 'order' || st.tab === 'watch', isPrice: st.tab === 'price',
       priceQ: st.priceQ, onPriceQ: (e) => this.setState({ priceQ: e.target.value, pPage: 0 }),
       onPriceKey: (e) => { if (e.key === 'Escape') { if (this.state.priceFrom) this.setState({ tab: this.state.priceFrom, priceFrom: null }); else if (this.state.priceQ) this.setState({ priceQ: '' }); else e.target.blur(); } },
-      canBack: typeof nav !== 'undefined' && nav.can(), goBack: () => nav.back(),
+      canBack: typeof nav !== 'undefined' && !nav.embedded && nav.can(), goBack: () => nav.back(),
       hasFrom: !!st.priceFrom, fromName: st.priceFrom === 'watch' ? '지켜보는 중' : '이번 주 주문', backFrom: () => this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }),
       nOpen: st.draft.trim() ? '1' : '0', pOpen: st.priceQ.trim() ? '1' : '0',
       draft: st.draft, onDraft: (e) => this.setState({ draft: e.target.value, acIdx: 0, acOff: false }),

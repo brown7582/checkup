@@ -119,11 +119,15 @@
   /* 도구 안 돌아가기: 화면을 정하는 state(예: tab)가 바뀔 때마다 앞 화면을 쌓아 두고, 돌아가기·마우스 뒤로 버튼·Alt+←·PC 앱의 'dc-back'으로 한 단계 되돌림 */
   window.DC.nav = function (getComp, keys) {
     const stack = []; let skip = false;
+    const embedded = (() => { try { return parent !== window; } catch (e) { return true; } })();
+    const tell = () => { if (embedded) try { parent.postMessage({ t: 'dc-nav', can: stack.length > 0 }, '*'); } catch (e) { } };
     const api = {
-      track(prev, next) { if (skip || !keys.some((k) => prev[k] !== next[k])) return; const o = {}; keys.forEach((k) => { o[k] = prev[k]; }); stack.push(o); if (stack.length > 30) stack.shift(); },
+      embedded,
+      track(prev, next) { if (skip || !keys.some((k) => prev[k] !== next[k])) return; const o = {}; keys.forEach((k) => { o[k] = prev[k]; }); stack.push(o); if (stack.length > 30) stack.shift(); tell(); },
       can() { return stack.length > 0; },
-      back() { const c = getComp(), o = stack.pop(); if (!c || !o) return false; skip = true; c.setState(o); skip = false; return true; }
+      back() { const c = getComp(), o = stack.pop(); if (!c || !o) return false; skip = true; c.setState(o); skip = false; tell(); return true; }
     };
+    setTimeout(tell, 0);
     addEventListener('mouseup', (e) => { if (e.button === 3) { e.preventDefault(); api.back(); } });
     addEventListener('keydown', (e) => { if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); api.back(); } });
     addEventListener('message', (e) => { if (e.data && e.data.t === 'dc-back') api.back(); });

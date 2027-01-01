@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <title>브라운 PC앱</title>
+<script>/* 켤 때 옛 화면(기본 청록·밝은 바탕)이 잠깐 보이지 않게: 그리기 끝날 때까지 숨기고 바탕색만 먼저 */try{document.documentElement.classList.add("boot");if(localStorage.getItem("pc_theme")==="dark"&&!/[?&]chat=1/.test(location.search))document.documentElement.style.background="#0B1220"}catch(e){}setTimeout(function(){document.documentElement.classList.remove("boot")},1500)</script>
+<style>html.boot body{visibility:hidden}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -338,6 +340,10 @@ body.dark #dlg input,body.dark #deld input,body.dark #chset input,body.dark #chs
 #tlback{border:0;background:none;color:var(--mute,#6E777C);padding:4px 2px;font:inherit;font-size:14px;font-weight:650;cursor:pointer;border-bottom:1.5px solid transparent;transition:color .2s,border-color .2s}
 #tlback:hover{color:var(--tct,var(--tc));border-color:var(--tct,var(--tc))}
 .tlsep{color:var(--mute,#8592A6);margin:0 -6px;font-size:15px}
+#tlprev{border:0;background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;padding:4px 10px 4px 0;margin-right:4px;border-right:1px solid var(--line,#d6e2e3);animation:tlpin .2s ease both}
+#tlprev[hidden]{display:none}
+#tlprev:hover{color:var(--tct,var(--tc))}
+@keyframes tlpin{from{opacity:0;transform:translateX(-4px)}to{opacity:1;transform:none}}
 #tlvn{font-size:16px;font-weight:750;color:var(--ink)}
 #tlvo{margin-left:auto;color:var(--tct,var(--tc));font-size:13px;font-weight:650;text-decoration:none}
 #tlf{width:100%;height:calc(100vh - 170px);min-height:480px;border:0;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
@@ -438,7 +444,7 @@ header{border-top:0!important}
   <ul id="ap"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
   <button class="more" id="apm" hidden></button>
  </section>
- <section class="card" id="tools" aria-label="도구"><p class="tlh" id="tlt">진료 전체</p><div id="tlg"></div><div id="tlv" hidden><div class="tlvb"><button type="button" id="tlback" title="도구 목록으로"><span id="tlbk">진료</span></button><span class="tlsep" aria-hidden="true">›</span><b id="tlvn"></b><a id="tlvo" href="#" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div><iframe id="tlf" title="도구 화면"></iframe></div></section>
+ <section class="card" id="tools" aria-label="도구"><p class="tlh" id="tlt">진료 전체</p><div id="tlg"></div><div id="tlv" hidden><div class="tlvb"><button type="button" id="tlprev" hidden title="돌아가기 (Alt+← · 마우스 뒤로 버튼)">← 돌아가기</button><button type="button" id="tlback" title="도구 목록으로"><span id="tlbk">진료</span></button><span class="tlsep" aria-hidden="true">›</span><b id="tlvn"></b><a id="tlvo" href="#" target="_blank" rel="noopener">새 창으로 열기 ↗</a></div><iframe id="tlf" title="도구 화면"></iframe></div></section>
 </main>
 <div id="dlg"><div class="in"><div class="hd"><span id="dt"></span><button class="x1" id="dx">✕</button></div><div class="bd" id="db"></div>
  <div class="ft"><button class="btn" id="cpr">서식 포함 복사 (차트 입력용)</button><button id="cpt">글자만 복사</button></div></div></div>
@@ -860,10 +866,13 @@ $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)re
  if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
 let toolCur=null;
 function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)}
-function toolOpen(x){toolCur=x;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
-function toolClose(){if(!toolCur)return;toolCur=null;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
+function toolOpen(x){toolCur=x;$("tlprev").hidden=true;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
+function toolClose(){if(!toolCur)return;toolCur=null;$("tlprev").hidden=true;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
 function toolRefresh(){if(toolCur){const n=toolSrc(toolCur);if($("tlf").getAttribute("src")!==n)$("tlf").src=n}}
 $("tlback").addEventListener("click",toolClose);
+/* 도구 안 돌아가기: 도구가 갈 곳이 있다고 알려 오면 맨 왼쪽에 "← 돌아가기" */
+$("tlprev").addEventListener("click",()=>{try{$("tlf").contentWindow.postMessage({t:"dc-back"},"*")}catch(x){}});
+addEventListener("message",e=>{const m=e.data;if(!m||m.t!=="dc-nav")return;try{if(e.source!==$("tlf").contentWindow)return}catch(x){return}$("tlprev").hidden=!m.can||!toolCur});
 /* 도구가 열려 있을 때 마우스 뒤로 버튼·Alt+←는 앱을 떠나지 않고 도구 안에서 한 단계 되돌림 */
 addEventListener("mouseup",e=>{if(e.button===3&&toolCur){e.preventDefault();try{$("tlf").contentWindow.postMessage({t:"dc-back"},"*")}catch(x){}}});
 addEventListener("keydown",e=>{if(e.altKey&&e.key==="ArrowLeft"&&toolCur){e.preventDefault();try{$("tlf").contentWindow.postMessage({t:"dc-back"},"*")}catch(x){}}});
@@ -936,6 +945,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fx!=="off
 fxStart();
 document.addEventListener("click",e=>{if(!$("cpop").hidden&&!e.target.closest("#cpw")){$("cpop").hidden=true;$("cpb").setAttribute("aria-expanded","false")}});
 tab("mj");
+requestAnimationFrame(()=>document.documentElement.classList.remove("boot"));
 
 addEventListener("beforeunload",e=>{if(!CHAT_ONLY&&!$("app").hidden){e.preventDefault();e.returnValue=""}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

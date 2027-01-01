@@ -214,11 +214,11 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </section></sc-if>
 
 <div class="frow">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="bk" title="돌아가기 (Alt+← · 마우스 뒤로 버튼)" onClick="{{goBack}}">← 돌아가기</button></sc-if>
 <button class="flt" data-on="{{t1}}" onClick="{{goStock}}">재고</button>
 <button class="flt" data-on="{{t2}}" onClick="{{goExp}}">유효기간 목록</button>
 <button class="flt" data-on="{{t3}}" onClick="{{goHist}}">주문 기록 {{nHist}}</button>
 <sc-if value="{{isExp}}" hint-placeholder-val="{{ false }}"><button class="flt" style="margin-left: auto" data-on="{{soonOn}}" onClick="{{toggleSoon}}">6개월 안만</button></sc-if>
-<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="bk" style="margin-left: {{bkMl}}" title="돌아가기 (Alt+← · 마우스 뒤로 버튼)" onClick="{{goBack}}">← 돌아가기</button></sc-if>
 </div>
 
 <sc-if value="{{isStock}}" hint-placeholder-val="{{ true }}"><div>
@@ -763,7 +763,7 @@ class Component extends DCLogic {
       showReqSec: allReq.length > 0 || nodItems.length > 0,
       minOn: st.minMode ? '1' : '0', toggleMin: () => this.setState({ minMode: !this.state.minMode }),
       t1: st.tab === 'stock' ? '1' : '0', t2: st.tab === 'exp' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0',
-      canBack: typeof nav !== 'undefined' && nav.can(), goBack: () => nav.back(), bkMl: st.tab === 'exp' ? '1.3em' : 'auto',
+      canBack: typeof nav !== 'undefined' && !nav.embedded && nav.can(), goBack: () => nav.back(), bkMl: st.tab === 'exp' ? '1.3em' : 'auto',
       goStock: () => this.setState({ tab: 'stock' }), goExp: () => this.setState({ tab: 'exp' }), goHist: () => this.setState({ tab: 'hist', logFor: null }),
       nHist: st.hist.length,
       hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '',
