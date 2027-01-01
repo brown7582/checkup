@@ -275,7 +275,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 const SALE_MAP = (name) => {
   const n = String(name || '').replace(/\[Home\]/gi, '').trim(), has = (k) => n.indexOf(k) >= 0;
   const pick = (pid, keys) => { for (let i = 0; i < keys.length; i++) if (keys[i].test(n)) return [pid, i]; return null; };
-  if (/관납/.test(n)) return 'skip';
+  if (/관납/.test(n)) return ['v5', 'g']; // 관납 광견병은 Rabisin 줄에 따로 숫자로
   if (/RCCP|RCPCh|퓨어박스/i.test(n)) return ['c1', 0];
   if (/rabies|광견병|rabisin/i.test(n)) return ['v5', 0];
   if (/오랄\s*KC|oral/i.test(n)) return ['v3', 0];
@@ -304,7 +304,7 @@ const saleAgg = (rows) => {
   for (let r = hi + 1; r < rows.length; r++) {
     const c = rows[r]; const d = String(c[ci.d] || ''); const mm = d.match(/(20\d\d)[.\-/]\s*(\d{1,2})/); if (!mm) continue;
     const q = parseInt(c[ci.q], 10) || 0; if (!q) continue;
-    const hit = SALE_MAP(c[ci.n]); if (hit === 'skip') continue; if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q; continue; }
+    const hit = SALE_MAP(c[ci.n]); if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q; continue; }
     out.push({ y: +mm[1], m: +mm[2] - 1, pid: hit[0], i: hit[1], q });
   }
   return { out, miss };
@@ -553,7 +553,8 @@ class Component extends DCLogic {
       const tot = v.reduce((a, b) => a + b, 0), avg = tot / 12, mx = Math.max(...v), mn = Math.min(...v);
       const un = pid === 'i1' ? '건' : '', yy = String((st.base || {}).y || '').slice(2);
       const a = avg < 10 ? (Math.round(avg * 10) / 10) : Math.round(avg);
-      return { short: yy + '년 월 ' + a + un + ' (' + mn + '–' + mx + ')', text: yy + '년 월 평균 ' + a + un + ' (' + mn + '–' + mx + ') · 1년 ' + tot + un, bars: v.map((n, m) => ({ st: 'height:' + (mx ? Math.max(8, Math.round(n / mx * 100)) : 8) + '%', t: (m + 1) + '월 ' + n })) };
+      const g = i === 0 ? (((st.base || {}).d || {})[pid] || {}).g : null, gt = g ? g.reduce((x, y) => x + y, 0) : 0;
+      return { short: yy + '년 월 ' + a + un + ' (' + mn + '–' + mx + ')' + (gt ? ' · 관납 ' + gt : ''), text: yy + '년 월 평균 ' + a + un + ' (' + mn + '–' + mx + ') · 1년 ' + tot + un + (gt ? ' · 관납 ' + gt : ''), bars: v.map((n, m) => ({ st: 'height:' + (mx ? Math.max(8, Math.round(n / mx * 100)) : 8) + '%', t: (m + 1) + '월 ' + n })) };
     };
     const useLine = (pid, i, sh) => {
       const b = baseOf(pid, i), u = useOf(pid, i);
