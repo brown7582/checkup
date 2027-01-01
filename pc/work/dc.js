@@ -116,6 +116,20 @@
     }
   };
 
+  /* 도구 안 돌아가기: 화면을 정하는 state(예: tab)가 바뀔 때마다 앞 화면을 쌓아 두고, 돌아가기·마우스 뒤로 버튼·Alt+←·PC 앱의 'dc-back'으로 한 단계 되돌림 */
+  window.DC.nav = function (getComp, keys) {
+    const stack = []; let skip = false;
+    const api = {
+      track(prev, next) { if (skip || !keys.some((k) => prev[k] !== next[k])) return; const o = {}; keys.forEach((k) => { o[k] = prev[k]; }); stack.push(o); if (stack.length > 30) stack.shift(); },
+      can() { return stack.length > 0; },
+      back() { const c = getComp(), o = stack.pop(); if (!c || !o) return false; skip = true; c.setState(o); skip = false; return true; }
+    };
+    addEventListener('mouseup', (e) => { if (e.button === 3) { e.preventDefault(); api.back(); } });
+    addEventListener('keydown', (e) => { if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); api.back(); } });
+    addEventListener('message', (e) => { if (e.data && e.data.t === 'dc-back') api.back(); });
+    return api;
+  };
+
   /* 저장: 병원 계정 시트의 재고·주문 스크립트(API). 주소가 없으면 이 PC에만 둔다. */
   window.DC.store = function (cfg) {
     const pin = () => { try { return localStorage.getItem('desk_pin') || ''; } catch (e) { return ''; } };

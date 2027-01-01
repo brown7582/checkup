@@ -34,6 +34,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .upst[data-s="ok"]{color:var(--okc,#2FA36B)}.upst[data-s="bad"]{color:var(--badc,#E0524A)}.upst[data-s="busy"]{color:var(--mute);font-weight:500}
 .upst[data-s="ask"]{color:var(--warn);align-items:center}.upask{display:inline-flex;gap:.5em;align-items:center}.upask input{font:inherit;font-weight:500;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--acc);outline:0;padding:.15em .1em;width:9em}
 .upst .upb{color:var(--badc,#E0524A);font-weight:500}
+.bk{font-size:.82em;color:var(--mute);white-space:nowrap;transition:color .2s}.bk:hover{color:var(--ink)}
 .ledl:hover{color:var(--ink);background:var(--hov)}
 .pg{display:flex;align-items:baseline;gap:.35em;margin:.9em 0 .2em;font-size:.86em;font-variant-numeric:tabular-nums}
 .pgn,.pgb{min-width:1.9em;padding:.2em .35em;border-radius:6px;color:var(--mute);transition:color .2s,background .2s}
@@ -168,7 +169,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <main>
 <sc-if value="{{hasNote}}" hint-placeholder-val="{{ false }}"><div class="note">{{noteText}}</div></sc-if>
 
-<div class="mrow"><button class="mt" data-on="{{m1}}" onClick="{{goMain}}">주문</button><button class="mt" data-on="{{t4}}" onClick="{{goPrice}}">가격 조회</button></div>
+<div class="mrow"><button class="mt" data-on="{{m1}}" onClick="{{goMain}}">주문</button><button class="mt" data-on="{{t4}}" onClick="{{goPrice}}">가격 조회</button><sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}"><button class="bk" style="margin-left: auto; align-self: center" title="돌아가기 (Alt+← · 마우스 뒤로 버튼)" onClick="{{goBack}}">← 돌아가기</button></sc-if></div>
 <sc-if value="{{notPrice}}" hint-placeholder-val="{{ true }}"><div class="frow">
 <button class="flt" data-on="{{t1}}" onClick="{{goOrder}}">이번 주 주문 {{nOrder}}</button>
 <button class="flt" data-on="{{t2}}" onClick="{{goWatch}}">지켜보는 중 {{nWatch}}</button>
@@ -216,7 +217,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div></sc-if>
 
 <sc-if value="{{isPrice}}" hint-placeholder-val="{{ false }}"><div>
-<div class="nrow nfind" data-open="{{pOpen}}"><label class="nbtn" for="price-in" title="약 이름 찾기 (글을 쓰고 있지 않을 때 /)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>약 이름 찾기<kbd class="k1">/</kbd></label><div class="olin"><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름 · 제조사" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}" autocomplete="off"></div><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if><label class="ledl" for="ledFile" title="{{ledNote}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v4h14v-4"></path></svg>거래원장 넣기</label><input id="ledFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="sweep"></span></div>
+<div class="nrow nfind" data-open="{{pOpen}}"><label class="nbtn" for="price-in" title="약 이름 찾기 (글을 쓰고 있지 않을 때 /)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>약 이름 찾기<kbd class="k1">/</kbd></label><div class="olin"><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름 · 제조사" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}" autocomplete="off"></div><label class="ledl" for="ledFile" title="{{ledNote}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v4h14v-4"></path></svg>거래원장 넣기</label><input id="ledFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="sweep"></span></div>
 <sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><div class="upst" data-s="{{upS}}">{{upText}}<sc-if value="{{upBad}}" hint-placeholder-val="{{ false }}"><span class="upb">{{upBad}}</span></sc-if><sc-if value="{{upAsk}}" hint-placeholder-val="{{ false }}"><span class="upask"><input id="sup-ask" aria-label="약국 이름" placeholder="약국 이름" value="{{supAsk}}" onChange="{{onSupAsk}}" onKeyDown="{{supKey}}" autocomplete="off"><button class="sec" onClick="{{supGo}}">넣기</button></span></sc-if></div></sc-if>
 <div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
 <sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><span class="pp" data-lo="{{r.lo}}">{{r.price}}<sc-if value="{{r.gap}}" hint-placeholder-val="{{ false }}"><span class="gap">{{r.gap}}</span></sc-if></span><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span></div></sc-for>
@@ -544,6 +545,7 @@ class Component extends DCLogic {
       isOrder: st.tab === 'order', isWatch: st.tab === 'watch', isHist: st.tab === 'hist', notHist: st.tab !== 'hist', showAdd: st.tab === 'order' || st.tab === 'watch', isPrice: st.tab === 'price',
       priceQ: st.priceQ, onPriceQ: (e) => this.setState({ priceQ: e.target.value, pPage: 0 }),
       onPriceKey: (e) => { if (e.key === 'Escape') { if (this.state.priceFrom) this.setState({ tab: this.state.priceFrom, priceFrom: null }); else if (this.state.priceQ) this.setState({ priceQ: '' }); else e.target.blur(); } },
+      canBack: typeof nav !== 'undefined' && nav.can(), goBack: () => nav.back(),
       hasFrom: !!st.priceFrom, fromName: st.priceFrom === 'watch' ? '지켜보는 중' : '이번 주 주문', backFrom: () => this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }),
       nOpen: st.draft.trim() ? '1' : '0', pOpen: st.priceQ.trim() ? '1' : '0',
       draft: st.draft, onDraft: (e) => this.setState({ draft: e.target.value, acIdx: 0, acOff: false }),
@@ -573,7 +575,8 @@ const U = new URLSearchParams(location.search);
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
 const store = DC.store({ api: WORK_API, key: 'order', keys: ['items', 'seq', 'dict', 'ledger'], summary: (c) => c.renderVals().__sum, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
 let comp = null;
-comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc }, onChange: (a, b, c) => store.changed(a, b, c) });
+const nav = DC.nav(() => comp, ['tab']);
+comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc }, onChange: (a, b, c) => { nav.track(a, b); store.changed(a, b, c); } });
 store.attach(comp);
 // 글을 쓰고 있지 않을 때: N(한글 자판 ㅜ) = 새 줄, / = 약 이름 찾기
 document.addEventListener('keydown', (e) => {
