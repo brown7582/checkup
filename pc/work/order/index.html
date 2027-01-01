@@ -66,6 +66,24 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .nmb:hover{border-color:color-mix(in srgb,var(--acc) 70%,transparent);color:var(--ink)}
 .pr{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 7em 6em 5em;column-gap:1em;padding:.55em .3em;border-bottom:1px solid var(--line);font-size:.9em}
 .pr.ph span{font-size:.82em;color:var(--faint)}
+.pr{align-items:baseline}
+.pr.cont{border-top:0;padding-top:.15em}
+.pn{min-width:0;line-height:1.45}
+.pn b{color:var(--ink);font-weight:650}
+.pk{color:var(--mute);font-size:.9em}
+.ps{display:block;font-size:.8em;color:var(--faint)}
+.pp{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.pd{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.lo{margin-left:.5em;font-size:.78em;color:var(--acc);font-weight:700}
+.led{display:block;font-size:.8em;color:var(--faint);margin-top:.1em}
+.mx{display:flex;align-items:baseline;gap:.8em;margin-top:1.4em;font-size:.86em}
+.mxt{color:var(--faint);white-space:nowrap}
+.mx input{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:.25em 0;outline:0;min-width:0;flex:1}
+.mx input:nth-of-type(3),.mx input:nth-of-type(4){flex:0 0 5.5em}
+.mx input:focus{border-color:var(--acc)}
+.sale{display:flex;gap:.9em;align-items:baseline;margin-top:1.2em;font-size:.84em;color:var(--faint)}
+.salel{cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.salel:hover{color:var(--ink)}
 .hr .k.end{color:var(--mute)}
 .toast{font-size:.86em;color:var(--mute);margin-top:.8em;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -111,7 +129,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{isOrder}}" hint-placeholder-val="{{ true }}"><div>
 <sc-for list="{{orders}}" as="o" hint-placeholder-count="4"><div class="or">
 <span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if></span></sc-if></span>
 <span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문함</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">주문함</button></span></sc-if></span>
 </div></sc-for>
 <sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">이번 주 주문이 없습니다</div></sc-if>
@@ -120,7 +138,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}"><div>
 <sc-for list="{{watches}}" as="o" hint-placeholder-count="2"><div class="or w">
 <span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 고치기" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" title="가격 조회" onClick="{{o.price}}">{{o.item}}</button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if></span></sc-if></span>
 <button class="bell" data-on="{{o.bellOn}}" title="눌러서 알림 날짜 바꾸기" onClick="{{o.nextAlert}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>{{o.alert}}</button>
 <span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">끝낼까요?<button class="pri" onClick="{{o.confirm}}">끝</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toOrder}}">이번 주 주문으로</button><button class="soft" onClick="{{o.edit}}">고치기</button><button class="done" onClick="{{o.ask}}">끝</button></span></sc-if></span>
 </div></sc-for>
@@ -139,13 +157,82 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{isPrice}}" hint-placeholder-val="{{ false }}"><div>
 <div class="addrow"><span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}"><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if></div>
 <div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
-<div style="color: var(--faint); font-size: .9em; padding: .8em .3em">거래원장을 넣으면 여기에 나옵니다</div>
+<sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><span class="pp">{{r.price}}<sc-if value="{{r.cheap}}" hint-placeholder-val="{{ false }}"><span class="lo">더 쌈</span></sc-if></span><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span></div></sc-for>
+<sc-if value="{{priceEmpty}}" hint-placeholder-val="{{ true }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">{{priceEmptyText}}</div></sc-if>
+<div class="mx"><span class="mxt">다른 약국</span><input aria-label="약 이름과 포장" placeholder="약 이름 · 포장" value="{{mxN}}" onChange="{{onMxN}}" onKeyDown="{{mxKey}}"><input aria-label="거래처" placeholder="거래처" value="{{mxS}}" onChange="{{onMxS}}" onKeyDown="{{mxKey}}"><input aria-label="단가" placeholder="단가" inputmode="numeric" value="{{mxP}}" onChange="{{onMxP}}" onKeyDown="{{mxKey}}"><input aria-label="수량" placeholder="수량" inputmode="numeric" value="{{mxQ}}" onChange="{{onMxQ}}" onKeyDown="{{mxKey}}"><button class="pri" onClick="{{addManual}}">넣기</button></div>
+<div class="sale"><label class="salel" for="ledFile">거래원장 넣기</label><input id="ledFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{ledNote}}</span></div>
 </div></sc-if>
 
-<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></sc-if></div></sc-if>
 </main>
 </div></template>
 <script>
+// 거래원장(약국 매출원장) 읽기: 병원 PC 안에서 읽어 약·거래처·날짜·단가·수량만 시트에 저장한다.
+const LG = (() => {
+  const num = (v) => { const s = String(v == null ? '' : v).replace(/[,\s원]/g, ''); return /^-?\d+(\.\d+)?$/.test(s) ? +s : NaN; };
+  const clean = (n) => String(n || '')
+    .replace(/\((품절|생산중지|생산중단|생산|생|냉장|냉|판매중지|단종)\)/g, '').replace(/\[(퇴장|품절|단종)\]/g, '').replace(/^(생산중단|생산중지|품절)/, '')
+    .replace(/^\*+/, '').replace(/\/대체:.*$/, '').replace(/\/\s*$/, '').replace(/\.{2,}.*$/, '').replace(/\s*\((?=[^)]*[가-힣A-Za-z]{3})(?![^)]*\d)[^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
+  // 포장: 정→T, 캡슐→C, (PTP)·(병) 떼기. "5mg/1000정"처럼 규격에 용량이 붙으면 나눈다.
+  const spec = (sp) => {
+    let s = String(sp || '').replace(/\((PTP|병|PTP포장)\)/gi, '').replace(/\s+/g, '').trim(); let dose = '';
+    const m = s.match(/^(\d[\d.]*(?:mg|mcg|g|㎎|μg|ug))\/(.+)$/i); if (m) { dose = m[1]; s = m[2]; }
+    s = s.replace(/(\d+)정$/, '$1T').replace(/(\d+)캡슐$/, '$1C').replace(/(\d+)(T|C|t|c)$/, (x, a, b) => a + b.toUpperCase());
+    return { dose, pack: s };
+  };
+  const key = (name, pack) => (name + '|' + pack).toLowerCase().replace(/\s+/g, '');
+  const dateOf = (v) => { const m = String(v || '').match(/(20\d\d)[.\-/](\d{1,2})[.\-/](\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
+  const supOf = (rows, fname) => {
+    for (let r = 0; r < Math.min(rows.length, 4); r++) { const t = rows[r].join(' '); const m = t.match(/([가-힣A-Za-z0-9]+(?:약국|약품|팜|메디칼|의약품))\s*::/); if (m) return m[1]; }
+    const f = String(fname || '').match(/([가-힣A-Za-z0-9]+(?:약국|약품|팜|의약품))/); return f ? f[1] : '';
+  };
+  const parse = (rows, fname) => {
+    let hi = -1, H = null;
+    for (let r = 0; r < Math.min(rows.length, 12); r++) { const c = rows[r].map((x) => String(x == null ? '' : x).replace(/\s+/g, '')); if (c.indexOf('제품명') >= 0 && c.indexOf('수량') >= 0) { hi = r; H = c; break; } }
+    if (hi < 0) return null;
+    const col = (re) => H.findIndex((x) => re.test(x));
+    const ci = { d: col(/^(명세일자|년\/월\/일|일자|날짜|거래일자?)$/), mk: col(/^제조사$/), n: col(/^제품명$/), sp: col(/^규격$/), q: col(/^수량$/), p: col(/^단가$/), e: col(/^유효기한|^유효기간/) };
+    if (ci.n < 0 || ci.q < 0) return null;
+    const sup = supOf(rows, fname) || '거래처';
+    const out = []; let last = '';
+    for (let r = hi + 1; r < rows.length; r++) {
+      const c = rows[r]; const d = dateOf(c[ci.d]); if (d) last = d;
+      const nm = clean(c[ci.n]); const q = num(c[ci.q]); const p = num(c[ci.p]);
+      if (!nm || !last || !(q === q) || q === 0 || /합계|소계|월계|누계|카드|수금|이월|잔액/.test(nm)) continue;
+      const s = spec(ci.sp >= 0 ? c[ci.sp] : '');
+      const ex = ci.e >= 0 ? (dateOf(c[ci.e]) || '') : '';
+      out.push({ sup, d: last, name: nm, dose: s.dose, pack: s.pack, q, p: p === p ? p : null, ex: ex ? ex.slice(2, 7).replace('-', '.') : '', mk: ci.mk >= 0 ? String(c[ci.mk] || '').trim() : '' });
+    }
+    return out;
+  };
+  const read = (f) => new Promise((res) => {
+    const rd = new FileReader();
+    const text = (t) => res(String(t).split(/\r?\n/).map((l) => l.split(l.indexOf('\t') >= 0 ? '\t' : ',')));
+    if (/\.xlsx?$/i.test(f.name)) {
+      const go = () => { rd.onload = () => { try { const wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }); const ws = wb.Sheets[wb.SheetNames[0]]; res(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })); } catch (x) { res(null); } }; rd.readAsArrayBuffer(f); };
+      if (window.XLSX) go(); else { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = go; sc.onerror = () => res(null); document.head.appendChild(sc); }
+    } else { rd.onload = () => text(rd.result); rd.readAsText(f); }
+  });
+  // 새 원장을 합친다: 같은 거래처의 같은 기간은 새 것으로 바꾸고, 2년보다 오래된 줄은 버린다.
+  const merge = (old, rows) => {
+    const L = old && old.drugs ? JSON.parse(JSON.stringify(old)) : { drugs: [], sups: [], rows: [] };
+    const di = {}; L.drugs.forEach((x, i) => { di[x.k] = i; });
+    const si = (s) => { let i = L.sups.indexOf(s); if (i < 0) { L.sups.push(s); i = L.sups.length - 1; } return i; };
+    const span = {}; rows.forEach((r) => { const s = span[r.sup] = span[r.sup] || [r.d, r.d]; if (r.d < s[0]) s[0] = r.d; if (r.d > s[1]) s[1] = r.d; });
+    Object.keys(span).forEach((s) => { const i = L.sups.indexOf(s); if (i >= 0) L.rows = L.rows.filter((r) => !(r[1] === i && r[2] >= span[s][0] && r[2] <= span[s][1])); });
+    rows.forEach((r) => {
+      const k = key(r.name, r.pack); if (!(k in di)) { L.drugs.push({ k, name: r.name, dose: r.dose, pack: r.pack, mk: r.mk }); di[k] = L.drugs.length - 1; }
+      L.rows.push([di[k], si(r.sup), r.d, r.p, r.q, r.ex]);
+    });
+    const newest = L.rows.reduce((a, r) => (r[2] > a ? r[2] : a), '');
+    if (newest) { const y = +newest.slice(0, 4) - 2; const cut = y + newest.slice(4); L.rows = L.rows.filter((r) => r[2] >= cut); }
+    L.rows.sort((a, b) => (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
+    L.at = Date.now();
+    return { L, span };
+  };
+  const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+  return { parse, read, merge, key, norm, clean, spec };
+})();
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -156,10 +243,20 @@ class Component extends DCLogic {
       theme: U.get('theme') === 'light' ? 'light' : 'dark', tab: 'order', priceQ: '', priceFrom: null, draft: '', force: null, asking: null, editId: null, eDraft: '', toast: null, seq: 10, note: '',
       acIdx: 0, acOff: false,
       items: [],
-      dict: []
+      dict: [], ledger: null,
+      mx: { n: '', s: '', p: '', q: '' }
     };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
+  async importLedger(files) {
+    const all = []; let bad = 0;
+    for (const f of Array.from(files || [])) { const rows = await LG.read(f); const out = rows && LG.parse(rows, f.name); if (!out || !out.length) { bad++; continue; } all.push(...out); }
+    if (!all.length) { this.setState({ toast: { text: bad ? '파일에서 거래 내역을 읽지 못했습니다' : '넣을 거래 내역이 없습니다' } }); return; }
+    const { L, span } = LG.merge(this.state.ledger, all);
+    const ym = (d) => d.slice(2, 7).replace('-', '.');
+    const txt = Object.keys(span).map((s) => s + ' ' + ym(span[s][0]) + '–' + ym(span[s][1]) + ' ' + all.filter((r) => r.sup === s).length + '줄').join(' · ');
+    clearTimeout(this.tt); this.setState({ ledger: L, toast: { text: '거래원장을 넣었습니다 · ' + txt + (bad ? ' · 못 읽은 파일 ' + bad + '개' : '') } }); this.tt = setTimeout(() => this.setState({ toast: null }), 8000);
+  }
   renderVals() {
     const st = this.state, accent = this.props.accent ?? '#7B6CF6';
     const dark = st.theme === 'dark';
@@ -213,10 +310,35 @@ class Component extends DCLogic {
       return [{ key, ...e, n: 1, at: Date.now() }, ...dict].slice(0, 500);
     };
     this.__learn = learn;
+    // 거래원장 색인(원장이 바뀔 때만 다시 만든다)
+    const LX = (() => {
+      const L = st.ledger; if (!L || !L.drugs) return null;
+      if (this._lxAt === L.at && this._lx) return this._lx;
+      const y1 = new Date(); y1.setFullYear(y1.getFullYear() - 1); const cut = y1.toISOString().slice(0, 10);
+      const D = L.drugs.map((x, i) => ({ i, name: x.name, pack: x.pack, dose: x.dose, mk: x.mk || '', nn: LG.norm(x.name), last: null, by: {}, yq: 0, ex: '' }));
+      L.rows.forEach((r) => { const d = D[r[0]]; if (!d) return; d.by[r[1]] = r; if (!d.last || r[2] >= d.last[2]) { d.last = r; if (r[5]) d.ex = r[5]; } if (r[2] >= cut) d.yq += r[4]; });
+      this._lx = { D, sups: L.sups, n: L.rows.length }; this._lxAt = L.at; return this._lx;
+    })();
+    const won = (v) => (v == null ? '—' : Number(v).toLocaleString('ko-KR') + '원');
+    const ymd = (d) => d.slice(2).replace(/-/g, '.');
+    const mdS = (d) => (+d.slice(5, 7)) + '/' + (+d.slice(8, 10));
+    const ledFor = (item) => {
+      if (!LX) return null; const ni = LG.norm(item); const t0 = LG.norm(String(item).split(/\s+/)[0]); if (t0.length < 2) return null;
+      let c = LX.D.filter((d) => d.last && (d.nn.startsWith(t0) || ni.includes(d.nn)));
+      if (!c.length) return null;
+      const withPack = c.filter((d) => d.pack && ni.includes(LG.norm(d.pack))); if (withPack.length) c = withPack;
+      return c.sort((a, b) => (b.last[2] > a.last[2] ? 1 : -1))[0];
+    };
+    const ledText = (d) => d ? ('1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ' + won(d.last[3]) + ' (' + mdS(d.last[2]) + ')') : '';
     const dr = st.draft.trim();
     const acQ = /\d/.test(dr) ? '' : dr.toLowerCase();
-    const acAll = acQ && !st.acOff ? (st.dict || []).filter((x) => { const n = x.name.toLowerCase(); return n.startsWith(acQ) || (acQ.length >= 2 && n.includes(acQ)); })
+    let acAll = acQ && !st.acOff ? (st.dict || []).filter((x) => { const n = x.name.toLowerCase(); return n.startsWith(acQ) || (acQ.length >= 2 && n.includes(acQ)); })
       .sort((x, y) => (y.name.toLowerCase().startsWith(acQ) - x.name.toLowerCase().startsWith(acQ)) || (y.n - x.n) || (y.at - x.at)).slice(0, 6) : [];
+    if (acQ && !st.acOff && LX && acAll.length < 6) {
+      const q = LG.norm(acQ), seen = new Set(acAll.map((x) => LG.norm(x.name + x.pack)));
+      LX.D.filter((d) => d.last && (d.nn.startsWith(q) || (q.length >= 2 && d.nn.includes(q)))).sort((a, b) => (b.nn.startsWith(q) - a.nn.startsWith(q)) || (b.yq - a.yq))
+        .forEach((d) => { if (acAll.length >= 6 || seen.has(LG.norm(d.name + d.pack))) return; seen.add(LG.norm(d.name + d.pack)); acAll.push({ key: 'lg' + d.i, name: d.name, dose: '', pack: d.pack, led: true, note: (LX.sups[d.last[1]] || '') + ' ' + won(d.last[3]) }); });
+    }
     const acI = Math.min(st.acIdx, Math.max(acAll.length - 1, 0));
     const acPick = (x) => { this.setState({ draft: [x.name, x.dose, x.pack].filter(Boolean).join(' ') + ' ', acIdx: 0 }); focus('new-in'); };
     const kind = st.force || autoKind(dr);
@@ -237,7 +359,7 @@ class Component extends DCLogic {
         toast(x.kind === 'order' ? '주문함으로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
       };
       return {
-        when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check,
+        when: when(x.at), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)),
         editing, show: !editing, eDraft: st.eDraft,
         onEDraft: (e) => this.setState({ eDraft: e.target.value }),
         eKey: (e) => { if (e.key === 'Enter') { const v = this.state.eDraft.trim(); if (v) { setItem(x.id, { raw: v }); this.setState({ dict: learn(this.state.dict || [], v) }); } this.setState({ editId: null }); } else if (e.key === 'Escape') this.setState({ editId: null }); },
@@ -259,8 +381,37 @@ class Component extends DCLogic {
       return { when: when(x.doneAt), kind: x.done === 'ordered' ? '주문함' : '끝', kc: x.done === 'ordered' ? '' : 'end', item: s.item, memo: s.memo, hasMemo: !!s.memo, restore: () => setItem(x.id, { done: null, doneAt: null }) };
     });
 
+    const pq = LG.norm(st.priceQ);
+    const priceRows = [];
+    if (LX) {
+      let ds = LX.D.filter((d) => d.last);
+      ds = pq ? ds.filter((d) => d.nn.includes(pq) || LG.norm(d.mk).includes(pq)).sort((a, b) => (b.nn.startsWith(pq) - a.nn.startsWith(pq)) || (b.last[2] > a.last[2] ? 1 : -1)) : ds.sort((a, b) => (b.last[2] > a.last[2] ? 1 : -1));
+      ds.slice(0, pq ? 40 : 25).forEach((d) => {
+        const rs = Object.values(d.by).sort((a, b) => (b[2] > a[2] ? 1 : -1));
+        const ps = rs.filter((r) => r[3] != null).map((r) => r[3]); const lo = ps.length > 1 && Math.min(...ps) < Math.max(...ps) ? Math.min(...ps) : null;
+        rs.forEach((r, j) => priceRows.push({ name: j === 0 ? d.name : '', pack: j === 0 ? d.pack : '', sub: j === 0 ? ('1년 ' + d.yq + '통' + (d.ex ? ' · 유효 ' + d.ex : '')) : '', cls: j === 0 ? '' : 'cont', sup: LX.sups[r[1]] || '', price: won(r[3]), cheap: lo != null && r[3] === lo, date: ymd(r[2]), qty: String(r[4]) }));
+      });
+    }
+    const mx = st.mx || {};
+    const setMx = (k) => (e) => this.setState({ mx: { ...this.state.mx, [k]: e.target.value } });
+    const addManual = () => {
+      const m = this.state.mx || {}; const raw = String(m.n || '').trim(); const sup = String(m.s || '').trim(); const p = parseInt(String(m.p || '').replace(/[^0-9]/g, ''), 10); const q = parseInt(String(m.q || '').replace(/[^0-9]/g, ''), 10) || 1;
+      if (!raw || !sup || !p) { toast('약 이름 · 거래처 · 단가를 넣어 주세요'); return; }
+      const t = raw.split(/\s+/); const last = t[t.length - 1]; const isPack = t.length > 1 && /^\d+\s*(T|C|정|캡슐|ml|mL|g|병|V|A|앰플|매|포)$/i.test(last);
+      const sp = LG.spec(isPack ? last : ''); const name = LG.clean(isPack ? t.slice(0, -1).join(' ') : raw);
+      const L = this.state.ledger && this.state.ledger.drugs ? JSON.parse(JSON.stringify(this.state.ledger)) : { drugs: [], sups: [], rows: [] };
+      const k = LG.key(name, sp.pack); let di = L.drugs.findIndex((x) => x.k === k); if (di < 0) { L.drugs.push({ k, name, dose: sp.dose, pack: sp.pack, mk: '' }); di = L.drugs.length - 1; }
+      let si = L.sups.indexOf(sup); if (si < 0) { L.sups.push(sup); si = L.sups.length - 1; }
+      const now = new Date(); const d = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      L.rows.push([di, si, d, p, q, '']); L.at = Date.now();
+      this.setState({ ledger: L, mx: { n: '', s: sup, p: '', q: '' }, priceQ: name }); toast(name + ' · ' + sup + ' ' + won(p) + '을 넣었습니다');
+    };
+    const ledNote = LX ? (LX.sups.map((s, i) => { const rs = st.ledger.rows.filter((r) => r[1] === i); return rs.length ? s + ' ' + ymd(rs[0][2]).slice(0, 5) + '–' + ymd(rs[rs.length - 1][2]).slice(0, 5) : ''; }).filter(Boolean).join(' · ') + ' · 최근 2년만 둡니다') : '약국 거래원장 엑셀을 여러 개 한꺼번에 골라도 됩니다';
     return {
       accent, theme: st.theme,
+      priceRows, priceEmpty: priceRows.length === 0, priceEmptyText: LX ? '찾는 약이 원장에 없습니다' : '거래원장을 넣으면 여기에 나옵니다',
+      ledNote, mxN: mx.n || '', mxS: mx.s || '', mxP: mx.p || '', mxQ: mx.q || '', onMxN: setMx('n'), onMxS: setMx('s'), onMxP: setMx('p'), onMxQ: setMx('q'), addManual, mxKey: (e) => { if (e.key === 'Enter') addManual(); },
+      toastUndo: !!(st.toast && st.toast.undo),
       hasNote: !!st.note, noteText: ({ pin: '시트에 넣은 비밀번호가 이 PC의 PC 앱 비밀번호와 다릅니다', nopin: '이 PC에 저장된 PC 앱 비밀번호가 없습니다', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
       themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
       toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
@@ -279,7 +430,7 @@ class Component extends DCLogic {
         else if (e.key === 'Escape') { if (acAll.length) this.setState({ acOff: true }); else this.setState({ draft: '', force: null }); }
       },
       acShow: acAll.length > 0,
-      acList: acAll.map((x, i) => ({ name: x.name, rest: [x.dose, x.pack].filter(Boolean).join(' · '), on: i === acI ? '1' : '0', pick: () => acPick(x), drop: () => { this.setState({ dict: (this.state.dict || []).filter((y) => y.key !== x.key) }); focus('new-in'); } })),
+      acList: acAll.map((x, i) => ({ name: x.name, rest: [x.dose, x.pack, x.note].filter(Boolean).join(' · '), on: i === acI ? '1' : '0', pick: () => acPick(x), drop: () => { if (x.led) { this.setState({ acOff: true }); return; } this.setState({ dict: (this.state.dict || []).filter((y) => y.key !== x.key) }); focus('new-in'); } })),
       add, hasDraft: !!dr,
       pvKind: kind === 'watch' ? '지켜보는 중' : '이번 주 주문',
       flipKind: () => this.setState({ force: kind === 'watch' ? 'order' : 'watch' }),
@@ -293,10 +444,11 @@ class Component extends DCLogic {
 }
 const U = new URLSearchParams(location.search);
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
-const store = DC.store({ api: WORK_API, key: 'order', keys: ['items', 'seq', 'dict'], onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+const store = DC.store({ api: WORK_API, key: 'order', keys: ['items', 'seq', 'dict', 'ledger'], onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
 let comp = null;
 comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc }, onChange: (a, b, c) => store.changed(a, b, c) });
 store.attach(comp);
+document.addEventListener('change', (e) => { if (e.target && e.target.id === 'ledFile' && comp) { comp.importLedger(e.target.files); e.target.value = ''; } });
 </script>
 </body>
 </html>
