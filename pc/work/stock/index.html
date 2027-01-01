@@ -194,6 +194,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </style>
 <script src="../dc.js"></script>
 <script src="../api.js"></script>
+<script src="../xls.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -309,13 +310,7 @@ const saleAgg = (rows) => {
   }
   return { out, miss };
 };
-const readSaleFile = (f) => new Promise((res) => {
-  const rd = new FileReader();
-  if (/\.xlsx?$/i.test(f.name)) {
-    const go = () => { rd.onload = () => { try { const wb = XLSX.read(new Uint8Array(rd.result), { type: 'array' }); res(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false })); } catch (x) { res(null); } }; rd.readAsArrayBuffer(f); };
-    if (window.XLSX) go(); else { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = go; sc.onerror = () => res(null); document.head.appendChild(sc); }
-  } else { rd.onload = () => res(String(rd.result).split(/\r?\n/).map((l) => l.split(l.indexOf('\t') >= 0 ? '\t' : ','))); rd.readAsText(f); }
-});
+const readSaleFile = (f) => XREAD(f);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -362,8 +357,8 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.tt); }
   async importSales(files) {
     const all = [], miss = {}; let bad = 0;
-    for (const f of Array.from(files || [])) { const rows = await readSaleFile(f); const a = rows && saleAgg(rows); if (!a) { bad++; continue; } all.push(...a.out); Object.keys(a.miss).forEach((k) => { miss[k] = (miss[k] || 0) + a.miss[k]; }); }
-    if (!all.length) { this.setState({ toast: { text: bad ? '파일에서 내역을 읽지 못했습니다' : '넣을 내역이 없습니다' } }); return; }
+    for (const f of Array.from(files || [])) { const rr = await readSaleFile(f); const rows = rr.rows; const a = rows && saleAgg(rows); if (!a) { bad++; this._why = f.name.replace(/\.[^.]+$/, '') + ': ' + XWHY(rr.why, rows); continue; } all.push(...a.out); Object.keys(a.miss).forEach((k) => { miss[k] = (miss[k] || 0) + a.miss[k]; }); }
+    if (!all.length) { this.setState({ toast: { text: bad ? '읽지 못했습니다 · ' + (this._why || '') : '넣을 내역이 없습니다' } }); return; }
     const yc = {}; all.forEach((r) => { yc[r.y] = (yc[r.y] || 0) + 1; }); const y = +Object.keys(yc).sort((a, b) => yc[b] - yc[a])[0];
     const old = (this.state.base && this.state.base.y === y) ? this.state.base.d : {}; const d = {};
     all.filter((r) => r.y === y).forEach((r) => { d[r.pid] = d[r.pid] || {}; d[r.pid][r.i] = d[r.pid][r.i] || Array(12).fill(0); d[r.pid][r.i][r.m] += r.q; });
