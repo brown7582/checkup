@@ -464,7 +464,7 @@ header{border-top:0!important}
  <label class="t">색 <span class="mute">(이 PC)</span></label><div class="lc3" id="chth"><button data-v="w">흰색</button><button data-v="g">연회색</button><button data-v="d">어두운색</button></div>
  <label class="ck"><input type="checkbox" id="chhp"> 이 PC에 채팅 도우미가 있음 (PC 앱은 소리·알림을 끕니다)</label>
  <p id="chsm"></p><div class="row"><button class="btn o" id="chsx">닫기</button><button class="btn" id="chsk">저장</button></div></div></div>
-<script src="work/api.js?v=20270101d"></script>
+<script src="work/api.js?v=20270101e"></script>
 <script>
 const CK="https://script.google.com/macros/s/AKfycby_C8YTZF-N-Mc8AD3B5-xKa1vgj-0pngxSmuydqSl9AH6tOTtytHWU6OWZz9trBTM5/exec";
 const MJ="https://script.google.com/macros/s/AKfycbzTE9RKlPi2Ttftzr4fKg31DllJn7FbDfG8RDhOhYUAwxF9ksjxSdRD9TK82z1RDVJa/exec";
@@ -866,7 +866,7 @@ $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)re
  if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
 let toolCur=null;
 /* 도구 화면 판 번호: 도구 페이지를 고치면 올려서, 예전 도구 화면이 남아 보이지 않게 함 */
-const TOOLV="20270101d";
+const TOOLV="20270101e";
 function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)+(x.u.includes("/checkup/pc/work/")?"&v="+TOOLV:"")}
 function toolOpen(x){toolCur=x;$("tlprev").hidden=true;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
 function toolClose(){if(!toolCur)return;toolCur=null;$("tlprev").hidden=true;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
