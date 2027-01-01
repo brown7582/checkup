@@ -264,7 +264,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{hasLogFor}}" hint-placeholder-val="{{ false }}"><div style="margin: -.1em 0 .6em"><button class="chip" onClick="{{clearLog}}">{{logForName}} <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button></div></sc-if>
 <sc-for list="{{hist}}" as="h" hint-placeholder-count="4"><div class="hr"><span class="d">{{h.when}}</span><span class="k {{h.kc}}">{{h.kind}}</span><span class="t">{{h.text}}</span><span><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button class="sec" onClick="{{h.undo}}">되돌리기</button></sc-if></span></div></sc-for>
 <sc-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">기록이 없습니다</div></sc-if>
-<div class="sale"><label class="salel" for="saleFile">차트 판매 내역 넣기</label><input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{saleNote}}</span></div>
+<div class="sale"><label class="salel" for="saleFile">과거 내역 넣기</label><input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{saleNote}}</span></div>
 </div></sc-if>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></sc-if></div></sc-if>
@@ -275,7 +275,11 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 const SALE_MAP = (name) => {
   const n = String(name || '').replace(/\[Home\]/gi, '').trim(), has = (k) => n.indexOf(k) >= 0;
   const pick = (pid, keys) => { for (let i = 0; i < keys.length; i++) if (keys[i].test(n)) return [pid, i]; return null; };
+  if (/관납/.test(n)) return 'skip';
   if (/RCCP|RCPCh|퓨어박스/i.test(n)) return ['c1', 0];
+  if (/rabies|광견병|rabisin/i.test(n)) return ['v5', 0];
+  if (/오랄\s*KC|oral/i.test(n)) return ['v3', 0];
+  if (/kennel|켄넬|기관지염/i.test(n)) return ['v3b', 0];
   if (/DHPP/i.test(n)) return ['v1', 0];
   if (/corona|corono|코로나/i.test(n)) return ['v2', 0];
   if (/caniflu|케니플루|influenza|인플루엔자/i.test(n)) return ['v4', 0];
@@ -300,7 +304,7 @@ const saleAgg = (rows) => {
   for (let r = hi + 1; r < rows.length; r++) {
     const c = rows[r]; const d = String(c[ci.d] || ''); const mm = d.match(/(20\d\d)[.\-/]\s*(\d{1,2})/); if (!mm) continue;
     const q = parseInt(c[ci.q], 10) || 0; if (!q) continue;
-    const hit = SALE_MAP(c[ci.n]); if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q; continue; }
+    const hit = SALE_MAP(c[ci.n]); if (hit === 'skip') continue; if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q; continue; }
     out.push({ y: +mm[1], m: +mm[2] - 1, pid: hit[0], i: hit[1], q });
   }
   return { out, miss };
@@ -335,7 +339,8 @@ class Component extends DCLogic {
       prods: [
         P('v1', 'vac', 'DHPPi', '', S(V), Z(1), null),
         P('v2', 'vac', 'CCV', '', S(V), Z(1), null),
-        P('v3', 'vac', 'Kennel cough', '', S(V), Z(1), null),
+        P('v3', 'vac', 'Kennel cough', '리콤비텍 오랄KC', S(V), Z(1), null),
+        P('v3b', 'vac', 'Kennel cough', '기관지염백신 (주사)', S(V), Z(1), null),
         P('v4', 'vac', 'Canine influenza', '', S(V), Z(1), null),
         P('v5', 'vac', 'Rabies', 'Rabisin', S(V), Z(1), null),
         P('v6', 'vac', 'Rabies', '디펜서', S(V), Z(1), null),
@@ -358,7 +363,7 @@ class Component extends DCLogic {
   async importSales(files) {
     const all = [], miss = {}; let bad = 0;
     for (const f of Array.from(files || [])) { const rows = await readSaleFile(f); const a = rows && saleAgg(rows); if (!a) { bad++; continue; } all.push(...a.out); Object.keys(a.miss).forEach((k) => { miss[k] = (miss[k] || 0) + a.miss[k]; }); }
-    if (!all.length) { this.setState({ toast: { text: bad ? '파일에서 판매 내역을 읽지 못했습니다' : '넣을 판매 내역이 없습니다' } }); return; }
+    if (!all.length) { this.setState({ toast: { text: bad ? '파일에서 내역을 읽지 못했습니다' : '넣을 내역이 없습니다' } }); return; }
     const yc = {}; all.forEach((r) => { yc[r.y] = (yc[r.y] || 0) + 1; }); const y = +Object.keys(yc).sort((a, b) => yc[b] - yc[a])[0];
     const old = (this.state.base && this.state.base.y === y) ? this.state.base.d : {}; const d = {};
     all.filter((r) => r.y === y).forEach((r) => { d[r.pid] = d[r.pid] || {}; d[r.pid][r.i] = d[r.pid][r.i] || Array(12).fill(0); d[r.pid][r.i][r.m] += r.q; });
@@ -369,7 +374,7 @@ class Component extends DCLogic {
       keys.forEach((i) => { const arr = (cur[i] || Array(12).fill(0)).slice(); for (let m = a0; m <= a1; m++) arr[m] = (d[pid][i] || [])[m] || 0; cur[i] = arr; }); merged[pid] = cur; });
     let nRow = 0; Object.values(merged).forEach((o) => Object.values(o).forEach((arr) => arr.forEach((q) => { nRow += q; })));
     const nm = Object.keys(miss).length;
-    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow }, toast: { text: y + '년 판매 ' + yr.length + '줄을 넣었습니다' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') }, saleMiss: Object.keys(miss).slice(0, 8).join(', ') });
+    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow }, toast: { text: y + '년 내역 ' + yr.length + '줄을 넣었습니다' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') }, saleMiss: Object.keys(miss).slice(0, 8).join(', ') });
   }
   renderVals() {
     const st = this.state, accent = this.props.accent ?? '#7B6CF6', WHO = this.props.who || '접수실';
@@ -756,7 +761,7 @@ class Component extends DCLogic {
       t1: st.tab === 'stock' ? '1' : '0', t2: st.tab === 'exp' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0',
       goStock: () => this.setState({ tab: 'stock' }), goExp: () => this.setState({ tab: 'exp' }), goHist: () => this.setState({ tab: 'hist', logFor: null }),
       nHist: st.hist.length,
-      saleNote: st.base ? (st.base.y + '년 판매 합계 ' + (st.base.n || 0) + '개 · 제품별 달 합계만 저장' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : '')) : '엑셀을 여러 개 한꺼번에 골라도 됩니다 · 환자 정보는 저장하지 않습니다',
+      saleNote: st.base ? (st.base.y + '년 합계 ' + (st.base.n || 0) + '개 · 제품별 달 합계만 저장' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : '')) : '엑셀을 여러 개 한꺼번에 골라도 됩니다 · 환자 정보는 저장하지 않습니다',
       isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
       hasGrp: !!grp, grpName: grp ? grp.title : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
       groups, stockEmpty: groups.length === 0,
@@ -772,7 +777,7 @@ class Component extends DCLogic {
 const U = new URLSearchParams(location.search);
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
 let who = '접수실'; try { who = localStorage.getItem('chat_loc') || '접수실'; } catch (e) { }
-const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use', 'base'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use', 'base'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods && !d.prods.some((p) => p.id === 'v3b')) { const i = d.prods.findIndex((p) => p.id === 'v3'); if (i >= 0) { const v3 = d.prods[i]; const add = { ...JSON.parse(JSON.stringify(v3)), id: 'v3b', name: '기관지염백신 (주사)', lots: { 0: [{ n: 0, exp: null }] } }; const np = d.prods.slice(); np[i] = v3.name ? v3 : { ...v3, name: '리콤비텍 오랄KC' }; np.splice(i + 1, 0, add); d = { ...d, prods: np }; } } if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
 let comp = null;
 comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc, who }, onChange: (a, b, c) => store.changed(a, b, c) });
 document.addEventListener('change', (e) => { if (e.target && e.target.id === 'saleFile' && comp) { comp.importSales(e.target.files); e.target.value = ''; } });
