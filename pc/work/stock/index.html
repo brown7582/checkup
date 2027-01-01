@@ -143,6 +143,8 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .fi.e::placeholder{color:color-mix(in srgb,var(--mute) 70%,transparent)}
 .fi:disabled{opacity:.25;border-color:transparent}
 .dup{font-size:.7em;color:var(--warn);white-space:nowrap}
+.use{display:block;font-size:.7em;color:var(--mute);white-space:nowrap;margin-top:.15em}
+.tu{font-size:.92em;color:var(--mute);margin-top:.25em;padding-top:.3em;border-top:1px solid var(--line)}
 .yr{display:none;gap:.5em;font-size:.74em;color:var(--faint)}
 .yr button[data-on="1"]{color:var(--acc);font-weight:700}
 @media (max-width: 640px), (pointer: coarse){.yr{display:flex}}
@@ -218,7 +220,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <div class="sr grid6 {{p.gridCls}} {{p.cls}}" data-pid="{{p.pid}}">
 <span class="c1">{{p.cat}}<sc-if value="{{p.canAdd}}" hint-placeholder-val="{{ false }}"><button class="plusb" aria-label="이 분류에 제품 더하기" title="제품 더하기" onClick="{{p.addProd}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if></span>
 <span class="c2"><sc-if value="{{p.naming}}" hint-placeholder-val="{{ false }}"><input id="{{p.nameId}}" class="nin" aria-label="제품 이름" placeholder="{{p.namePh}}" value="{{p.nameDraft}}" onChange="{{p.onName}}" onKeyDown="{{p.nameKey}}"></sc-if><sc-if value="{{p.showName}}" hint-placeholder-val="{{ true }}"><span class="nmw"><button class="nm" title="주문 수량 넣기" onClick="{{p.openOrd}}">{{p.name}}</button><button class="ed" aria-label="이름 바꾸기" title="이름 바꾸기" onClick="{{p.rename}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button></span></sc-if></span>
-<span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.szEdit}}" hint-placeholder-val="{{ false }}"><input id="{{c.szId}}" class="nin szi" aria-label="사이즈 이름" value="{{c.szDraft}}" onChange="{{c.onSz}}" onKeyDown="{{c.szKey}}"></sc-if><sc-if value="{{c.szShow}}" hint-placeholder-val="{{ true }}"><button class="szb {{c.col}}" data-on="{{c.szOn}}" title="{{c.szTip}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
+<span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.szEdit}}" hint-placeholder-val="{{ false }}"><input id="{{c.szId}}" class="nin szi" aria-label="사이즈 이름" value="{{c.szDraft}}" onChange="{{c.onSz}}" onKeyDown="{{c.szKey}}"></sc-if><sc-if value="{{c.szShow}}" hint-placeholder-val="{{ true }}"><button class="szb {{c.col}}" data-on="{{c.szOn}}" title="{{c.szTip}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for><sc-if value="{{c.useT}}" hint-placeholder-val="{{ false }}"><span class="tu">{{c.useT}}</span></sc-if></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
 <span class="c4 {{p.expCls}}">{{p.near}}<sc-if value="{{p.hasMore}}" hint-placeholder-val="{{ false }}"><small> 외 {{p.more}}</small></sc-if></span>
 <button class="c5" title="주문 기록 보기" onClick="{{p.showLog}}">{{p.last}}</button>
 <span class="c6"><sc-if value="{{p.named}}" hint-placeholder-val="{{ true }}"><sc-if value="{{p.hasNod}}" hint-placeholder-val="{{ false }}"><button class="act nod" title="유효기간 넣기" onClick="{{p.openDate}}">날짜</button></sc-if><button class="act" onClick="{{p.openIn}}">입고</button></sc-if></span>
@@ -232,7 +234,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 
 <sc-if value="{{p.ordOpen}}" hint-placeholder-val="{{ false }}"><div class="sub grid6 {{p.gridCls}}" data-pid="{{p.pid}}">
 <span></span><span class="lbl">주문 수량</span>
-<span class="bxs"><sc-for list="{{p.ordBoxes}}" as="b" hint-placeholder-count="3"><span class="bx"><input id="{{b.id}}" class="fi" aria-label="{{b.aria}}" placeholder="0" value="{{b.v}}" onChange="{{b.on}}" onKeyDown="{{b.key}}"><sc-if value="{{b.hasDup}}" hint-placeholder-val="{{ false }}"><span class="dup">{{b.dup}}</span></sc-if></span></sc-for></span>
+<span class="bxs"><sc-for list="{{p.ordBoxes}}" as="b" hint-placeholder-count="3"><span class="bx"><input id="{{b.id}}" class="fi" aria-label="{{b.aria}}" placeholder="0" value="{{b.v}}" onChange="{{b.on}}" onKeyDown="{{b.key}}"><sc-if value="{{b.hasDup}}" hint-placeholder-val="{{ false }}"><span class="dup">{{b.dup}}</span></sc-if><sc-if value="{{b.useT}}" hint-placeholder-val="{{ false }}"><span class="use">{{b.useT}}</span></sc-if></span></sc-for></span>
 <span class="sacts"><button class="pri" onClick="{{p.sendOrdReq}}">주문 요청</button><button class="sec" style="color: var(--fe); font-weight: 650" onClick="{{p.sendOrdPlan}}">직접 주문</button><button class="sec" onClick="{{p.staffOrdered}}">주문했습니다</button><button class="sec" onClick="{{p.closeOrd}}">닫기</button></span>
 </div></sc-if>
 </sc-for>
@@ -301,7 +303,7 @@ class Component extends DCLogic {
         P('k2', 'cp', '', '애드보킷 캣', S([['~4kg', '4kg 미만'], ['4–8', '4–8kg']]), Z(2), null, { alias: 'advocate cat' }),
         P('i1', 'ip', '', '드론탈 플러스', S(V), Z(1), null, { unit: '정', alias: 'drontal plus' })
       ],
-      hist: []
+      hist: [], use: {}
     };
   }
   componentWillUnmount() { clearTimeout(this.tt); }
@@ -387,7 +389,7 @@ class Component extends DCLogic {
       }
       const fe = later ? null : firstExp(p);
       const lots = { ...p.lots }; const parts = []; const ord = { ...(s2.onOrder[p.id] || {}) };
-      let bad = false, anyLater = false;
+      let bad = false, anyLater = false, useNew = s2.use;
       p.sizes.forEach((s, i) => {
         const n = parseInt(s2.inQ[i], 10) || 0; if (!n) return;
         let ex = later ? null : parseExp(s2.inE[i]);
@@ -396,12 +398,13 @@ class Component extends DCLogic {
         const arr = (lots[i] || []).map((l) => ({ ...l })).filter((l) => l.n > 0);
         const same = ex && arr.find((l) => l.exp === ex);
         if (same) same.n += n; else arr.push(ex ? { n, exp: ex } : { n, exp: null, inAt: Date.now() });
+        const bef = (p.lots[i] || []).reduce((a, l) => a + l.n, 0); useNew = usePush(useNew, p.id, i, bef, bef + n, n);
         lots[i] = arr; delete ord[i];
         parts.push((s.label ? s.label + ' ' : '') + n + (ex ? ' ' + ex : '')); if (!ex) anyLater = true;
       });
       if (bad || !parts.length) return;
       const reqs2 = s2.reqs.map((r) => { if ((r.status !== 'req' && r.status !== 'plan') || !r.pids.includes(p.id)) return r; const pids = r.pids.filter((x) => x !== p.id); return pids.length ? { ...r, pids } : null; }).filter(Boolean);
-      this.setState({ prods: s2.prods.map((x) => (x.id === p.id ? { ...x, lots } : x)), onOrder: { ...s2.onOrder, [p.id]: ord }, reqs: reqs2, inOpen: null, hist: pushHist({ kind: 'in', text: (p.name || p.cat) + ' · ' + parts.join(' · ') + (anyLater ? ' · 날짜 나중에' : ''), pids: [p.id] }) });
+      this.setState({ prods: s2.prods.map((x) => (x.id === p.id ? { ...x, lots } : x)), onOrder: { ...s2.onOrder, [p.id]: ord }, reqs: reqs2, use: useNew, inOpen: null, hist: pushHist({ kind: 'in', text: (p.name || p.cat) + ' · ' + parts.join(' · ') + (anyLater ? ' · 날짜 나중에' : ''), pids: [p.id] }) });
       toast(anyLater ? '수량만 넣었습니다 · 날짜는 나중에 넣을 수 있습니다' : '입고를 넣었습니다');
     };
     const setE = (i, v, raw, man) => this.setState({ inE: { ...this.state.inE, [i]: v }, inRaw: { ...this.state.inRaw, [i]: raw }, inMan: { ...this.state.inMan, [i]: man } });
@@ -455,6 +458,27 @@ class Component extends DCLogic {
     const ordKey = (p, i) => (ev) => { const k = ev.key; if (k === 'Enter') { ev.preventDefault(); sendOrdReq(p); } else if (k === 'Escape') this.setState({ ordOpen: null }); else if (k === 'ArrowRight' && i + 1 < p.sizes.length) { ev.preventDefault(); focus('ord-' + p.id + '-' + (i + 1)); } else if (k === 'ArrowLeft' && i > 0) { ev.preventDefault(); focus('ord-' + p.id + '-' + (i - 1)); } };
     const openOrd = (p, i) => { this.setState({ ordOpen: p.id, ordFocus: i, ordQ: {}, inOpen: null, grpSel: null }); focus('ord-' + p.id + '-' + (i || 0)); };
 
+    // 사용량 기록: 사이즈마다 {at, tot(그 뒤 개수), inn(들어온 개수)}. 처음 기록 전 개수도 한 점으로 남긴다. 400일만 둔다.
+    const usePush = (use, pid, i, before, after, inn) => {
+      const u = { ...(use || {}) }, byP = { ...(u[pid] || {}) }, now = Date.now();
+      let arr = (byP[i] || []).filter((x) => now - x.at < 400 * 864e5);
+      if (!arr.length) arr = [{ at: now - 1, tot: before, inn: 0 }];
+      arr = [...arr, { at: now, tot: after, inn: inn || 0 }];
+      byP[i] = arr; u[pid] = byP; return u;
+    };
+    const useOf = (pid, i) => {
+      const arr = ((st.use || {})[pid] || {})[i] || []; if (arr.length < 2) return null;
+      const now = Date.now(), yr = arr.filter((x) => now - x.at < 365 * 864e5);
+      const yIn = yr.reduce((a, x) => a + (x.inn || 0), 0);
+      const first = yr[0] || arr[0], later = arr.filter((x) => x.at > first.at);
+      const curTot = arr[arr.length - 1].tot;
+      const used = first.tot + later.reduce((a, x) => a + (x.inn || 0), 0) - curTot;
+      const days = Math.max(1, Math.round((now - first.at) / 864e5));
+      const span = days >= 60 ? Math.round(days / 30) + '개월' : days + '일';
+      const per = days >= 14 && used >= 0 ? (() => { const m = used / days * 30; return m < 1 ? '한 달 1개 미만' : '한 달 약 ' + Math.round(m) + '개'; })() : '';
+      const full = days >= 330;
+      return { text: [full ? '' : '기록 ' + span, per, '1년 입고 ' + yIn].filter(Boolean).join(' · ') };
+    };
     // 센 개수
     const setCount = (p, i, v) => {
       const n = Math.max(0, parseInt(v, 10) || 0);
@@ -463,7 +487,7 @@ class Component extends DCLogic {
       if (n < cur) { let cut = cur - n; for (const l of arr) { const k = Math.min(l.n, cut); l.n -= k; cut -= k; } }
       else if (n > cur) { if (arr.length) arr[arr.length - 1].n += n - cur; else arr.push({ n, exp: null }); }
       const kept = arr.filter((l) => l.n > 0);
-      this.setState({ cellEdit: null, prods: this.state.prods.map((x) => (x.id === p.id ? { ...x, lots: { ...x.lots, [i]: kept.length ? kept : [{ n: 0, exp: null }] } } : x)) });
+      this.setState({ cellEdit: null, use: n !== cur ? usePush(this.state.use, p.id, i, cur, n, 0) : this.state.use, prods: this.state.prods.map((x) => (x.id === p.id ? { ...x, lots: { ...x.lots, [i]: kept.length ? kept : [{ n: 0, exp: null }] } } : x)) });
     };
 
     // 재고 목록
@@ -513,7 +537,7 @@ class Component extends DCLogic {
               cls: (n === 0 ? 'z' : low ? 'low' : '') + (hasNod ? ' nod' : (ls.length >= 2 && dated.length ? ' multi' : '')),
               aria: (s.label ? s.label + ' ' : '') + n + unit(p) + ', 눌러서 센 개수로 바꾸기',
               hasOrd: !!oo, ordN: oo && oo.n ? oo.n : '', ordTip: oo ? md(oo.at) + ' ' + oo.by : '',
-              hasTip: dated.length > 0 || hasNod, hasHead: !!(s.label || s.kg),
+              useT: (useOf(p.id, i) || {}).text || '', hasTip: dated.length > 0 || hasNod || !!useOf(p.id, i), hasHead: !!(s.label || s.kg),
               tipHead: [s.label, s.k && s.k !== s.label ? s.k : '', s.kg].filter(Boolean).join(' · '),
               lots: ls.map((l) => ({ exp: l.exp || '날짜 미입력', n: l.n + unit(p), cls: !l.exp ? 'none' : near3(l.exp) ? 'warn' : '' })),
               minMode: st.minMode, min: mv === null ? '' : String(mv),
@@ -548,7 +572,7 @@ class Component extends DCLogic {
           openInExp: () => this.setState({ inExpOpen: true }),
           saveIn: () => saveIn(p, false), saveLater: () => saveIn(p, true),
           ordOpen: ordHere,
-          ordBoxes: p.sizes.map((s, i) => { const oo = ordFor(p.id, i); return { id: 'ord-' + p.id + '-' + i, aria: (s.label || p.name) + ' 주문 수량', v: st.ordQ[i] || '', on: (ev) => this.setState({ ordQ: { ...this.state.ordQ, [i]: ev.target.value.replace(/[^0-9]/g, '') } }), key: ordKey(p, i), hasDup: !!oo, dup: oo ? md(oo.at) + ' ' + (oo.n ? oo.n + unit(p) + ' ' : '') + '주문 중' : '' }; }),
+          ordBoxes: p.sizes.map((s, i) => { const oo = ordFor(p.id, i); return { id: 'ord-' + p.id + '-' + i, aria: (s.label || p.name) + ' 주문 수량', v: st.ordQ[i] || '', on: (ev) => this.setState({ ordQ: { ...this.state.ordQ, [i]: ev.target.value.replace(/[^0-9]/g, '') } }), key: ordKey(p, i), useT: (useOf(p.id, i) || {}).text || '', hasDup: !!oo, dup: oo ? md(oo.at) + ' ' + (oo.n ? oo.n + unit(p) + ' ' : '') + '주문 중' : '' }; }),
           sendOrdReq: () => sendOrd(p, 'req'), sendOrdPlan: () => sendOrd(p, 'plan'), staffOrdered: () => staffOrdered(p), closeOrd: () => this.setState({ ordOpen: null })
         };
       });
@@ -669,7 +693,7 @@ class Component extends DCLogic {
 const U = new URLSearchParams(location.search);
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
 let who = '접수실'; try { who = localStorage.getItem('chat_loc') || '접수실'; } catch (e) { }
-const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
 let comp = null;
 comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc, who }, onChange: (a, b, c) => store.changed(a, b, c) });
 comp.__ev = (ev) => store.event(comp, ev);
