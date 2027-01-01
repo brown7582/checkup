@@ -337,10 +337,38 @@ body.dark #dlg input,body.dark #deld input,body.dark #chset input,body.dark #chs
 #tlvn{font-size:16px;font-weight:750;color:var(--ink)}
 #tlvo{margin-left:auto;color:var(--tct,var(--tc));font-size:13px;font-weight:650;text-decoration:none}
 #tlf{width:100%;height:calc(100vh - 170px);min-height:480px;border:0;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ───── 다섯 탭 (1/1 원장): 문진표 · 건강검진(링크 만들기·받은 안내문·구성과 비용) · 안내문 · 진료 · 업무. 진료실도 건강검진 링크를 만든다 ───── */
+body[data-tab] #mjcard{grid-area:mj}body[data-tab] #apcard{grid-area:ap}body[data-tab] #ckcard{grid-area:ck}body[data-tab] #lkcard{grid-area:lk}body[data-tab] #sdcard{grid-area:sd}
+body[data-tab="mj"] main>section:not(#mjcard){display:none}
+body[data-tab="ck"] main>section:not(#lkcard):not(#apcard):not(#ckcard){display:none}
+body[data-tab="sd"] main>section:not(#sdcard){display:none}
+body.room[data-tab="ck"] #lkcard{display:block}
+body[data-tab="mj"] main{grid-template-columns:1fr;grid-template-areas:"mj";max-width:980px}
+body[data-tab="sd"] main{grid-template-columns:1fr;grid-template-areas:"sd";max-width:980px}
+body[data-tab="ck"] main{grid-template-columns:1fr;grid-template-areas:"lk" "ap" "ck";grid-template-rows:none}
+@media(min-width:860px){body[data-tab="mj"] main{grid-template-columns:1fr;grid-template-areas:"mj"}body[data-tab="ck"] main{grid-template-columns:1fr 1.15fr;grid-template-areas:"lk ck" "ap ck";grid-template-rows:auto 1fr}}
+/* 빨간 점 옆 설명은 마우스를 올릴 때만 */
+.dotk{cursor:default;padding:2px 0 2px 10px}.dotk .dt{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width .25s ease,opacity .2s}.dotk:hover .dt{max-width:14em;opacity:1}
+/* 보호자에게 가는 문자만 말풍선, 그 밖은 우리용 작은 회색 한 줄 */
+.bub{display:inline-block;max-width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 13px;border-radius:16px 16px 16px 5px;background:#E9ECEF;color:var(--ink);font-family:inherit;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-all;cursor:pointer;text-align:left}
+body.dark .bub{background:rgba(255,255,255,.09)}
+#res,#sdr{background:transparent!important;padding:0!important;border-radius:0!important}
+#res #msg.bub{display:inline-block;overflow:visible;white-space:pre-wrap;text-overflow:clip;margin:0 0 8px;font-size:14px;color:var(--ink);user-select:text}#res #msg.bub:empty{display:none}
+#res .rl,#sdr .rl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#res .ok,#sdr .rl p{flex:1;min-width:12em;margin:0;color:var(--mute);font-weight:500;font-size:12.5px}
+#sdr pre.bub{margin:0 0 8px}
+.lms{color:#D93025;font-weight:700}
+#res #again.cpb,#sdr #sdc.cpb{border:0;background:var(--brand);color:#fff;border-radius:8px;padding:6px 16px;font-weight:700;font-size:13px;cursor:pointer}
+body.dark #res #again.cpb,body.dark #sdr #sdc.cpb{background:var(--tc,#5EB1FF);color:#0B1220}
+.cpok{background:#1E9E57!important;border-color:#1E9E57!important;color:#fff!important;animation:cpPop .35s ease}
+.cpno{background:#D93025!important;border-color:#D93025!important;color:#fff!important}
+@keyframes cpPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.cpok{animation:none}.dotk .dt{transition:none}}
 </style>
 </head>
 <body>
-<header><b id="hdt"><i>접수실</i><small>브라운동물병원</small></b><nav id="tabs" role="tablist" aria-label="화면" hidden><button data-t="mj" role="tab">문진표<span class="cnt" id="tcnt" hidden></span><span class="sparks" id="tsp" aria-hidden="true"></span></button><button data-t="lk" role="tab">링크 관리</button><button data-t="jin" role="tab">진료</button><button data-t="up" role="tab">업무</button></nav><button class="hbt" id="thb" type="button" title="밝게·어둡게" aria-label="밝게·어둡게"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="thi" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span id="cpw"><button class="hbt" id="cpb" type="button" title="색 고르기" aria-label="색 고르기" aria-expanded="false" hidden><span id="cpd"></span></button><span id="cpop" role="group" aria-label="색" hidden></span></span><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="tbtn">알림 시험</button><button id="rbtn">진료실로 바꾸기</button></header>
+<header><b id="hdt"><i>접수실</i><small>브라운동물병원</small></b><nav id="tabs" role="tablist" aria-label="화면" hidden><button data-t="mj" role="tab">문진표<span class="cnt" id="tcnt" hidden></span><span class="sparks" id="tsp" aria-hidden="true"></span></button><button data-t="ck" role="tab">건강검진<span class="cnt" id="tcnt2" hidden></span><span class="sparks" aria-hidden="true"></span></button><button data-t="sd" role="tab">안내문</button><button data-t="jin" role="tab">진료</button><button data-t="up" role="tab">업무</button></nav><button class="hbt" id="thb" type="button" title="밝게·어둡게" aria-label="밝게·어둡게"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="thi" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><span id="cpw"><button class="hbt" id="cpb" type="button" title="색 고르기" aria-label="색 고르기" aria-expanded="false" hidden><span id="cpd"></span></button><span id="cpop" role="group" aria-label="색" hidden></span></span><span id="st">연결 확인 중</span><button id="nbtn" hidden>알림 켜기</button><button id="tbtn">알림 시험</button><button id="rbtn">진료실로 바꾸기</button></header>
 <div id="pinv" class="card" hidden>
  <h2>병원 비밀번호</h2>
  <p class="mute" style="margin:0 0 10px">처음 한 번만 넣으면 이 컴퓨터에 기억됩니다.</p>
@@ -366,23 +394,23 @@ body.dark #dlg input,body.dark #deld input,body.dark #chset input,body.dark #chs
  <section class="card" id="lkcard">
   <h2>건강검진 안내 링크 <span class="mute">· 14일 · 기기 3대</span></h2>
   <div class="row"><button class="btn" data-kind="full">상세 링크 만들기</button><button class="btn o" data-kind="quick">간단 링크 만들기</button></div>
-  <div id="res"><div class="rl"><span class="ok" id="okm"></span><button id="again">다시 복사</button></div><div id="msg"></div></div>
+  <div id="res"><div id="msg" class="bub" title="누르면 복사"></div><div class="rl"><span class="ok" id="okm"></span><button id="again" class="cpb">복사</button></div></div>
   <details id="lkd"><summary>최근 만든 링크 보기</summary><ul id="links"><li class="mute">불러오는 중</li></ul></details>
  </section>
  <section class="card" id="sdcard">
   <h2>SMS 안내문 링크 <span class="mute">· 누르면 문자 문구가 복사됩니다</span></h2>
-  <input type="text" id="sdq" placeholder="안내문 찾기 (링웜, 중성화, 약)" autocomplete="off" spellcheck="false" aria-label="안내문 찾기">
+  <input type="text" id="sdq" placeholder="안내문 찾기" autocomplete="off" spellcheck="false" aria-label="안내문 찾기">
   <div id="sdt"></div>
   <div id="sdl"><span class="mute">불러오는 중</span></div>
-  <div id="sdr" hidden><pre id="sdm"></pre><p id="sdo"></p><button class="sb" id="sdc">다시 복사</button><button class="sb" id="sdv">화면 보기</button></div>
+  <div id="sdr" hidden><pre id="sdm" class="bub" title="누르면 복사"></pre><div class="rl"><p id="sdo"></p><button class="sb cpb" id="sdc">복사</button><button class="sb" id="sdv">화면 보기</button></div></div>
  </section>
  <section class="card" id="mjcard">
-  <h2>오늘 들어온 문진표<span class="dotk"><i></i><span id="mjk">복사 전</span></span></h2>
+  <h2>오늘 들어온 문진표<span class="dotk"><i></i><span class="dt" id="mjk">복사 전</span></span></h2>
   <ul id="mj"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
   <button class="more" id="mjm" hidden></button>
  </section>
  <section class="card" id="apcard">
-  <h2>받은 건강검진 안내문 <span class="mute">· 최근 14일</span><span class="dotk"><i></i>이 PC에서 열기 전</span></h2>
+  <h2>받은 건강검진 안내문 <span class="mute">· 최근 14일</span><span class="dotk"><i></i><span class="dt">이 PC에서 열기 전</span></span></h2>
   <input type="text" id="apq" placeholder="아이 이름이나 휴대폰 뒤 4자리로 찾기" autocomplete="off">
   <ul id="ap"><li class="mute" style="border:0;cursor:default">불러오는 중</li></ul>
   <button class="more" id="apm" hidden></button>
@@ -438,13 +466,15 @@ $("pin").onkeydown=e=>{if(e.key==="Enter")$("pinok").click()};
 document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=async()=>{
  const bs=document.querySelectorAll("[data-kind]");bs.forEach(x=>x.disabled=true);
  try{const r=await api(CK,{act:"new",kind:b.dataset.kind});
-  if(r.ok){const sms="브라운건강검진 링크\n"+r.url,ok=await copy(sms);lastMsg=sms;resShow(ok?r.kind+" 링크 복사됨 · "+r.until+"까지":"아래 문구를 직접 복사해 주세요",ok?r.url:sms,ok?"":"cp");loadLinks()}
+  if(r.ok){const sms="브라운건강검진 링크\n"+r.url,ok=await copy(sms);lastMsg=sms;resShow(ok?"✓ 복사됨 · "+r.kind+" 링크 · "+r.until+"까지":"복사하지 못했습니다 · 말풍선 글자를 직접 복사해 주세요",sms,ok?"":"cp");flash($("again"),ok);loadLinks()}
   else if(r.why==="pin"){LS.d("desk_pin");askPin("비밀번호가 바뀌었습니다. 다시 넣어 주세요.")}
   else resShow("링크를 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.","","no")}
  catch(e){resShow("연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.","","no")}
  bs.forEach(x=>x.disabled=false)});
 function resShow(t,m,c){const e=$("res");e.className=c||"";e.style.display="block";$("okm").textContent=t;$("msg").textContent=m}
-$("again").onclick=async()=>{if(!lastMsg)return;const t=$("okm").textContent;const ok=await copy(lastMsg);$("okm").textContent=ok?"다시 복사됨":"복사하지 못했습니다";setTimeout(()=>{if(/^(다시 복사됨|복사하지 못했습니다)$/.test($("okm").textContent))$("okm").textContent=t},1500)};
+$("again").onclick=async()=>{if(!lastMsg)return;flash($("again"),await copy(lastMsg))};$("msg").onclick=()=>{if(lastMsg&&$("res").className!=="no")$("again").click()};
+/* 복사 단추: 2초 동안 초록 "✓ 복사됨" (1/1 원장) */
+function flash(b,ok){if(!b)return;clearTimeout(b._ft);if(!b.dataset.lb)b.dataset.lb=b.textContent;b.classList.remove("cpok","cpno");void b.offsetWidth;b.classList.add(ok?"cpok":"cpno");b.textContent=ok?"✓ 복사됨":"복사하지 못했습니다";b._ft=setTimeout(()=>{b.classList.remove("cpok","cpno");b.textContent=b.dataset.lb},2000)}
 async function loadLinks(){try{const r=await api(CK,{act:"list"});if(!r.ok)return;
  $("links").innerHTML=r.rows.length?r.rows.map(x=>`<li><span>${esc(x.at)}</span><span class="k">${esc(x.kind)}</span><span class="m"></span><span class="x">${x.left>0?x.left+"일 남음":"만료"} · 기기 ${x.dev}/3</span></li>`).join(""):'<li class="mute">아직 만든 링크가 없습니다.</li>'}catch(e){}}
 /* 문진표 */
@@ -563,8 +593,8 @@ $("dx").onclick=()=>$("dlg").style.display="none";
 $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
 /* 차트에 붙일 때만: 일반 글씨는 진한 회색(#444), 굵은 글씨는 검정. 색을 따로 정한 줄(빨강 등)은 그대로 (12/31 원장) */
 function inkHtml(h){if(!h)return h;const d=document.createElement("div");d.innerHTML=h;const hasC=e=>{for(let x=e;x&&x!==d;x=x.parentElement)if(x.style.color)return true;return false};d.querySelectorAll("*").forEach(e=>{const b=/^(B|STRONG)$/.test(e.tagName)||/^(bold|[6-9]00)$/.test(e.style.fontWeight);if(b&&!hasC(e))e.style.color="#000"});return '<div style="color:#444">'+d.innerHTML+"</div>"}
-$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,inkHtml(c.html));$("cpr").textContent=ok?"복사했습니다":"복사하지 못했습니다";if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}setTimeout(()=>$("cpr").textContent="서식 포함 복사 (차트 입력용)",1500)};
-$("cpt").onclick=async()=>{if(cur)$("cpt").textContent=(await copy(cur.text))?"복사했습니다":"복사하지 못했습니다";setTimeout(()=>$("cpt").textContent="글자만 복사",1500)};
+$("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(c.text,inkHtml(c.html));flash($("cpr"),ok);if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}};
+$("cpt").onclick=async()=>{if(cur)flash($("cpt"),await copy(cur.text))};
 function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+sigT(sigM(r)),tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
 /* 크롬은 가려진 창의 시계를 1분에 한 번으로 늦춘다. 별도 일꾼(Worker)의 시계는 늦추지 않으므로 그 신호로 확인한다 */
 let tk=null,lastP=0;
@@ -766,13 +796,15 @@ function sdPaint(){const q=$("sdq").value.replace(/\s/g,"").toLowerCase(),gs=[sd
  $("sdl").innerHTML=r.length?r.map(x=>`<button class="cp${!sdNew&&sdS.includes(x.n)?" on":""}" data-n="${x.n}">${esc(x.b)}</button>`).join(""):'<span class="mute">'+(sdA.length?(q?"맞는 안내문이 없습니다.":"아직 보낸 안내문이 없습니다. 보낸 것부터 다섯 개까지 여기에 보입니다."):"안내문 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.")+"</span>"}
 async function sdPut(){if(!sdS.length){$("sdr").hidden=true;return}const p=sdS.map(n=>sdA.find(x=>x.n===n));sdUrl=SDU+(p[0].u||"?"+sdS.join("."));
  sdMsg="브라운동물병원 "+(p.length>1?"안내문 "+p.length+"건":p[0].t)+"\n"+sdUrl+(p[0].u?"\n비밀번호 "+sdPw():"");$("sdm").textContent=sdMsg;$("sdr").hidden=false;const ok=await copy(sdMsg);
- $("sdo").textContent=(ok?"복사했습니다":"위 문구를 직접 복사해 주세요")+" · "+p.map(x=>x.b).join(", ")+" ("+bytes(sdMsg)+"바이트)"}
+ sdMeta(ok,p);flash($("sdc"),ok)}
+/* 말풍선 밖 우리용 한 줄: 복사 여부 · 안내문 이름 · 바이트. 90바이트 넘으면 빨간 LMS 전송 (1/1 원장) */
+let sdNames="";function sdMeta(ok,p){if(p)sdNames=p.map(x=>x.b).join(", ");const n=bytes(sdMsg);$("sdo").innerHTML=esc(ok?"✓ 복사됨":"복사하지 못했습니다 · 말풍선 글자를 직접 복사해 주세요")+" · "+esc(sdNames)+" · "+(n>90?'<b class="lms">'+n+" byte · LMS 전송</b>":n+" byte")}
 $("sdt").onclick=e=>{const g=e.target.dataset.g;if(g){sdTab=g;sdPaint()}};$("sdq").oninput=sdPaint;
 $("sdl").onclick=e=>{const n=+e.target.dataset.n;if(!n)return;if(sdNew){sdS=[];sdNew=false}
  const alone=n<0||sdS.some(x=>x<0);if(alone&&!sdS.includes(n))sdS=[];
  if(sdS.includes(n))sdS=sdS.filter(x=>x!==n);else{if(sdS.length>=5){$("sdo").textContent="한 번에 다섯 개까지 묶을 수 있습니다.";return}sdS.push(n)}
  $("sdl").querySelectorAll("[data-n]").forEach(b=>b.classList.toggle("on",sdS.includes(+b.dataset.n)));sdPut()};
-$("sdc").onclick=async()=>{$("sdo").textContent=(await copy(sdMsg))?"다시 복사했습니다 ("+bytes(sdMsg)+"바이트)":"위 문구를 직접 복사해 주세요"};
+$("sdc").onclick=async()=>{const ok=await copy(sdMsg);sdMeta(ok);flash($("sdc"),ok)};$("sdm").onclick=()=>$("sdc").click();
 $("sdv").onclick=()=>open(sdUrl,"_blank","noopener");
 /* 다른 창(차트)에 다녀오면 다음 보호자로 보고, 고른 것을 비운 채 새로 시작한다 */
 addEventListener("blur",()=>{if(sdNew||!sdS.length)return;const r=[...sdS].reverse();LS.s("pc_sdr",JSON.stringify([...r,...sdRec().map(x=>x.n).filter(n=>!r.includes(n))].slice(0,5)));sdNew=true;sdPaint()});
@@ -805,9 +837,9 @@ $("tlback").addEventListener("click",toolClose);
 function tab(t){toolClose();curTab=t;document.body.dataset.tab=t;document.querySelectorAll("#tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});if(t==="jin"||t==="up")tlPaint(t);themePaint();tabAlert()}
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.t)));
 (function(){const P=[["12%","0%","-3px","-12px"],["34%","0%","2px","-15px"],["58%","0%","-2px","-11px"],["82%","0%","3px","-14px"],["100%","30%","11px","-6px"],["100%","75%","10px","3px"],["76%","100%","4px","9px"],["40%","100%","-3px","10px"],["0%","70%","-11px","2px"],["0%","25%","-10px","-7px"],["22%","0%","-5px","-9px"],["70%","0%","5px","-10px"]];
- $("tsp").innerHTML=P.map(([x,y,dx,dy],i)=>`<i style="left:${x};top:${y};--dx:${dx};--dy:${dy};--t:${(2.2+(i%4)*.35).toFixed(2)}s;animation-delay:-${((i*.37)%2.6).toFixed(2)}s"></i>`).join("")})();
+ document.querySelectorAll("#tabs .sparks").forEach(e=>{e.innerHTML=P.map(([x,y,dx,dy],i)=>`<i style="left:${x};top:${y};--dx:${dx};--dy:${dy};--t:${(2.2+(i%4)*.35).toFixed(2)}s;animation-delay:-${((i*.37)%2.6).toFixed(2)}s"></i>`).join("")})})();
 /* 새로 온 문진표·안내문 개수(제목 표시줄 숫자와 같음). 다른 탭에 있을 때만 불씨 */
-function tabAlert(){let u=0;try{u=unseen().length+aps.filter(apNew).length}catch(e){}const c=$("tcnt"),b=document.querySelector('#tabs button[data-t="mj"]');if(!c||!b)return;c.hidden=!u;c.textContent=u;b.classList.toggle("al",u>0&&curTab!=="mj")}
+function tabAlert(){let a=0,b=0;try{a=unseen().length}catch(e){}try{b=aps.filter(apNew).length}catch(e){}[["mj","tcnt",a],["ck","tcnt2",b]].forEach(([t,id,u])=>{const c=$(id),x=document.querySelector('#tabs button[data-t="'+t+'"]');if(!c||!x)return;c.hidden=!u;c.textContent=u;x.classList.toggle("al",u>0&&curTab!==t)})}
 /* 밝게·어둡게, 진료·업무 색 (12/31 원장). 기본은 밝게, 진료 하늘·업무 보라 */
 const SW=[["하늘","#5EB1FF"],["보라","#B48CFF"],["네이비","#2F4FA8"],["코발트","#1F63C4"],["인디고","#4A3DB0"],["플럼","#7A3E9D"],["와인","#9C2F55"],["버건디","#8A2C2C"],["브론즈","#A0602A"],["올리브","#857532"],["딥청록","#1C7C84"],["블랙","k"]];
 let thm=LS.g("pc_theme")==="dark"?"dark":"light",tcs={};try{tcs=JSON.parse(LS.g("pc_tc")||"{}")||{}}catch(e){tcs={}}
