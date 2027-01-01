@@ -120,7 +120,7 @@
   window.DC.store = function (cfg) {
     const pin = () => { try { return localStorage.getItem('desk_pin') || ''; } catch (e) { return ''; } };
     const lsk = 'work_' + cfg.key;
-    let ver = 0, timer = 0, busy = false, again = false, comp = null, loaded = false;
+    let ver = 0, timer = 0, busy = false, again = false, comp = null, loaded = false, pinBad = false;
     const pick = (st) => { const o = {}; cfg.keys.forEach((k) => { o[k] = st[k]; }); return o; };
     const note = (t) => { if (cfg.onStatus) cfg.onStatus(t); };
     async function load(first) {
@@ -131,7 +131,7 @@
       try {
         const r = await fetch(cfg.api + '?act=load&key=' + cfg.key + '&pin=' + encodeURIComponent(pin()), { cache: 'no-store' });
         const j = await r.json();
-        if (j.ok === false && j.why === 'pin') { note('pin'); return; }
+        if (j.ok === false && j.why === 'pin') { pinBad = true; note('pin'); return; }
         if (j.ok && j.v !== ver) { ver = j.v; if (j.data) apply(j.data); }
         loaded = true; note('');
       } catch (e) { note('net'); }
@@ -151,14 +151,14 @@
         const j = await r.json();
         if (j.ok) { ver = j.v; comp.__events = []; note(''); try { if (parent !== window && parent.upAlert) parent.upAlert(); } catch (e) { } }
         else if (j.why === 'conflict') { ver = j.v; apply(j.data); comp.__events = []; note('conflict'); }
-        else if (j.why === 'pin') note('pin');
+        else if (j.why === 'pin') { pinBad = true; note('pin'); }
         else note('net');
       } catch (e) { note('net'); }
       busy = false;
       if (again) { again = false; save(); }
     }
     return {
-      attach(c) { comp = c; load(true); setInterval(() => { if (!timer && !busy && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) load(false); }, cfg.every || 40000); },
+      attach(c) { comp = c; load(true); setInterval(() => { if (!pinBad && !timer && !busy && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) load(false); }, cfg.every || 40000); },
       changed(prev, next, c) {
         if (c.__skipSave) return;
         if (!cfg.keys.some((k) => prev[k] !== next[k])) return;

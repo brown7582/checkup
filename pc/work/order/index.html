@@ -261,7 +261,7 @@ class Component extends DCLogic {
 
     return {
       accent, theme: st.theme,
-      hasNote: !!st.note, noteText: ({ pin: 'PC 앱 비밀번호가 필요합니다 · 문진표 탭에서 한 번 넣어 주세요', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
+      hasNote: !!st.note, noteText: ({ pin: '시트에 넣은 비밀번호가 이 PC의 PC 앱 비밀번호와 다릅니다', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
       themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
       toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
       t1: st.tab === 'order' ? '1' : '0', t2: st.tab === 'watch' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0', t4: st.tab === 'price' ? '1' : '0',
