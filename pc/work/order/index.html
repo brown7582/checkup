@@ -10,8 +10,8 @@
 body{margin:0}
 button{font:inherit;border:0;background:transparent;cursor:pointer;color:inherit;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.root[data-theme="dark"]{--bg:#0B1220;--ink:#EEF2F8;--txt:#DCE4EE;--mute:#8592A6;--faint:#5E6A82;--hov:rgba(255,255,255,.04);--line:rgba(255,255,255,.07);--warn:#F0B35A}
-.root[data-theme="light"]{--bg:#FFFFFF;--ink:#16191B;--txt:#2B3134;--mute:#6E777C;--faint:#8F979D;--hov:#F5F6F8;--line:#EDEFF2;--warn:#A86400}
+.root[data-theme="dark"]{--pop:#141D2E;--bg:#0B1220;--ink:#EEF2F8;--txt:#DCE4EE;--mute:#8592A6;--faint:#5E6A82;--hov:rgba(255,255,255,.04);--line:rgba(255,255,255,.07);--warn:#F0B35A}
+.root[data-theme="light"]{--pop:#FFFFFF;--bg:#FFFFFF;--ink:#16191B;--txt:#2B3134;--mute:#6E777C;--faint:#8F979D;--hov:#F5F6F8;--line:#EDEFF2;--warn:#A86400}
 .root{height:100vh;min-height:0!important}
 .tabt{font-size:.95em;color:var(--mute);padding:.25em 0;border-bottom:2px solid transparent;white-space:nowrap}
 .tabt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
@@ -25,15 +25,27 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .flt:hover{color:var(--ink)}
 .flt[data-on="1"]{color:var(--ink);font-weight:700;border-color:var(--acc)}
 .frow{display:flex;align-items:baseline;gap:1.3em;margin:.2em 0 .7em}
-.addrow{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:1em;padding:.7em .2em .65em}
-.addrow::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:100%;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 0%,transparent));opacity:.45;transition:opacity .3s,box-shadow .3s}
-.addrow:focus-within::after{opacity:1;box-shadow:0 0 12px var(--acc)}
-.plus{color:var(--acc);font-weight:650;font-size:.92em;white-space:nowrap;display:inline-flex;align-items:center;gap:.4em}
-.addrow input{border:0;background:transparent;color:var(--ink);font:inherit;font-size:1em;padding:.2em 0;outline:0;min-width:0}
-.addrow input::placeholder{color:var(--faint);font-size:.9em}
-.go2{color:var(--acc);opacity:.45;display:inline-flex;transition:opacity .2s,transform .3s cubic-bezier(.2,.9,.25,1.25)}
-.addrow:focus-within .go2,.go2:hover{opacity:1}
-.go2:hover{transform:translateX(3px)}
+.nwrap{position:relative}
+.nrow{position:relative;display:flex;align-items:center;gap:.9em;height:2.7em;margin-bottom:.15em}
+.nrow::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:7.6em;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 35%,transparent));opacity:.5;transition:width .7s cubic-bezier(.16,.84,.2,1),height .3s,opacity .3s,box-shadow .4s}
+.nrow:focus-within::after,.nrow[data-open="1"]::after{width:100%;height:2px;opacity:1;background:linear-gradient(90deg,var(--acc) 0%,var(--acc) 35%,color-mix(in srgb,var(--acc) 10%,transparent) 100%);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 70%,transparent)}
+.nbtn{display:inline-flex;align-items:center;gap:.4em;color:var(--acc);font-weight:650;font-size:.92em;white-space:nowrap;height:100%;cursor:text}
+.nbtn svg{transition:transform .35s cubic-bezier(.2,.9,.25,1.25)}
+.nadd:focus-within .nbtn svg{transform:rotate(45deg)}
+.k1{font:inherit;font-size:.72em;color:var(--faint);font-weight:400;margin-left:.35em;padding:0 .35em;border-radius:4px;border:1px solid color-mix(in srgb,var(--faint) 45%,transparent);transition:opacity .2s}
+.nrow:focus-within .k1{opacity:0}
+.olin{flex:1;min-width:0;position:relative;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,transparent),color-mix(in srgb,var(--acc) 4%,transparent) 70%,transparent) no-repeat left/0% 100%;transition:background-size .75s cubic-bezier(.16,.84,.2,1)}
+.nrow:focus-within .olin,.nrow[data-open="1"] .olin{background-size:100% 100%}
+.olin input{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.02em;padding:0 .7em;outline:0;height:100%}
+.olin input::placeholder{color:transparent;font-size:.68em;letter-spacing:.02em;word-spacing:.5em;transition:color .4s .3s}
+.nrow:focus-within .olin input::placeholder{color:var(--faint)}
+.nrow .go2{color:var(--acc);opacity:0;display:inline-flex;transition:opacity .3s,transform .3s cubic-bezier(.2,.9,.25,1.25)}
+.nrow:focus-within .go2,.nrow[data-open="1"] .go2{opacity:.55}
+.nrow .go2:hover{opacity:1;transform:translateX(3px)}
+.nrow .sweep{position:absolute;bottom:-3px;left:-60px;width:60px;height:8px;pointer-events:none;opacity:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 90%,#fff 10%),transparent);filter:blur(2px)}
+.nrow:focus-within .sweep{animation:sweep .75s cubic-bezier(.16,.84,.2,1) both}
+@keyframes sweep{0%{left:-46px;opacity:1}85%{opacity:.9}100%{left:100%;opacity:0}}
+.acbox{position:absolute;z-index:6;left:6.8em;right:2.5em;margin:0;padding:.3em;border-radius:10px;background:var(--pop);box-shadow:0 14px 30px -12px rgba(0,0,0,.55),0 0 0 1px var(--line)}
 .prev{min-height:1.6em;font-size:.8em;color:var(--faint);padding:.35em .2em 0;margin-bottom:.5em;display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
 .prev .to{color:var(--acc);font-weight:650;border-bottom:1px dashed color-mix(in srgb,var(--acc) 60%,transparent)}
 .prev b{color:var(--mute);font-weight:650}
@@ -89,7 +101,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.ask,.toast{animation:none}}
 .note{font-size:.8em;color:var(--warn);margin:0 0 .5em}
-.ac{margin:-.2em 0 .5em;padding:.2em 0;font-size:.9em}
+.ac{font-size:.9em}
 .aci{display:flex;align-items:baseline;gap:.6em;border-radius:7px;transition:background .15s}
 .aci[data-on="1"]{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .aci:hover{background:var(--hov)}
@@ -117,12 +129,11 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div>
 
 <sc-if value="{{showAdd}}" hint-placeholder-val="{{ true }}"><div>
-<div class="addrow">
-<span class="plus"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새 줄</span>
-<input id="new-in" aria-label="주문할 약품 적기" placeholder="약 이름 · 용량 · 수량 · 메모" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}">
-<button class="go2" aria-label="넣기" title="넣기 (Enter)" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button>
+<div class="nwrap"><div class="nrow nadd" data-open="{{nOpen}}"><label class="nbtn" for="new-in" title="새 줄 (글을 쓰고 있지 않을 때 N)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>새 줄<kbd class="k1">N</kbd></label>
+<div class="olin acw"><input id="new-in" aria-label="주문할 약품 적기" placeholder="약 이름  용량  포장  수량  메모" value="{{draft}}" onChange="{{onDraft}}" onKeyDown="{{onDraftKey}}" autocomplete="off">
+</div><button class="go2" aria-label="넣기" title="넣기 (Enter)" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button><span class="sweep"></span>
 </div>
-<sc-if value="{{acShow}}" hint-placeholder-val="{{ false }}"><div class="ac" role="listbox" aria-label="전에 적은 약"><sc-for list="{{acList}}" as="a" hint-placeholder-count="3"><div class="aci" data-on="{{a.on}}" role="option"><button class="acp" onClick="{{a.pick}}"><b>{{a.name}}</b><span>{{a.rest}}</span></button><button class="acx" title="목록에서 빼기" aria-label="목록에서 빼기" onClick="{{a.drop}}">×</button></div></sc-for></div></sc-if>
+<sc-if value="{{acShow}}" hint-placeholder-val="{{ false }}"><div class="ac acbox" role="listbox" aria-label="전에 적은 약"><sc-for list="{{acList}}" as="a" hint-placeholder-count="3"><div class="aci" data-on="{{a.on}}" role="option"><button class="acp" onClick="{{a.pick}}"><b>{{a.name}}</b><span>{{a.rest}}</span></button><button class="acx" title="목록에서 빼기" aria-label="목록에서 빼기" onClick="{{a.drop}}">×</button></div></sc-for></div></sc-if></div>
 <div class="prev"><sc-if value="{{hasDraft}}" hint-placeholder-val="{{ false }}"><span><button class="to" title="눌러서 바꾸기" onClick="{{flipKind}}">{{pvKind}}</button>에 넣습니다</span><span><b>약</b> {{pvItem}}</span><sc-if value="{{pvHasMemo}}" hint-placeholder-val="{{ false }}"><span><b>메모</b> {{pvMemo}}</span></sc-if><sc-if value="{{pvHasAlert}}" hint-placeholder-val="{{ false }}"><span><b>알림</b> {{pvAlert}}</span></sc-if></sc-if></div>
 </div></sc-if>
 
@@ -155,7 +166,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div></sc-if>
 
 <sc-if value="{{isPrice}}" hint-placeholder-val="{{ false }}"><div>
-<div class="addrow"><span class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></span><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}"><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if></div>
+<div class="nrow nfind" data-open="{{pOpen}}"><label class="nbtn" for="price-in" title="약 이름 찾기 (글을 쓰고 있지 않을 때 /)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>약 이름 찾기<kbd class="k1">/</kbd></label><div class="olin"><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름 · 제조사" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}" autocomplete="off"></div><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if><span class="sweep"></span></div>
 <div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
 <sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><span class="pp">{{r.price}}<sc-if value="{{r.cheap}}" hint-placeholder-val="{{ false }}"><span class="lo">더 쌈</span></sc-if></span><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span></div></sc-for>
 <sc-if value="{{priceEmpty}}" hint-placeholder-val="{{ true }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">{{priceEmptyText}}</div></sc-if>
@@ -420,14 +431,15 @@ class Component extends DCLogic {
       nOrder: orders.length, nWatch: watches.length, nHist: hist.length,
       isOrder: st.tab === 'order', isWatch: st.tab === 'watch', isHist: st.tab === 'hist', notHist: st.tab !== 'hist', showAdd: st.tab === 'order' || st.tab === 'watch', isPrice: st.tab === 'price',
       priceQ: st.priceQ, onPriceQ: (e) => this.setState({ priceQ: e.target.value }),
-      onPriceKey: (e) => { if (e.key === 'Escape') this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }); },
+      onPriceKey: (e) => { if (e.key === 'Escape') { if (this.state.priceFrom) this.setState({ tab: this.state.priceFrom, priceFrom: null }); else if (this.state.priceQ) this.setState({ priceQ: '' }); else e.target.blur(); } },
       hasFrom: !!st.priceFrom, fromName: st.priceFrom === 'watch' ? '지켜보는 중' : '이번 주 주문', backFrom: () => this.setState({ tab: this.state.priceFrom || 'order', priceFrom: null }),
+      nOpen: st.draft.trim() ? '1' : '0', pOpen: st.priceQ.trim() ? '1' : '0',
       draft: st.draft, onDraft: (e) => this.setState({ draft: e.target.value, acIdx: 0, acOff: false }),
       onDraftKey: (e) => {
         if (acAll.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); this.setState({ acIdx: (acI + (e.key === 'ArrowDown' ? 1 : acAll.length - 1)) % acAll.length }); return; }
         if (acAll.length && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); acPick(acAll[acI]); return; }
         if (e.key === 'Enter') add();
-        else if (e.key === 'Escape') { if (acAll.length) this.setState({ acOff: true }); else this.setState({ draft: '', force: null }); }
+        else if (e.key === 'Escape') { if (acAll.length) this.setState({ acOff: true }); else if (this.state.draft) this.setState({ draft: '', force: null }); else e.target.blur(); }
       },
       acShow: acAll.length > 0,
       acList: acAll.map((x, i) => ({ name: x.name, rest: [x.dose, x.pack, x.note].filter(Boolean).join(' · '), on: i === acI ? '1' : '0', pick: () => acPick(x), drop: () => { if (x.led) { this.setState({ acOff: true }); return; } this.setState({ dict: (this.state.dict || []).filter((y) => y.key !== x.key) }); focus('new-in'); } })),
@@ -448,6 +460,13 @@ const store = DC.store({ api: WORK_API, key: 'order', keys: ['items', 'seq', 'di
 let comp = null;
 comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc }, onChange: (a, b, c) => store.changed(a, b, c) });
 store.attach(comp);
+// 글을 쓰고 있지 않을 때: N(한글 자판 ㅜ) = 새 줄, / = 약 이름 찾기
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (!comp || e.ctrlKey || e.metaKey || e.altKey || (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) return;
+  const go = (tab, id) => { e.preventDefault(); if (comp.state.tab !== tab && !(id === 'new-in' && comp.state.tab === 'watch')) comp.setState({ tab }); setTimeout(() => { const el = document.getElementById(id); if (el) el.focus(); }, 30); };
+  if (e.key === 'n' || e.key === 'N' || e.key === 'ㅜ') go('order', 'new-in');
+  else if (e.key === '/') go('price', 'price-in');
+});
 document.addEventListener('change', (e) => { if (e.target && e.target.id === 'ledFile' && comp) { comp.importLedger(e.target.files); e.target.value = ''; } });
 </script>
 </body>
