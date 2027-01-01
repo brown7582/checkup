@@ -70,7 +70,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .or:hover{background:var(--hov)}
 .pz{margin-left:.5em;font-size:.72em;font-weight:600;color:var(--acc);opacity:0;transition:opacity .2s}
 .or:hover .pz,.nmb:focus-visible .pz{opacity:.9}
-.ogw{display:grid;grid-template-columns:repeat(auto-fill,minmax(21em,1fr));gap:0 2em;align-items:start}
+.ogw{display:block}
+.ogw .og{display:grid;grid-template-columns:repeat(auto-fill,minmax(21em,1fr));column-gap:2.2em;align-items:start}
+.ogw .og>.ogh{grid-column:1/-1}
 .ogw .og .or{grid-template-columns:1.3em minmax(0,1fr);position:relative;padding:.55em .3em}
 .ogw .og .or .d{display:none}
 .ogw .og .or>.acts{position:absolute;right:.2em;top:.35em;padding:.2em .5em .2em 1.6em;background:linear-gradient(90deg,transparent,var(--bg) 1.2em);opacity:0;pointer-events:none;transition:opacity .18s}
@@ -143,7 +145,8 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .pp{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .pd{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
 .pp[data-lo="1"]{color:var(--acc);font-weight:700}.gap{margin-left:.5em;font-size:.8em;color:var(--faint);font-weight:500}
-.led{display:block;font-size:.8em;color:var(--faint);margin-top:.1em}
+.led{display:block;font-size:.88em;color:var(--faint);margin-top:.15em;font-variant-numeric:tabular-nums}
+.led b{color:var(--txt);font-weight:650}
 .mx{display:flex;align-items:baseline;gap:.8em;margin-top:1.4em;font-size:.86em}
 .mxt{color:var(--faint);white-space:nowrap}
 .mx input{border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:.25em 0;outline:0;min-width:0;flex:1}
@@ -168,9 +171,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .aci:hover .acx{opacity:1}
 .acx:hover{color:var(--zero,#EF7B7B)}
 </style>
-<script src="../dc.js?v=20270101e"></script>
-<script src="../api.js?v=20270101e"></script>
-<script src="../xls.js?v=20270101e"></script>
+<script src="../dc.js?v=20270101f"></script>
+<script src="../api.js?v=20270101f"></script>
+<script src="../xls.js?v=20270101f"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -200,7 +203,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <div class="ogw"><sc-for list="{{orderGroups}}" as="g" hint-placeholder-count="2"><div class="og"><div class="ogh"><button class="ck" data-on="{{g.all}}" aria-label="이 약국 모두 고르기" onClick="{{g.toggle}}"></button><button class="ogt" onClick="{{g.toggle}}">{{g.name}}</button><span class="ogn">{{g.n}}</span></div>
 <sc-for list="{{g.rows}}" as="o" hint-placeholder-count="3"><div class="or" data-id="{{o.id}}" data-sel="{{o.sel}}" data-def="{{o.def}}" data-ask="{{o.askOn}}" title="{{o.whenBy}}">
 <button class="ck" data-on="{{o.sel}}" data-def="{{o.def}}" aria-label="고르기" onClick="{{o.tog}}"></button><span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" onClick="{{o.price}}">{{o.item}}<span class="pz">가격</span></button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if><sc-if value="{{o.defTxt}}" hint-placeholder-val="{{ false }}"><button class="dfr" title="눌러서 미루기 풀기" onClick="{{o.undefer}}">{{o.defTxt}}</button></sc-if></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><sc-if value="{{o.check}}" hint-placeholder-val="{{ false }}"><span class="dot" title="확인 메모 있음"></span></sc-if><button class="nmb" onClick="{{o.price}}">{{o.item}}<span class="pz">가격</span></button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.ledA}}<b>{{o.ledP}}</b>{{o.ledB}}</span></sc-if><sc-if value="{{o.defTxt}}" hint-placeholder-val="{{ false }}"><button class="dfr" title="눌러서 미루기 풀기" onClick="{{o.undefer}}">{{o.defTxt}}</button></sc-if></span></sc-if></span>
 <span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">주문했나요?<button class="pri" onClick="{{o.confirm}}">주문 완료</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toWatch}}">지켜보기로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="soft" title="잘못 넣은 줄 빼기 (히스토리에서 되살릴 수 있음)" onClick="{{o.drop}}">빼기</button><button class="done" onClick="{{o.ask}}">주문 완료</button></span></sc-if></span>
 </div></sc-for></div></sc-for></div>
 <sc-if value="{{orderEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">이번 주 주문이 없습니다</div></sc-if>
@@ -209,7 +212,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{isWatch}}" hint-placeholder-val="{{ false }}"><div>
 <sc-for list="{{watches}}" as="o" hint-placeholder-count="2"><div class="or w" data-id="{{o.id}}">
 <span class="d">{{o.when}}</span>
-<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" onClick="{{o.price}}">{{o.item}}<span class="pz">가격</span></button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.led}}</span></sc-if></span></sc-if></span>
+<span class="m"><sc-if value="{{o.editing}}" hint-placeholder-val="{{ false }}"><input id="edit-in" class="ein" aria-label="줄 수정" value="{{o.eDraft}}" onChange="{{o.onEDraft}}" onKeyDown="{{o.eKey}}"></sc-if><sc-if value="{{o.show}}" hint-placeholder-val="{{ true }}"><span><button class="nmb" onClick="{{o.price}}">{{o.item}}<span class="pz">가격</span></button><sc-if value="{{o.hasMemo}}" hint-placeholder-val="{{ false }}"><em>{{o.memo}}</em></sc-if><sc-if value="{{o.led}}" hint-placeholder-val="{{ false }}"><span class="led">{{o.ledA}}<b>{{o.ledP}}</b>{{o.ledB}}</span></sc-if></span></sc-if></span>
 <button class="bell" data-on="{{o.bellOn}}" title="눌러서 알림 날짜 바꾸기" onClick="{{o.nextAlert}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"></path></svg>{{o.alert}}</button>
 <span class="acts"><sc-if value="{{o.asking}}" hint-placeholder-val="{{ false }}"><span class="ask">끝낼까요?<button class="pri" onClick="{{o.confirm}}">끝</button><button class="sec" onClick="{{o.cancel}}">아니요</button></span></sc-if><sc-if value="{{o.idle}}" hint-placeholder-val="{{ true }}"><span class="acts"><button class="soft" onClick="{{o.toOrder}}">이번 주 주문으로</button><button class="soft" onClick="{{o.edit}}">수정</button><button class="soft" title="잘못 넣은 줄 빼기 (히스토리에서 되살릴 수 있음)" onClick="{{o.drop}}">빼기</button><button class="done" onClick="{{o.ask}}">끝</button></span></sc-if></span>
 </div></sc-for>
@@ -430,6 +433,7 @@ class Component extends DCLogic {
       return c.sort((a, b) => (b.last[2] > a.last[2] ? 1 : -1))[0];
     };
     const ledText = (d) => d ? ('1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ' + won(d.last[3]) + ' (' + mdS(d.last[2]) + ')') : '';
+    const ledParts = (d) => d ? { ledA: '1년 ' + d.yq + '통 · 마지막 ' + (LX.sups[d.last[1]] || '') + ' ', ledP: won(d.last[3]), ledB: ' (' + mdS(d.last[2]) + ')' } : { ledA: '', ledP: '', ledB: '' };
     const dr = st.draft.trim();
     const acQ = /\d/.test(dr) ? '' : dr.toLowerCase();
     // 직접 적은 이름은 원장에 같은 약이 있으면 자동완성에서 빼고(원장 기준), 남은 것은 "직접 적음"
@@ -461,7 +465,7 @@ class Component extends DCLogic {
         toast(x.kind === 'order' ? '주문 완료로 히스토리에 옮겼습니다' : '끝낸 줄을 히스토리에 옮겼습니다', () => this.setState({ items: prev, toast: null }));
       };
       return {
-        id: String(x.id), when: when(x.at), whenBy: when(x.at) + ' 적음' + (x.by ? ' · ' + x.by : ''), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)),
+        id: String(x.id), when: when(x.at), whenBy: when(x.at) + ' 적음' + (x.by ? ' · ' + x.by : ''), item: s.item, memo: s.memo, hasMemo: !!s.memo, check: s.check, led: ledText(ledFor(s.item)), ...ledParts(ledFor(s.item)),
         editing, show: !editing, eDraft: st.eDraft,
         onEDraft: (e) => this.setState({ eDraft: e.target.value }),
         eKey: (e) => { if (e.key === 'Enter') { const v = this.state.eDraft.trim(); if (v) { setItem(x.id, { raw: v }); this.setState({ dict: learn(this.state.dict || [], v) }); } this.setState({ editId: null }); } else if (e.key === 'Escape') this.setState({ editId: null }); },
