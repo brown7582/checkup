@@ -173,6 +173,8 @@ main{padding-bottom:60px}
 #cht.v-dim #chtx,#cht.v-dim #chi{color:var(--cd)}#cht.v-open:not(.key) #chtx{visibility:hidden}
 #cht.t-g{background:#eceff1}#cht.t-d{background:#1f2427;--cw:#e9edef;--cm:#7f8a90;--ct:#c9d1d4;--cd:#4a545a}#cht.t-d #chtx.me{color:#8fb3ff}
 /* 확대 보기: Ctrl+↑ 또는 두 번 누르기 → 맨 아래 한 줄 위로 이전 메시지 5개를 같은 글씨로 흐리게만(커지는 것은 최소로), Esc·Ctrl+↓·다른 곳 누르면 다시 한 줄 */
+/* 파일: 끌어다 놓는 동안 카드 테두리, 파일 줄은 점선 밑줄(누르거나 Enter로 받기) */
+#cht.drop{box-shadow:0 0 0 2px var(--brand),0 2px 12px #0000001c}#chtx.fl{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}#chhist .fl span{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}#cht.pf #chi{caret-color:transparent}
 #chhist{display:none;max-height:120px;overflow:auto;padding:6px 11px 0;font-size:13px}#cht.wide #chhist{display:block}
 #chhist .hr{display:flex;align-items:baseline;gap:7px;padding:1px 0;line-height:1.45;opacity:.45}#chhist b{flex:none;font-weight:650;font-size:11.5px;color:var(--cw)}#chhist small{flex:none;color:var(--cm);font-size:13px;font-variant-numeric:tabular-nums}
 #chhist span{flex:1;color:var(--ct);word-break:keep-all;overflow-wrap:anywhere}#chhist .me span{color:var(--brand)}#cht.t-d #chhist .me span{color:#8fb3ff}#cht.v-dim #chhist span{color:var(--cd)}
@@ -452,7 +454,7 @@ header{border-top:0!important}
  <input type="password" id="delpw" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호 4자리"><p id="delm"></p>
  <div class="row"><button class="btn o" id="delno">취소</button><button class="btn" id="delok">삭제</button></div></div></div>
 <div id="lb"><div class="tb"><span id="lbt"></span><button id="lbs">저장</button><button id="lba">모두 저장</button><button id="lbx">닫기 ✕</button></div><div class="stg" id="lbg"><button class="nav pv" id="lbp" aria-label="이전 사진">‹</button><img id="lbi" alt=""><button class="nav nx" id="lbn" aria-label="다음 사진">›</button></div><div class="strip" id="lbr"></div><div class="hint">← → 넘기기 · 마우스 휠 확대 · Esc 닫기</div></div>
-<div id="cht" hidden tabindex="0"><div id="chhist"></div><div id="chln"><b id="chwho">채팅</b><small id="chmt"></small><span id="chtx"></span><div id="chfld"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500"><div id="chgh"><span></span><span></span></div></div><i class="d" title="연결 상태"></i></div></div>
+<div id="cht" hidden tabindex="0"><div id="chhist"></div><div id="chln"><b id="chwho">채팅</b><small id="chmt"></small><span id="chtx"></span><div id="chfld"><input type="text" id="chi" autocomplete="off" spellcheck="false" maxlength="500"><div id="chgh"><span></span><span></span></div></div><i class="d" title="연결 상태"></i></div><input type="file" id="chfile" hidden></div>
 <div id="chset"><div class="in"><h3>이 PC 설정</h3>
  <label class="t">이 PC 위치</label><div class="lc" id="chsl"></div>
  <div id="chlp" hidden><label class="t">비밀번호</label><input type="password" id="chlpw" inputmode="numeric" maxlength="4" autocomplete="off"></div>
@@ -956,7 +958,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 const FBC={apiKey:"AIzaSyDzyAJ4cCOfgz-uWJLqBnqHUFoiIwbg_Bo",authDomain:"brown-pc-chat.firebaseapp.com",databaseURL:"https://brown-pc-chat-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"brown-pc-chat",storageBucket:"brown-pc-chat.firebasestorage.app",messagingSenderId:"115694041494",appId:"1:115694041494:web:6a41259ba4eb98f93885b7"};
 const CHL=["진료실1","진료실2","접수실","처치실"],CHD=["네","바로 갈게요","잠시만요","보호자 대기 중입니다","진료실로 와 주세요","처치실로 와 주세요","전화 왔어요","검사 결과 나왔어요","확인했습니다"];
 const CHS={"ㄱㄷ":"바로 갈게요","ㅈㅅ":"잠시만요","ㅇㅋ":"확인했습니다"};
-const CH={loc:LS.g("chat_loc")||"",to:"접수실",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,wide:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null};
+const CH={loc:LS.g("chat_loc")||"",to:"접수실",ms:[],rd:+(LS.g("chat_rd")||0)||Date.now(),ph:CHD,sc:CHS,idx:-1,rpl:false,mini:false,wide:false,vis:true,on:false,T:null,need:false,err:"",told:new Set(),ti:null,hi:null,bi:null,fi:null,pf:null,busy:"",cur:null};
 LS.s("chat_rd",String(CH.rd));
 const chUn=()=>CH.ms.filter(m=>m.f!==CH.loc&&(m.to==="전체"||m.to===CH.loc)&&m.t>CH.rd);
 let AC=null;const acOn=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}};
@@ -980,16 +982,17 @@ function chSeen(){const L=CH.ms;if(L.length){CH.rd=Math.max(CH.rd,L[L.length-1].
 function chPaint(){const w=$("cht");if(!w)return;w.hidden=false;const u=chUn(),L=chRows(),k=chKey();
  if(CH.jump){const j=L.findIndex(r=>r.m.id===CH.jump&&r.k===0);CH.jump=null;if(j>=0)CH.idx=j===L.length-1?-1:j}
  if(k&&u.length)chSeen();const un=chUn().length;
- let who=CH.loc||"채팅",mt="",tx="",me=false;
+ let who=CH.loc||"채팅",mt="",tx="",me=false,cur=null;
  if(!FBC&&!window.__chatMock)tx="준비 중";
  else if(CH.err)tx=CH.err;
  else if(!CH.loc||CH.need)tx=CHAT_ONLY?"PC 앱에서 이 PC 설정 먼저":"처음 설정 필요";
- else if(L.length){const i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,r=L[i],m=r.m;me=m.f===CH.loc;who=chWho(m);mt=r.k?"⋯":chTm(m.t);tx=r.t}
+ else if(L.length){const i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,r=L[i],m=r.m;me=m.f===CH.loc;who=chWho(m);mt=r.k?"⋯":chTm(m.t);tx=r.t;cur=m}
+ CH.cur=cur;if(CH.busy&&!CH.rpl){tx=CH.busy;mt=""}
  if(CH.rpl)who=CH.to;
- $("chwho").textContent=who;$("chmt").textContent=mt;$("chtx").textContent=tx;$("chtx").className=me?"me":"";
+ $("chwho").textContent=who;$("chmt").textContent=mt;$("chtx").textContent=tx;$("chtx").className=(me?"me":"")+(cur&&cur.fl&&!CH.busy?" fl":"");$("chtx").title=cur&&cur.fl&&!CH.busy?"누르거나 Enter로 받기":"";w.classList.toggle("pf",!!CH.pf);
  const vs=chVis(),th=LS.g("chat_th")||"w";
  w.classList.toggle("on",CH.on);w.classList.toggle("new",!!un&&!k);w.classList.toggle("key",k);w.classList.toggle("rpl",CH.rpl);w.classList.toggle("mini",CH.mini);w.classList.toggle("wide",CH.wide&&!CH.mini);
- if(CH.wide&&!CH.mini){const H=$("chhist");const A=chMine(),cr=L[CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx],j=cr?A.indexOf(cr.m):A.length;/* 맨 아래 줄에 보이는 메시지 바로 앞 5개 */H.innerHTML=A.slice(Math.max(0,j-5),j).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}"><b>${esc(chWho(m))}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
+ if(CH.wide&&!CH.mini){const H=$("chhist");const A=chMine(),cr=L[CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx],j=cr?A.indexOf(cr.m):A.length;/* 맨 아래 줄에 보이는 메시지 바로 앞 5개 */H.innerHTML=A.slice(Math.max(0,j-5),j).map(m=>{const me=m.f===CH.loc;return `<div class="hr${me?" me":""}${m.fl?" fl":""}"${m.fl?` data-id="${esc(m.id)}" title="눌러서 받기"`:""}><b>${esc(chWho(m))}</b><small>${chTm(m.t)}</small><span>${esc(m.m)}</span></div>`}).join("")||'<div class="hr"><span>이전 메시지 없음</span></div>';H.scrollTop=1e6}
  ["show","dim","open"].forEach(v=>w.classList.toggle("v-"+v,v===vs));["g","d"].forEach(v=>w.classList.toggle("t-"+v,v===th));
  if(CHAT_ONLY)document.body.style.background=getComputedStyle(w).backgroundColor;
  const op=+(LS.g("chat_op")||100);
@@ -1023,20 +1026,58 @@ function chMsg(m){if(!m||!m.id||typeof m.m!=="string")return;m.t=+m.t||Date.now(
 /* 답장: 지금 보이는 줄의 보낸 곳으로 (내가 보낸 줄이면 그 받는 곳으로) */
 function chReply(dg){if(!CH.loc||CH.need){if(!CHAT_ONLY)chSet();return}const L=chRows(),i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx,m=L[i]&&L[i].m;
  if(!CH.rpl&&m)CH.to=chWho(m);if(!chTos().includes(CH.to))CH.to=chTos()[0];
- CH.rpl=true;CH.mini=false;CH.vis=true;clearTimeout(CH.hi);chSeen();chPaint();$("chi").focus();if(dg)$("chi").value=dg;chGh();chPaint();chIdle()}
-function chHide(){CH.rpl=false;$("chi").value="";chGh();clearTimeout(CH.ti);
+ CH.rpl=true;CH.mini=false;CH.vis=true;clearTimeout(CH.hi);chSeen();chPaint();$("chi").focus();if(dg&&!CH.pf)$("chi").value=dg;chGh();chPaint();chIdle()}
+function chHide(){if(CH.busy&&CH.pf)return;CH.rpl=false;CH.pf=null;$("chi").readOnly=false;$("chi").value="";chGh();clearTimeout(CH.ti);
  if(CHAT_ONLY){CH.vis=false;document.activeElement&&document.activeElement.blur()}else{CH.mini=true;document.activeElement&&document.activeElement.blur()}chPaint()}
 function chMove(d){const L=chRows();if(!L.length)return;let i=CH.idx<0||CH.idx>=L.length?L.length-1:CH.idx;i=Math.min(L.length-1,Math.max(0,i+d));CH.idx=i===L.length-1?-1:i;chPaint()}
 function chTo(r){if(!r)return;CH.to=r;chPaint();chIdle()}
 /* 15초 동안 아무것도 하지 않으면 답장 칸을 닫는다(쓰던 글이 있으면 닫지 않음) */
-function chIdle(){clearTimeout(CH.ti);CH.ti=setTimeout(()=>{if(!CH.rpl)return;if($("chi").value.trim())return chIdle();CH.rpl=false;chPaint()},15000)}
+function chIdle(){clearTimeout(CH.ti);CH.ti=setTimeout(()=>{if(!CH.rpl)return;if($("chi").value.trim()||CH.pf)return chIdle();CH.rpl=false;chPaint()},15000)}
 /* 숫자 하나면 그 문구를, 단축어면 바뀔 말을 입력 칸 뒤에 회색으로 미리 보여 준다 */
-function chGh(){const v=$("chi").value,g=$("chgh").children;let s="";if(/^[1-9]$/.test(v)&&CH.ph[v-1])s="  "+CH.ph[v-1];else{const w=v.split(" ").pop();if(w&&CH.sc[w])s="  → "+CH.sc[w]}g[0].textContent=v;g[1].textContent=s}
+function chGh(){const v=$("chi").value,g=$("chgh").children;let s="";if(CH.pf){g[0].textContent="";g[1].textContent=CH.busy||("파일 · "+CH.pf.name+" · "+chSz(CH.pf.size)+" · Enter 보내기");return}if(/^[1-9]$/.test(v)&&CH.ph[v-1])s="  "+CH.ph[v-1];else{const w=v.split(" ").pop();if(w&&CH.sc[w])s="  → "+CH.sc[w]}g[0].textContent=v;g[1].textContent=s}
 $("chi").addEventListener("input",()=>{const v=$("chi").value,m=v.match(/(^|\s)(\S+) $/);if(m&&CH.sc[m[2]])$("chi").value=v.slice(0,v.length-m[2].length-1)+CH.sc[m[2]]+" ";chGh();chIdle()});
 async function chSend(t){t=String(t||"").trim().slice(0,500);if(!t||!CH.T||!CH.on)return false;try{await CH.T.send({f:CH.loc,to:CH.to,m:t});return true}catch(e){CH.err="보내지 못함 · 연결 확인";chPaint();setTimeout(()=>{CH.err="";chPaint()},4000);return false}}
-async function chEnter(){let v=$("chi").value.trim();if(/^[1-9]$/.test(v)&&CH.ph[v-1])v=CH.ph[v-1];else{const w=v.split(" ").pop();if(w&&CH.sc[w])v=v.slice(0,v.length-w.length)+CH.sc[w]}
+async function chEnter(){if(CH.pf)return chSendFile();let v=$("chi").value.trim();if(/^[1-9]$/.test(v)&&CH.ph[v-1])v=CH.ph[v-1];else{const w=v.split(" ").pop();if(w&&CH.sc[w])v=v.slice(0,v.length-w.length)+CH.sc[w]}
  if(!v)return;if(!await chSend(v))return;$("chi").value="";chGh();CH.rpl=false;CH.idx=-1;clearTimeout(CH.ti);$("cht").focus();chPaint();
  if(CHAT_ONLY){clearTimeout(CH.hi);CH.hi=setTimeout(()=>{if(!CH.rpl&&chKey())chHide()},2500)}}
+/* 파일 보내기(1/2 원장: 채팅 서버에 바로, 10MB, 7일): 카드에 끌어다 놓기·Ctrl+V(캡처 사진)·Ctrl+O → 받는 곳 확인 후 Enter.
+   받는 쪽은 그 줄을 누르거나 Enter → 다운로드 폴더. 파일은 받는 PC가 누를 때만 내려받는다 */
+const CH_MAX=10*1024*1024,CH_PART=512*1024;
+const chSz=n=>n<1024?n+"B":n<1048576?Math.max(1,Math.round(n/1024))+"KB":(n/1048576).toFixed(n<10485760?1:0)+"MB";
+function chBusy(t,ms){CH.busy=t;chGh();chPaint();clearTimeout(CH.bt);if(ms)CH.bt=setTimeout(()=>{CH.busy="";chGh();chPaint()},ms)}
+function chFile(f){if(!f)return;if(!CH.loc||CH.need){if(!CHAT_ONLY)chSet();return}if(CH.busy&&CH.pf)return;
+ if(!CH.T||!CH.T.putFile){chBusy("파일은 아직 보낼 수 없습니다",4000);return}
+ if(!f.size){chBusy("빈 파일은 보낼 수 없습니다",4000);return}
+ if(f.size>CH_MAX){chBusy("10MB가 넘는 파일은 보낼 수 없습니다 · "+chSz(f.size),5000);return}
+ let n=String(f.name||"").trim();if(!n||/^image\.(png|jpe?g|gif|webp)$/i.test(n)){const d=new Date(),x=(n.split(".").pop()||"png").toLowerCase();n="캡처 "+(d.getMonth()+1)+"-"+d.getDate()+" "+d.toTimeString().slice(0,5).replace(":","")+"."+(n?x:"png")}
+ CH.pf={f,name:n.slice(0,200),size:f.size,ty:f.type||""};CH.busy="";chReply();$("chi").value="";$("chi").readOnly=true;chGh();chPaint();$("chi").focus()}
+function chB64(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const s=String(r.result),i=s.indexOf(",");ok(i<0?"":s.slice(i+1))};r.onerror=()=>no(r.error);r.readAsDataURL(f)})}
+async function chSendFile(){const p=CH.pf;if(!p||CH.busy)return;if(!CH.T||!CH.on){chBusy("보내지 못함 · 연결 확인",4000);return}
+ const to=CH.to;CH.busy="올리는 중";chGh();chPaint();
+ try{const b=await chB64(p.f),P=[];for(let i=0;i<b.length;i+=CH_PART)P.push(b.slice(i,i+CH_PART));
+  const id=await CH.T.putFile({n:p.name,s:p.size,ty:p.ty},P,x=>{CH.busy="올리는 중 "+Math.round(x*100)+"%";chGh()});
+  await CH.T.send({f:CH.loc,to,m:("파일 · "+p.name+" · "+chSz(p.size)).slice(0,500),fl:{id,n:p.name,s:p.size}});
+  CH.pf=null;CH.busy="";$("chi").readOnly=false;$("chi").value="";chGh();CH.rpl=false;CH.idx=-1;clearTimeout(CH.ti);$("cht").focus();chPaint();
+  if(CHAT_ONLY){clearTimeout(CH.hi);CH.hi=setTimeout(()=>{if(!CH.rpl&&chKey())chHide()},2500)}}
+ catch(e){CH.busy="";chGh();CH.err="파일을 보내지 못함 · 연결 확인";chPaint();setTimeout(()=>{CH.err="";chPaint()},4000)}}
+async function chGet(m){const fl=m&&m.fl;if(!fl||!fl.id||CH.busy||!CH.T||!CH.T.getFile)return;if(!CH.on){chBusy("받지 못함 · 연결 확인",4000);return}
+ chBusy("받는 중");
+ try{const f=await CH.T.getFile(fl.id,x=>chBusy("받는 중 "+Math.round(x*100)+"%"));if(!f){chBusy("7일이 지나 지워진 파일입니다",4000);return}
+  const bin=f.parts.map(s=>{const a=atob(s),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);return u});
+  const url=URL.createObjectURL(new Blob(bin,{type:f.ty||"application/octet-stream"})),a=document.createElement("a");a.href=url;a.download=f.n||fl.n||"파일";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  chBusy("받았습니다 · 다운로드 폴더",3000)}
+ catch(e){chBusy("받지 못함 · 연결 확인",4000)}}
+$("chfile").addEventListener("change",()=>{const f=$("chfile").files[0];$("chfile").value="";chFile(f)});
+$("chtx").addEventListener("click",()=>{if(CH.cur&&CH.cur.fl&&!CH.busy&&!CH.rpl)chGet(CH.cur)});
+$("chhist").addEventListener("click",e=>{const r=e.target.closest(".hr[data-id]");if(!r)return;const m=CH.ms.find(x=>x.id===r.dataset.id);if(m)chGet(m)});
+{let dc=0;const w=$("cht"),has=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files"),tgt=CHAT_ONLY?window:w;
+ tgt.addEventListener("dragenter",e=>{if(!has(e))return;e.preventDefault();dc++;w.classList.add("drop")});
+ tgt.addEventListener("dragover",e=>{if(!has(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy"});
+ tgt.addEventListener("dragleave",e=>{if(!has(e))return;if(--dc<=0){dc=0;w.classList.remove("drop")}});
+ tgt.addEventListener("drop",e=>{if(!has(e))return;e.preventDefault();e.stopPropagation();dc=0;w.classList.remove("drop");const F=e.dataTransfer.files;if(F.length>1)chBusy("한 번에 한 파일씩 보냅니다",3000);else chFile(F[0])})}
+/* 카드 밖에 파일을 떨어뜨려도 크롬이 그 파일로 넘어가 PC 앱을 닫지 않게 */
+if(!CHAT_ONLY){addEventListener("dragover",e=>{if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files"))e.preventDefault()});addEventListener("drop",e=>{if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files"))e.preventDefault()})}
+$("cht").addEventListener("paste",e=>{const F=e.clipboardData&&e.clipboardData.files;if(!F||!F.length)return;e.preventDefault();chFile(F[0])});
 /* 키: Tab 답장(답장 중에는 받는 곳 바꾸기), ↑↓ 앞뒤, ←→·Alt+숫자 받는 곳, 숫자 문구, Esc 숨기기 */
 addEventListener("keydown",e=>{const busy=["dlg","deld","lb","chset"].some(id=>$(id)&&getComputedStyle($(id)).display!=="none");if(busy)return;
  /* F9: 채팅 도우미가 부를 때 보내는 키. PC 앱이 앞에 있을 때 눌러도 답장 칸이 열린다 */
@@ -1053,6 +1094,8 @@ addEventListener("keydown",e=>{const busy=["dlg","deld","lb","chset"].some(id=>$
  if((e.key==="ArrowUp"||e.key==="ArrowDown")&&(!ty||!$("chi").value)){e.preventDefault();chMove(e.key==="ArrowUp"?-1:1);return}
  if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&CH.rpl&&ty&&!$("chi").value){e.preventDefault();const T=chTos(),d=e.key==="ArrowLeft"?-1:1;chTo(T[(T.indexOf(CH.to)+d+T.length)%T.length]);return}
  if(e.key==="Enter"&&ty){e.preventDefault();chEnter();return}
+ if(e.key==="Enter"&&!ty&&CH.cur&&CH.cur.fl){e.preventDefault();chGet(CH.cur);return}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="o"||e.key==="O"||e.code==="KeyO")){e.preventDefault();if(!CH.busy)$("chfile").click();return}
  if(!ty&&/^[1-9]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();chReply(e.key)}},true);
 /* 같은 PC의 PC 앱과 도우미 창은 읽음 표시를 함께 쓴다 */
 addEventListener("storage",e=>{if(e.key==="chat_rd"){CH.rd=Math.max(CH.rd,+e.newValue||0);chPaint();chAlarm()}if(e.key==="chat_loc"&&CHAT_ONLY){CH.loc=e.newValue||"";chPaint()}});
@@ -1084,7 +1127,13 @@ async function fbT(){const G="https://www.gstatic.com/firebasejs/13.5.1/",[A,U,D
   start(cb){const wk=Date.now()-7*864e5,q=D.query(C,D.orderByChild("t"),D.startAt(wk),D.limitToLast(200)),v=s=>({id:s.key,...s.val()});
    D.onChildAdded(q,s=>cb.msg(v(s)));D.onChildChanged(q,s=>cb.msg(v(s)));D.onChildRemoved(q,s=>cb.del(s.key));
    D.onValue(D.ref(db,".info/connected"),s=>cb.conn(!!s.val()));D.onValue(D.ref(db,"cfg/phrases"),s=>cb.ph(s.val()));D.onValue(D.ref(db,"cfg/shortcuts"),s=>cb.sc&&cb.sc(s.val()));
-   D.get(D.query(C,D.orderByChild("t"),D.endAt(wk))).then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)D.update(C,u)}).catch(()=>{})},
+   D.get(D.query(C,D.orderByChild("t"),D.endAt(wk))).then(s=>{const u={};s.forEach(c=>{u[c.key]=null});if(Object.keys(u).length)D.update(C,u)}).catch(()=>{});this.cleanFiles(wk)},
+  /* 파일: fm/{id} = 이름·크기·조각 수·시각, fd/{id}/{n} = 조각(base64). 메시지처럼 7일 지나면 지운다 */
+  async putFile(f,parts,onp){const r=D.push(D.ref(db,"fm")),id=r.key;await D.set(r,{n:f.n,s:f.s,ty:f.ty,c:parts.length,ok:false,t:D.serverTimestamp()});
+   for(let i=0;i<parts.length;i++){await D.set(D.ref(db,"fd/"+id+"/"+i),parts[i]);onp&&onp((i+1)/parts.length)}await D.update(r,{ok:true});return id},
+  async getFile(id,onp){const s=await D.get(D.ref(db,"fm/"+id));if(!s.exists())return null;const f=s.val();if(!f.ok)return null;const P=[];
+   for(let i=0;i<f.c;i++){const x=await D.get(D.ref(db,"fd/"+id+"/"+i));if(!x.exists())return null;P.push(x.val());onp&&onp((i+1)/f.c)}return {...f,parts:P}},
+  cleanFiles(wk){D.get(D.ref(db,"fm")).then(s=>{const u={};s.forEach(c=>{const v=c.val()||{};if(!(+v.t>wk)){u["fm/"+c.key]=null;u["fd/"+c.key]=null}});if(Object.keys(u).length)D.update(D.ref(db),u)}).catch(()=>{})},
   send:m=>D.push(C,{...m,t:D.serverTimestamp()}),setPh:a=>D.set(D.ref(db,"cfg/phrases"),a),setSc:o=>D.set(D.ref(db,"cfg/shortcuts"),o)}}
 function chGo(){CH.need=false;CH.err="";CH.T.start({msg:chMsg,del:id=>{CH.ms=CH.ms.filter(x=>x.id!==id);chPaint()},conn:v=>{CH.on=v;chPaint()},ph:a=>{if(Array.isArray(a)&&a.length)CH.ph=a.filter(x=>typeof x==="string").slice(0,9);chPaint()},sc:o=>{if(o&&typeof o==="object"){const c={};Object.entries(o).forEach(([k,v])=>{if(typeof v==="string")c[k]=v});CH.sc=c}chPaint()}});chPaint()}
 let chStarted=false;
