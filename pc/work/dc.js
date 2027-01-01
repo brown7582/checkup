@@ -128,6 +128,7 @@
         try { const j = JSON.parse(localStorage.getItem(lsk) || 'null'); if (j && first) apply(j); } catch (e) { }
         loaded = true; note(''); return;
       }
+      if (!pin()) { note('nopin'); return; }
       try {
         const r = await fetch(cfg.api + '?act=load&key=' + cfg.key + '&pin=' + encodeURIComponent(pin()), { cache: 'no-store' });
         const j = await r.json();
