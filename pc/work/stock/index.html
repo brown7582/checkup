@@ -149,9 +149,14 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .salel{cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .salel:hover{color:var(--ink)}
 .upst{flex-basis:100%;font-weight:650;animation:up .3s cubic-bezier(.2,.8,.2,1) both}.upst[data-s="ok"]{color:#2FA36B}.upst[data-s="bad"]{color:#E0524A}.upst[data-s="busy"]{color:var(--mute);font-weight:500}
-.spk{display:flex;align-items:flex-end;gap:2px;height:2.2em;margin-top:.35em}
-.spk i{flex:1;min-width:5px;border-radius:2px 2px 0 0;background:var(--mute);opacity:.55}
-.spm{display:flex;justify-content:space-between;font-size:.78em;color:var(--mute);opacity:.8}
+.tipbox[data-wide="1"]{min-width:17em;font-size:.95em;padding:.7em .9em;gap:.3em}
+.tipbox[data-r="1"]{left:auto;right:-.5em}
+.spk{display:flex;align-items:flex-end;gap:3px;height:5.2em;margin-top:.9em}
+.spk i{flex:1;min-width:8px;position:relative;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--mute) 55%,transparent)}
+.spk i[data-now="1"]{background:var(--acc);box-shadow:0 0 10px -2px color-mix(in srgb,var(--acc) 70%,transparent)}
+.spk i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:.15em;font-style:normal;font-size:.78em;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
+.spm{display:flex;gap:3px;margin-top:.25em;font-size:.72em;color:var(--mute);font-variant-numeric:tabular-nums}
+.spm span{flex:1;min-width:8px;text-align:center}
 .tu{font-size:.92em;color:var(--mute);margin-top:.25em;padding-top:.3em;border-top:1px solid var(--line)}
 .yr{display:none;gap:.5em;font-size:.74em;color:var(--faint)}
 .yr button[data-on="1"]{color:var(--acc);font-weight:700}
@@ -194,9 +199,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .szb[class*="cl-"]{font-weight:650}
 .szi{width:3.4em;font-size:.78em}
 </style>
-<script src="../dc.js?v=20270101h"></script>
-<script src="../api.js?v=20270101h"></script>
-<script src="../xls.js?v=20270101h"></script>
+<script src="../dc.js?v=20270101i"></script>
+<script src="../api.js?v=20270101i"></script>
+<script src="../xls.js?v=20270101i"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -230,7 +235,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <div class="sr grid6 {{p.gridCls}} {{p.cls}}" data-pid="{{p.pid}}">
 <span class="c1">{{p.cat}}<sc-if value="{{p.canAdd}}" hint-placeholder-val="{{ false }}"><button class="plusb" aria-label="이 분류에 제품 더하기" title="제품 더하기" onClick="{{p.addProd}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if></span>
 <span class="c2"><sc-if value="{{p.naming}}" hint-placeholder-val="{{ false }}"><input id="{{p.nameId}}" class="nin" aria-label="제품 이름" placeholder="{{p.namePh}}" value="{{p.nameDraft}}" onChange="{{p.onName}}" onKeyDown="{{p.nameKey}}"></sc-if><sc-if value="{{p.showName}}" hint-placeholder-val="{{ true }}"><span class="nmw"><button class="nm" title="주문 수량 넣기" onClick="{{p.openOrd}}">{{p.name}}</button><button class="ed" aria-label="이름 바꾸기" title="이름 바꾸기" onClick="{{p.rename}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button></span></sc-if></span>
-<span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.szEdit}}" hint-placeholder-val="{{ false }}"><input id="{{c.szId}}" class="nin szi" aria-label="사이즈 이름" value="{{c.szDraft}}" onChange="{{c.onSz}}" onKeyDown="{{c.szKey}}"></sc-if><sc-if value="{{c.szShow}}" hint-placeholder-val="{{ true }}"><button class="szb {{c.col}}" data-on="{{c.szOn}}" title="{{c.szTip}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for><sc-if value="{{c.useT}}" hint-placeholder-val="{{ false }}"><span class="tu">{{c.useT}}</span></sc-if><sc-if value="{{c.hasBars}}" hint-placeholder-val="{{ false }}"><span class="spk" aria-label="작년 달마다 판매"><sc-for list="{{c.bars}}" as="b" hint-placeholder-count="12"><i style="{{b.st}}" title="{{b.t}}"></i></sc-for></span><span class="spm"><span>1월</span><span>6월</span><span>12월</span></span></sc-if></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
+<span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.szEdit}}" hint-placeholder-val="{{ false }}"><input id="{{c.szId}}" class="nin szi" aria-label="사이즈 이름" value="{{c.szDraft}}" onChange="{{c.onSz}}" onKeyDown="{{c.szKey}}"></sc-if><sc-if value="{{c.szShow}}" hint-placeholder-val="{{ true }}"><button class="szb {{c.col}}" data-on="{{c.szOn}}" title="{{c.szTip}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip" data-wide="{{c.wide}}" data-r="{{c.tipR}}"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for><sc-if value="{{c.useT}}" hint-placeholder-val="{{ false }}"><span class="tu">{{c.useT}}</span></sc-if><sc-if value="{{c.hasBars}}" hint-placeholder-val="{{ false }}"><span class="spk" aria-label="작년 달마다 판매"><sc-for list="{{c.bars}}" as="b" hint-placeholder-count="12"><i style="{{b.st}}" title="{{b.t}}" data-now="{{b.now}}"><sc-if value="{{b.top}}" hint-placeholder-val="{{ false }}"><em>{{b.top}}</em></sc-if></i></sc-for></span><span class="spm"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></span></sc-if></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
 <span class="c4 {{p.expCls}}">{{p.near}}<sc-if value="{{p.hasMore}}" hint-placeholder-val="{{ false }}"><small> 외 {{p.more}}</small></sc-if></span>
 <button class="c5" title="주문 기록 보기" onClick="{{p.showLog}}">{{p.last}}</button>
 <span class="c6"><sc-if value="{{p.named}}" hint-placeholder-val="{{ true }}"><sc-if value="{{p.hasNod}}" hint-placeholder-val="{{ false }}"><button class="act nod" title="유효기간 넣기" onClick="{{p.openDate}}">날짜</button></sc-if><button class="act" onClick="{{p.openIn}}">입고</button></sc-if></span>
@@ -559,7 +564,7 @@ class Component extends DCLogic {
       const un = pid === 'i1' ? '건' : '', yy = String((st.base || {}).y || '').slice(2);
       const a = avg < 10 ? (Math.round(avg * 10) / 10) : Math.round(avg);
       const g = i === 0 ? (((st.base || {}).d || {})[pid] || {}).g : null, gt = g ? g.reduce((x, y) => x + y, 0) : 0;
-      return { short: yy + '년 월 ' + a + un + ' (' + mn + '–' + mx + ')' + (gt ? ' · 관납 ' + gt : ''), text: yy + '년 월 평균 ' + a + un + ' (' + mn + '–' + mx + ') · 1년 ' + tot + un + (gt ? ' · 관납 ' + gt : ''), bars: v.map((n, m) => ({ st: 'height:' + (mx ? Math.max(8, Math.round(n / mx * 100)) : 8) + '%', t: (m + 1) + '월 ' + n })) };
+      return { short: yy + '년 월 ' + a + un + ' (' + mn + '–' + mx + ')' + (gt ? ' · 관납 ' + gt : ''), text: yy + '년 월 평균 ' + a + un + ' (' + mn + '–' + mx + ') · 1년 ' + tot + un + (gt ? ' · 관납 ' + gt : ''), bars: v.map((n, m) => ({ st: 'height:' + (mx ? Math.max(6, Math.round(n / mx * 100)) : 6) + '%', t: (m + 1) + '월 ' + n, top: mx && n === mx && v.indexOf(mx) === m ? String(n) : '', now: m === new Date().getMonth() ? '1' : '0' })) };
     };
     const useLine = (pid, i, sh) => {
       const b = baseOf(pid, i), u = useOf(pid, i);
@@ -626,7 +631,7 @@ class Component extends DCLogic {
               cls: (n === 0 ? 'z' : low ? 'low' : '') + (hasNod ? ' nod' : (ls.length >= 2 && dated.length ? ' multi' : '')),
               aria: (s.label ? s.label + ' ' : '') + n + unit(p) + ', 눌러서 센 개수로 바꾸기',
               hasOrd: !!oo, ordN: oo && oo.n ? oo.n : '', ordTip: oo ? md(oo.at) + ' ' + oo.by : '',
-              useT: useLine(p.id, i), bars: (baseOf(p.id, i) || {}).bars || [], hasBars: !!baseOf(p.id, i), hasTip: dated.length > 0 || hasNod || !!useOf(p.id, i) || !!baseOf(p.id, i), hasHead: !!(s.label || s.kg),
+              useT: useLine(p.id, i), bars: (baseOf(p.id, i) || {}).bars || [], hasBars: !!baseOf(p.id, i), wide: baseOf(p.id, i) ? '1' : '0', tipR: p.sizes.length > 2 && i >= p.sizes.length - 2 ? '1' : '0', hasTip: dated.length > 0 || hasNod || !!useOf(p.id, i) || !!baseOf(p.id, i), hasHead: !!(s.label || s.kg),
               tipHead: kgDup(s) ? s.kg : [s.label, s.k && s.k !== s.label ? s.k : '', s.kg].filter(Boolean).join(' · '),
               lots: ls.map((l) => ({ exp: l.exp || '날짜 미입력', n: l.n + unit(p), cls: !l.exp ? 'none' : near3(l.exp) ? 'warn' : '' })),
               minMode: st.minMode, min: mv === null ? '' : String(mv),
