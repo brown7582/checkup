@@ -31,6 +31,12 @@
       });
       grid.forEach((g) => out.push(Array.from(g, (x) => (x === undefined ? '' : x))));
     });
+    // 표 밖 제목(예: "○○약국 :: 매출원장"이 바깥 틀이나 문서 제목에 있을 때)을 맨 앞 한 줄로
+    try {
+      const c = doc.body ? doc.body.cloneNode(true) : null; if (c) Array.from(c.querySelectorAll('table')).filter((t) => !t.querySelector('table')).forEach((t) => t.remove());
+      const head = [(doc.title || '').trim(), c ? c.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) : ''].filter(Boolean);
+      if (head.length) out.unshift(head);
+    } catch (x) {}
     return out;
   };
   const textRows = (t) => t.split(/\r?\n/).map((l) => l.split(l.indexOf('\t') >= 0 ? '\t' : ','));

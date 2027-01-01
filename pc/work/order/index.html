@@ -30,6 +30,10 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .mt[data-on="1"]{color:var(--ink);font-weight:780;border-color:var(--acc)}
 .frow{display:flex;align-items:baseline;gap:1.3em;margin:.2em 0 .7em}
 .ledl{display:inline-flex;align-items:center;gap:.4em;margin-left:auto;font-size:.82em;color:var(--mute);white-space:nowrap;cursor:pointer;padding:.3em .5em;border-radius:7px;transition:color .2s,background .2s}
+.upst{font-size:.86em;font-weight:650;margin:.5em .2em .2em;display:flex;flex-wrap:wrap;gap:.2em .9em;animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+.upst[data-s="ok"]{color:var(--okc,#2FA36B)}.upst[data-s="bad"]{color:var(--badc,#E0524A)}.upst[data-s="busy"]{color:var(--mute);font-weight:500}
+.upst[data-s="ask"]{color:var(--warn);align-items:center}.upask{display:inline-flex;gap:.5em;align-items:center}.upask input{font:inherit;font-weight:500;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--acc);outline:0;padding:.15em .1em;width:9em}
+.upst .upb{color:var(--badc,#E0524A);font-weight:500}
 .ledl:hover{color:var(--ink);background:var(--hov)}
 .pg{display:flex;align-items:baseline;gap:.35em;margin:.9em 0 .2em;font-size:.86em;font-variant-numeric:tabular-nums}
 .pgn,.pgb{min-width:1.9em;padding:.2em .35em;border-radius:6px;color:var(--mute);transition:color .2s,background .2s}
@@ -98,7 +102,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .ps{display:block;font-size:.8em;color:var(--faint)}
 .pp{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .pd{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
-.lo{margin-left:.5em;font-size:.78em;color:var(--acc);font-weight:700}
+.pp[data-lo="1"]{color:var(--acc);font-weight:700}.gap{margin-left:.5em;font-size:.8em;color:var(--faint);font-weight:500}
 .led{display:block;font-size:.8em;color:var(--faint);margin-top:.1em}
 .mx{display:flex;align-items:baseline;gap:.8em;margin-top:1.4em;font-size:.86em}
 .mxt{color:var(--faint);white-space:nowrap}
@@ -180,8 +184,9 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 
 <sc-if value="{{isPrice}}" hint-placeholder-val="{{ false }}"><div>
 <div class="nrow nfind" data-open="{{pOpen}}"><label class="nbtn" for="price-in" title="약 이름 찾기 (글을 쓰고 있지 않을 때 /)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>약 이름 찾기<kbd class="k1">/</kbd></label><div class="olin"><input id="price-in" aria-label="약 이름으로 가격 찾기" placeholder="약 이름 · 제조사" value="{{priceQ}}" onChange="{{onPriceQ}}" onKeyDown="{{onPriceKey}}" autocomplete="off"></div><sc-if value="{{hasFrom}}" hint-placeholder-val="{{ false }}"><button class="sec" style="font-size: .84em; white-space: nowrap" onClick="{{backFrom}}">← {{fromName}}</button></sc-if><label class="ledl" for="ledFile" title="{{ledNote}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v4h14v-4"></path></svg>거래원장 넣기</label><input id="ledFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="sweep"></span></div>
+<sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><div class="upst" data-s="{{upS}}">{{upText}}<sc-if value="{{upBad}}" hint-placeholder-val="{{ false }}"><span class="upb">{{upBad}}</span></sc-if><sc-if value="{{upAsk}}" hint-placeholder-val="{{ false }}"><span class="upask"><input id="sup-ask" aria-label="약국 이름" placeholder="약국 이름" value="{{supAsk}}" onChange="{{onSupAsk}}" onKeyDown="{{supKey}}" autocomplete="off"><button class="sec" onClick="{{supGo}}">넣기</button></span></sc-if></div></sc-if>
 <div class="pr ph"><span>약 이름</span><span>거래처</span><span>마지막 가격</span><span>날짜</span><span>수량</span></div>
-<sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><span class="pp">{{r.price}}<sc-if value="{{r.cheap}}" hint-placeholder-val="{{ false }}"><span class="lo">더 쌈</span></sc-if></span><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span></div></sc-for>
+<sc-for list="{{priceRows}}" as="r" hint-placeholder-count="4"><div class="pr {{r.cls}}"><span class="pn"><b>{{r.name}}</b> <span class="pk">{{r.pack}}</span><sc-if value="{{r.sub}}" hint-placeholder-val="{{ false }}"><span class="ps">{{r.sub}}</span></sc-if></span><span>{{r.sup}}</span><span class="pp" data-lo="{{r.lo}}">{{r.price}}<sc-if value="{{r.gap}}" hint-placeholder-val="{{ false }}"><span class="gap">{{r.gap}}</span></sc-if></span><span class="pd">{{r.date}}</span><span class="pd">{{r.qty}}</span></div></sc-for>
 <sc-if value="{{hasPages}}" hint-placeholder-val="{{ false }}"><div class="pg"><button class="pgb" aria-label="앞 쪽" data-off="{{pPrevOff}}" onClick="{{pPrev}}">‹</button><sc-for list="{{pages}}" as="g" hint-placeholder-count="3"><button class="pgn" data-on="{{g.on}}" onClick="{{g.go}}">{{g.n}}</button></sc-for><button class="pgb" aria-label="다음 쪽" data-off="{{pNextOff}}" onClick="{{pNext}}">›</button><span class="pgc">{{pCount}}</span></div></sc-if>
 <sc-if value="{{priceEmpty}}" hint-placeholder-val="{{ true }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">{{priceEmptyText}}</div></sc-if>
 <div class="mx"><span class="mxt">다른 약국</span><input aria-label="약 이름과 포장" placeholder="약 이름 · 포장" value="{{mxN}}" onChange="{{onMxN}}" onKeyDown="{{mxKey}}"><input aria-label="거래처" placeholder="거래처" value="{{mxS}}" onChange="{{onMxS}}" onKeyDown="{{mxKey}}"><input aria-label="단가" placeholder="단가" inputmode="numeric" value="{{mxP}}" onChange="{{onMxP}}" onKeyDown="{{mxKey}}"><input aria-label="수량" placeholder="수량" inputmode="numeric" value="{{mxQ}}" onChange="{{onMxQ}}" onKeyDown="{{mxKey}}"><button class="pri" onClick="{{addManual}}">넣기</button></div>
@@ -206,9 +211,12 @@ const LG = (() => {
   };
   const key = (name, pack) => (name + '|' + pack).toLowerCase().replace(/\s+/g, '');
   const dateOf = (v) => { const m = String(v || '').match(/(20\d\d)[.\-/](\d{1,2})[.\-/](\d{1,2})/); return m ? m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') : ''; };
-  const supOf = (rows, fname) => {
-    for (let r = 0; r < Math.min(rows.length, 4); r++) { const t = rows[r].join(' '); const m = t.match(/([가-힣A-Za-z0-9]+(?:약국|약품|팜|메디칼|의약품))\s*::/); if (m) return m[1]; }
-    const f = String(fname || '').match(/([가-힣A-Za-z0-9]+(?:약국|약품|팜|의약품))/); return f ? f[1] : '';
+  const SUPRE = /([가-힣A-Za-z0-9]+(?:약국|약품|팜|메디칼|의약품))/;
+  const supOf = (rows, fname, hi) => {
+    const top = rows.slice(0, Math.max(4, (hi || 0) + 1)).map((r) => r.join(' '));
+    for (const t of top) { const m = t.match(/([가-힣A-Za-z0-9]+(?:약국|약품|팜|메디칼|의약품))\s*::/); if (m) return m[1]; }
+    for (const t of top) { const m = t.replace(/거래처\s*[:：]?\s*/g, ' ').match(SUPRE); if (m && !/동물병원|브라운/.test(m[1])) return m[1]; }
+    const f = String(fname || '').match(SUPRE); return f ? f[1] : '';
   };
   const parse = (rows, fname) => {
     let hi = -1, H = null;
@@ -217,7 +225,7 @@ const LG = (() => {
     const col = (re) => H.findIndex((x) => re.test(x));
     const ci = { d: col(/^(명세일자|년\/월\/일|일자|날짜|거래일자?)$/), mk: col(/^제조사$/), n: col(/^제품명$/), sp: col(/^규격$/), q: col(/^수량$/), p: col(/^단가$/), e: col(/^유효기한|^유효기간/) };
     if (ci.n < 0 || ci.q < 0) return null;
-    const sup = supOf(rows, fname) || '거래처';
+    const sup = supOf(rows, fname, hi);
     const out = []; let last = '';
     for (let r = hi + 1; r < rows.length; r++) {
       const c = rows[r]; const d = dateOf(c[ci.d]); if (d) last = d;
@@ -237,6 +245,8 @@ const LG = (() => {
     const si = (s) => { let i = L.sups.indexOf(s); if (i < 0) { L.sups.push(s); i = L.sups.length - 1; } return i; };
     const span = {}; rows.forEach((r) => { const s = span[r.sup] = span[r.sup] || [r.d, r.d]; if (r.d < s[0]) s[0] = r.d; if (r.d > s[1]) s[1] = r.d; });
     Object.keys(span).forEach((s) => { const i = L.sups.indexOf(s); if (i >= 0) L.rows = L.rows.filter((r) => !(r[1] === i && r[2] >= span[s][0] && r[2] <= span[s][1])); });
+    // 전에 약국 이름 없이 '거래처'로 들어간 줄은 같은 날·같은 약·같은 수량이 새로 들어오면 지움
+    const gi = L.sups.indexOf('거래처'); if (gi >= 0) { const seen = new Set(rows.map((r) => r.d + '|' + key(r.name, r.pack) + '|' + r.q)); L.rows = L.rows.filter((r) => !(r[1] === gi && seen.has(r[2] + '|' + L.drugs[r[0]].k + '|' + r[4]))); }
     rows.forEach((r) => {
       const k = key(r.name, r.pack); if (!(k in di)) { L.drugs.push({ k, name: r.name, dose: r.dose, pack: r.pack, mk: r.mk }); di[k] = L.drugs.length - 1; }
       L.rows.push([di[k], si(r.sup), r.d, r.p, r.q, r.ex]);
@@ -264,15 +274,32 @@ class Component extends DCLogic {
       mx: { n: '', s: '', p: '', q: '' }
     };
   }
-  componentWillUnmount() { clearTimeout(this.tt); }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.ut); }
   async importLedger(files) {
-    const all = []; const bad = [];
-    for (const f of Array.from(files || [])) { const r = await LG.read(f); const out = r.rows && LG.parse(r.rows, f.name); if (!out || !out.length) { bad.push(f.name.replace(/\.[^.]+$/, '') + ': ' + (out ? '거래 줄이 없습니다' : XWHY(r.why, r.rows))); continue; } all.push(...out); }
-    if (!all.length) { clearTimeout(this.tt); this.setState({ toast: { text: '읽지 못했습니다 · ' + bad.join(' · ') } }); this.tt = setTimeout(() => this.setState({ toast: null }), 15000); return; }
-    const { L, span } = LG.merge(this.state.ledger, all);
+    const all = []; const bad = []; const nos = [];
+    clearTimeout(this.ut); this._pend = null; this.setState({ up: { s: 'busy', text: '올리는 중…' } });
+    for (const f of Array.from(files || [])) { const r = await LG.read(f); const out = r.rows && LG.parse(r.rows, f.name); const fn = f.name.replace(/\.[^.]+$/, ''); if (!out || !out.length) { bad.push(fn + ': ' + (out ? '거래 줄이 없습니다' : XWHY(r.why, r.rows))); continue; } if (!out[0].sup) nos.push({ fn, out }); else all.push(...out); }
+    if (nos.length) { this._pend = { all, bad, nos }; this.setState({ up: { s: 'ask', text: nos[0].fn + '에서 약국 이름을 찾지 못했습니다', bad: '' }, supAsk: '' }); setTimeout(() => { const el = document.getElementById('sup-ask'); if (el) el.focus(); }, 40); return; }
+    return this.finishLedger(all, bad);
+  }
+  supGive() {
+    const P = this._pend, n = String(this.state.supAsk || '').trim(); if (!P || !n) return;
+    const one = P.nos.shift(); one.out.forEach((r) => { r.sup = n; }); P.all.push(...one.out);
+    if (P.nos.length) { this.setState({ up: { s: 'ask', text: P.nos[0].fn + '에서 약국 이름을 찾지 못했습니다' }, supAsk: '' }); return; }
+    this._pend = null; this.setState({ up: { s: 'busy', text: '올리는 중…' } }); this.finishLedger(P.all, P.bad);
+  }
+  async finishLedger(all, bad) {
+    if (!all.length) { this.setState({ up: { s: 'bad', text: '✕ 업로드 실패 · ' + bad.join(' · ') } }); return; }
+    let m = LG.merge(this.state.ledger, all); this.setState({ ledger: m.L });
+    let res = await store.saveNow();
+    // 다른 PC가 먼저 저장했으면 그 내용 위에 다시 합쳐 한 번 더 올림
+    if (res === 'conflict') { m = LG.merge(this.state.ledger, all); this.setState({ ledger: m.L }); res = await store.saveNow(); }
     const ym = (d) => d.slice(2, 7).replace('-', '.');
-    const txt = Object.keys(span).map((s) => s + ' ' + ym(span[s][0]) + '–' + ym(span[s][1]) + ' ' + all.filter((r) => r.sup === s).length + '줄').join(' · ');
-    clearTimeout(this.tt); this.setState({ ledger: L, toast: { text: '거래원장을 넣었습니다 · ' + txt + (bad.length ? ' · 못 읽은 파일: ' + bad.join(' · ') : '') } }); this.tt = setTimeout(() => this.setState({ toast: null }), 8000);
+    const txt = Object.keys(m.span).map((s) => s + ' ' + ym(m.span[s][0]) + '–' + ym(m.span[s][1]) + ' ' + all.filter((r) => r.sup === s).length + '줄').join(' · ');
+    const badTxt = bad.length ? '못 읽은 파일 · ' + bad.join(' · ') : '';
+    if (res === 'ok' || res === 'local') { this.setState({ up: { s: 'ok', text: '✓ 업로드 성공 · ' + txt, bad: badTxt } }); if (!badTxt) this.ut = setTimeout(() => this.setState({ up: null }), 60000); return; }
+    const why = { pin: 'PC 앱 비밀번호가 맞지 않습니다', nopin: 'PC 앱 비밀번호가 없습니다', conflict: '다른 PC와 동시에 저장되어 다시 넣어 주세요', big: '파일이 너무 큽니다', full: '이 PC 저장 공간이 찼습니다' }[res] || '시트에 연결하지 못했습니다 · 인터넷을 확인하고 다시 넣어 주세요';
+    this.setState({ up: { s: 'bad', text: '✕ 업로드 실패 · ' + why, bad: badTxt } });
   }
   renderVals() {
     const st = this.state, accent = this.props.accent ?? '#7B6CF6';
@@ -407,7 +434,7 @@ class Component extends DCLogic {
       ds.slice(pg * PS, pg * PS + PS).forEach((d) => {
         const rs = Object.values(d.by).sort((a, b) => (b[2] > a[2] ? 1 : -1));
         const ps = rs.filter((r) => r[3] != null).map((r) => r[3]); const lo = ps.length > 1 && Math.min(...ps) < Math.max(...ps) ? Math.min(...ps) : null;
-        rs.forEach((r, j) => priceRows.push({ name: j === 0 ? d.name : '', pack: j === 0 ? d.pack : '', sub: j === 0 ? ('1년 ' + d.yq + '통' + (d.ex ? ' · 유효 ' + d.ex : '')) : '', cls: j === 0 ? '' : 'cont', sup: LX.sups[r[1]] || '', price: won(r[3]), cheap: lo != null && r[3] === lo, date: ymd(r[2]), qty: String(r[4]) }));
+        rs.forEach((r, j) => priceRows.push({ name: j === 0 ? d.name : '', pack: j === 0 ? d.pack : '', sub: j === 0 ? ('1년 ' + d.yq + '통' + (d.ex ? ' · 유효 ' + d.ex : '')) : '', cls: j === 0 ? '' : 'cont', sup: LX.sups[r[1]] || '', price: won(r[3]), lo: lo != null && r[3] === lo ? '1' : '0', gap: lo != null && r[3] != null && r[3] > lo ? '+' + Number(r[3] - lo).toLocaleString('ko-KR') : false, date: ymd(r[2]), qty: String(r[4]) }));
       });
     }
     const mx = st.mx || {};
@@ -431,7 +458,7 @@ class Component extends DCLogic {
         const nums = []; for (let k = 0; k < n; k++) if (n <= 9 || k === 0 || k === n - 1 || Math.abs(k - c) <= 2) nums.push(k); const pages = []; nums.forEach((k, i) => { if (i && k - nums[i - 1] > 1) pages.push({ n: '…', on: '0', go: () => {} }); pages.push({ n: String(k + 1), on: k === c ? '1' : '0', go: set(k) }); });
         return { hasPages: LX ? n > 1 : false, pages, pPrev: set(Math.max(0, c - 1)), pNext: set(Math.min(n - 1, c + 1)), pPrevOff: c === 0 ? '1' : '0', pNextOff: c === n - 1 ? '1' : '0', pCount: P.total + '가지' }; })(),
       priceRows, priceEmpty: priceRows.length === 0, priceEmptyText: LX ? '찾는 약이 원장에 없습니다' : '거래원장을 넣으면 여기에 나옵니다',
-      ledNote, mxN: mx.n || '', mxS: mx.s || '', mxP: mx.p || '', mxQ: mx.q || '', onMxN: setMx('n'), onMxS: setMx('s'), onMxP: setMx('p'), onMxQ: setMx('q'), addManual, mxKey: (e) => { if (e.key === 'Enter') addManual(); },
+      ledNote, hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '', upBad: (st.up && st.up.bad) || false, upAsk: !!(st.up && st.up.s === 'ask'), supAsk: st.supAsk || '', onSupAsk: (e) => this.setState({ supAsk: e.target.value }), supKey: (e) => { if (e.key === 'Enter') this.supGive(); }, supGo: () => this.supGive(), mxN: mx.n || '', mxS: mx.s || '', mxP: mx.p || '', mxQ: mx.q || '', onMxN: setMx('n'), onMxS: setMx('s'), onMxP: setMx('p'), onMxQ: setMx('q'), addManual, mxKey: (e) => { if (e.key === 'Enter') addManual(); },
       toastUndo: !!(st.toast && st.toast.undo),
       hasNote: !!st.note, noteText: ({ pin: '시트에 넣은 비밀번호가 이 PC의 PC 앱 비밀번호와 다릅니다', nopin: '이 PC에 저장된 PC 앱 비밀번호가 없습니다', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
       themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',

@@ -138,25 +138,31 @@
       } catch (e) { note('net'); }
     }
     function apply(data) { if (!comp) return; if (cfg.migrate && data) data = cfg.migrate(data); comp.__skipSave = true; comp.setState(data); comp.__skipSave = false; }
+    let waiters = [];
+    const done = (list, r) => { list.forEach((f) => f(r)); return r; };
     async function save() {
       timer = 0;
-      if (!comp || !loaded) return;
+      if (!comp || !loaded) return done(waiters.splice(0), pin() ? 'net' : 'nopin');
       const data = pick(comp.state);
       const extra = cfg.summary ? cfg.summary(comp) : null;
-      if (!cfg.api) { try { localStorage.setItem(lsk, JSON.stringify(data)); } catch (e) { } return; }
+      if (!cfg.api) { let r = 'local'; try { localStorage.setItem(lsk, JSON.stringify(data)); } catch (e) { r = 'full'; } return done(waiters.splice(0), r); }
       if (busy) { again = true; return; }
       busy = true;
+      const mine = waiters.splice(0);
+      let res = 'net';
       try {
         const body = JSON.stringify({ act: 'save', key: cfg.key, pin: pin(), base: ver, data, sum: extra, events: comp.__events || [] });
         const r = await fetch(cfg.api, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
         const j = await r.json();
-        if (j.ok) { ver = j.v; comp.__events = []; note(''); try { if (parent !== window && parent.upAlert) parent.upAlert(); } catch (e) { } }
-        else if (j.why === 'conflict') { ver = j.v; apply(j.data); comp.__events = []; note('conflict'); }
-        else if (j.why === 'pin') { pinBad = true; note('pin'); }
-        else note('net');
+        if (j.ok) { res = 'ok'; ver = j.v; comp.__events = []; note(''); try { if (parent !== window && parent.upAlert) parent.upAlert(); } catch (e) { } }
+        else if (j.why === 'conflict') { res = 'conflict'; ver = j.v; apply(j.data); comp.__events = []; note('conflict'); }
+        else if (j.why === 'pin') { res = 'pin'; pinBad = true; note('pin'); }
+        else { res = j.why === 'big' ? 'big' : 'net'; note('net'); }
       } catch (e) { note('net'); }
       busy = false;
+      done(mine, res);
       if (again) { again = false; save(); }
+      return res;
     }
     return {
       attach(c) { comp = c; load(true); setInterval(() => { if (!pinBad && !timer && !busy && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) load(false); }, cfg.every || 40000); },
@@ -165,7 +171,9 @@
         if (!cfg.keys.some((k) => prev[k] !== next[k])) return;
         clearTimeout(timer); timer = setTimeout(save, 700);
       },
-      event(c, ev) { (c.__events || (c.__events = [])).push(ev); }
+      event(c, ev) { (c.__events || (c.__events = [])).push(ev); },
+      /* 지금 바로 시트에 올리고 결과를 돌려줌: ok · pin · nopin · net · conflict · big · local */
+      saveNow() { clearTimeout(timer); timer = 0; return new Promise((r) => { waiters.push(r); if (busy) again = true; else save(); }); }
     };
   };
 })();

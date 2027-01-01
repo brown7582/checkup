@@ -144,9 +144,10 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .fi:disabled{opacity:.25;border-color:transparent}
 .dup{font-size:.7em;color:var(--warn);white-space:nowrap}
 .use{display:block;font-size:.7em;color:var(--mute);white-space:nowrap;margin-top:.15em}
-.sale{display:flex;gap:.9em;align-items:baseline;margin-top:1.6em;font-size:.86em;color:var(--faint)}
+.sale{display:flex;flex-wrap:wrap;gap:.4em .9em;align-items:baseline;margin-top:1.6em;font-size:.86em;color:var(--faint)}
 .salel{cursor:pointer;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .salel:hover{color:var(--ink)}
+.upst{flex-basis:100%;font-weight:650;animation:up .3s cubic-bezier(.2,.8,.2,1) both}.upst[data-s="ok"]{color:#2FA36B}.upst[data-s="bad"]{color:#E0524A}.upst[data-s="busy"]{color:var(--mute);font-weight:500}
 .spk{display:flex;align-items:flex-end;gap:2px;height:2.2em;margin-top:.35em}
 .spk i{flex:1;min-width:5px;border-radius:2px 2px 0 0;background:var(--mute);opacity:.55}
 .spm{display:flex;justify-content:space-between;font-size:.78em;color:var(--mute);opacity:.8}
@@ -265,7 +266,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 <sc-if value="{{hasLogFor}}" hint-placeholder-val="{{ false }}"><div style="margin: -.1em 0 .6em"><button class="chip" onClick="{{clearLog}}">{{logForName}} <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button></div></sc-if>
 <sc-for list="{{hist}}" as="h" hint-placeholder-count="4"><div class="hr"><span class="d">{{h.when}}</span><span class="k {{h.kc}}">{{h.kind}}</span><span class="t">{{h.text}}</span><span><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button class="sec" onClick="{{h.undo}}">되돌리기</button></sc-if></span></div></sc-for>
 <sc-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">기록이 없습니다</div></sc-if>
-<div class="sale"><label class="salel" for="saleFile">과거 내역 넣기</label><input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{saleNote}}</span></div>
+<div class="sale"><label class="salel" for="saleFile">과거 내역 넣기</label><input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{saleNote}}</span><sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><span class="upst" data-s="{{upS}}">{{upText}}</span></sc-if></div>
 </div></sc-if>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></sc-if></div></sc-if>
@@ -354,11 +355,12 @@ class Component extends DCLogic {
       hist: [], use: {}, base: null
     };
   }
-  componentWillUnmount() { clearTimeout(this.tt); }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.ut); }
   async importSales(files) {
     const all = [], miss = {}; let bad = 0;
     for (const f of Array.from(files || [])) { const rr = await readSaleFile(f); const rows = rr.rows; const a = rows && saleAgg(rows); if (!a) { bad++; this._why = f.name.replace(/\.[^.]+$/, '') + ': ' + XWHY(rr.why, rows); continue; } all.push(...a.out); Object.keys(a.miss).forEach((k) => { miss[k] = (miss[k] || 0) + a.miss[k]; }); }
-    if (!all.length) { this.setState({ toast: { text: bad ? '읽지 못했습니다 · ' + (this._why || '') : '넣을 내역이 없습니다' } }); return; }
+    clearTimeout(this.ut);
+    if (!all.length) { this.setState({ up: { s: 'bad', text: '✕ 업로드 실패 · ' + (bad ? (this._why || '파일을 읽지 못했습니다') : '넣을 내역이 없습니다') } }); return; }
     const yc = {}; all.forEach((r) => { yc[r.y] = (yc[r.y] || 0) + 1; }); const y = +Object.keys(yc).sort((a, b) => yc[b] - yc[a])[0];
     const old = (this.state.base && this.state.base.y === y) ? this.state.base.d : {}; const d = {};
     all.filter((r) => r.y === y).forEach((r) => { d[r.pid] = d[r.pid] || {}; d[r.pid][r.i] = d[r.pid][r.i] || Array(12).fill(0); d[r.pid][r.i][r.m] += r.q; });
@@ -369,7 +371,11 @@ class Component extends DCLogic {
       keys.forEach((i) => { const arr = (cur[i] || Array(12).fill(0)).slice(); for (let m = a0; m <= a1; m++) arr[m] = (d[pid][i] || [])[m] || 0; cur[i] = arr; }); merged[pid] = cur; });
     let nRow = 0; Object.values(merged).forEach((o) => Object.values(o).forEach((arr) => arr.forEach((q) => { nRow += q; })));
     const nm = Object.keys(miss).length;
-    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow }, toast: { text: y + '년 내역 ' + yr.length + '줄을 넣었습니다' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') }, saleMiss: Object.keys(miss).slice(0, 8).join(', ') });
+    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow }, saleMiss: Object.keys(miss).slice(0, 8).join(', '), up: { s: 'busy', text: '올리는 중…' } });
+    const res = await store.saveNow();
+    if (res === 'ok' || res === 'local') { this.setState({ up: { s: 'ok', text: '✓ 업로드 성공 · ' + y + '년 내역 ' + yr.length + '줄' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') } }); this.ut = setTimeout(() => this.setState({ up: null }), 60000); return; }
+    const why = { pin: 'PC 앱 비밀번호가 맞지 않습니다', nopin: 'PC 앱 비밀번호가 없습니다', conflict: '다른 PC와 동시에 저장되어 다시 넣어 주세요', big: '파일이 너무 큽니다', full: '이 PC 저장 공간이 찼습니다' }[res] || '시트에 연결하지 못했습니다 · 인터넷을 확인하고 다시 넣어 주세요';
+    this.setState({ up: { s: 'bad', text: '✕ 업로드 실패 · ' + why } });
   }
   renderVals() {
     const st = this.state, accent = this.props.accent ?? '#7B6CF6', WHO = this.props.who || '접수실';
@@ -757,6 +763,7 @@ class Component extends DCLogic {
       t1: st.tab === 'stock' ? '1' : '0', t2: st.tab === 'exp' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0',
       goStock: () => this.setState({ tab: 'stock' }), goExp: () => this.setState({ tab: 'exp' }), goHist: () => this.setState({ tab: 'hist', logFor: null }),
       nHist: st.hist.length,
+      hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '',
       saleNote: st.base ? (st.base.y + '년 합계 ' + (st.base.n || 0) + '개 · 제품별 달 합계만 저장' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : '')) : '엑셀을 여러 개 한꺼번에 골라도 됩니다 · 환자 정보는 저장하지 않습니다',
       isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
       hasGrp: !!grp, grpName: grp ? grp.title : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
