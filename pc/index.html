@@ -887,7 +887,7 @@ $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)re
  if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
 let toolCur=null;
 /* 도구 화면 판 번호: 도구 페이지를 고치면 올려서, 예전 도구 화면이 남아 보이지 않게 함 */
-const TOOLV="20270102b";
+const TOOLV="20270102c";
 function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)+"&bg="+lumBg().slice(1)+(x.u.includes("/checkup/pc/work/")?"&v="+TOOLV:"")}
 function toolOpen(x){toolCur=x;$("tlprev").hidden=true;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
 function toolClose(){if(!toolCur)return;toolCur=null;$("tlprev").hidden=true;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
@@ -933,7 +933,7 @@ function tctOf(c){const l=hexLum(c);return thm==="dark"?(l<.45?hexMix(c,255,.5):
 function brandPaint(){const d=thm==="dark"&&!CHAT_ONLY,k=tcs.jin==="k",c=tcOf("jin");let b=k?(d?"#4A5568":"#2A2E33"):d?(hexLum(c)>.5?hexMix(c,0,.28):c):tctOf(c);
  const bs=document.body.style;bs.setProperty("--brand",b);if(d)bs.removeProperty("--soft");else bs.setProperty("--soft",hexMix(b,255,.92));
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",CHAT_ONLY?"#ffffff":lumBg())}
-function themePaint(){brandPaint();document.body.classList.toggle("dark",thm==="dark"&&!CHAT_ONLY);const bg=lumBg();if(CHAT_ONLY){document.body.style.removeProperty("--bg");document.documentElement.style.removeProperty("--bg");document.documentElement.style.background=""}else{document.body.style.setProperty("--bg",bg);document.documentElement.style.setProperty("--bg",bg);document.documentElement.style.background=bg;LS.s("pc_bg",bg)}
+function themePaint(){brandPaint();document.body.classList.toggle("dark",thm==="dark"&&!CHAT_ONLY);const bg=lumBg();if(CHAT_ONLY){document.body.style.removeProperty("--bg");document.body.style.removeProperty("--mute");document.documentElement.style.removeProperty("--bg");document.documentElement.style.background=""}else{document.body.style.setProperty("--bg",bg);document.documentElement.style.setProperty("--bg",bg);document.documentElement.style.background=bg;LS.s("pc_bg",bg);document.body.style.setProperty("--mute",lum<50?mixHex("#737b80","#3d444a",lum/49):mixHex("#b9c3d3","#8e9aae",(lum-50)/50))}
  $("thi").setAttribute("d",thm==="dark"?"M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
  ["jin","up"].forEach(t=>{const b=document.querySelector(`#tabs button[data-t="${t}"]`);if(b)b.style.setProperty("--tc",tcOf(t))});
  const tl=curTab==="jin"||curTab==="up";$("cpb").hidden=!tl;if(!tl)$("cpop").hidden=true;
