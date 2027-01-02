@@ -646,11 +646,11 @@ $("dlg").onclick=e=>{if(e.target.id==="dlg")$("dlg").style.display="none"};
 /* 차트에 붙일 때만: 일반 글씨는 진한 회색(#444), 굵은 글씨는 검정. 색을 따로 정한 줄(빨강 등)은 그대로 (12/31 원장) */
 function inkHtml(h){if(!h)return h;const d=document.createElement("div");d.innerHTML=h;const hasC=e=>{for(let x=e;x&&x!==d;x=x.parentElement)if(x.style.color)return true;return false};d.querySelectorAll("*").forEach(e=>{const b=/^(B|STRONG)$/.test(e.tagName)||/^(bold|[6-9]00)$/.test(e.style.fontWeight);if(b&&!hasC(e))e.style.color="#000"});return '<div style="color:#444">'+d.innerHTML+"</div>"}
 /* 붙여넣기 줄 간격(1/2 원장): 문진표는 [섹션] 앞마다 빈 줄, 맨 끝 [추가 문진] 뒤에도 한 줄 띄워 바로 이어 쓰게.
-   플러스벳은 <div><br></div> 같은 빈 줄을 지우므로 빈 칸(&nbsp;)이 든 줄로 넣는다. 평가(관절 등)는 지금 모양 그대로 */
+   플러스벳은 <div><br></div> 같은 빈 줄을 지우므로 빈 칸(&nbsp;)이 든 줄로 넣는다. 평가표도 같게(1/2 원장) */
 const GAP="<div>&nbsp;</div>";
-function gapHtml(h,k){if(!h||EVK.includes(k))return h;h=String(h);const i=h.indexOf(EVG);if(i>0)h=h.split(EVG).join(GAP+EVG);
+function gapHtml(h){if(!h)return h;h=String(h);const i=h.indexOf(EVG);if(i>0)h=h.split(EVG).join(GAP+EVG);
  h=h.replace(/<div><br><\/div>(?=<div>\[추가 문진\])/,GAP).replace(/(<div>\[추가 문진\] ?<\/div>)\s*$/,"$1"+GAP);return h}
-function gapText(t,k){if(!t||EVK.includes(k))return t;t=String(t).replace(/\n+(?=\[)/g,(m,o)=>o?"\n\n":m).replace(/\n+(?=보호자 요약 확인 후 제출)/,"\n");return /\[추가 문진\] ?$/.test(t)?t+"\n":t}
+function gapText(t){if(!t)return t;t=String(t).replace(/\n+(?=\[)/g,(m,o)=>o?"\n\n":m).replace(/\n+(?=보호자 요약 확인 후 제출)/,"\n");return /\[추가 문진\] ?$/.test(t)?t+"\n":t}
 $("cpr").onclick=async()=>{const c=cur;if(c){const ok=await copy(gapText(c.text,c.kind),inkHtml(gapHtml(c.html,c.kind)));flash($("cpr"),ok);if(ok&&rows.some(r=>r.id===c.id)){seen[c.id]=1;LS.s("pc_done",JSON.stringify(seen));paint();sendDone(c.id)}}};
 $("cpt").onclick=async()=>{if(cur)flash($("cpt"),await copy(cur.text))};
 function notify(r){try{if(window.Notification&&Notification.permission==="granted"){const p=prio(r);const n=new Notification((p?p.lv+" · "+p.why+" — ":"")+r.kind+" 문진표 도착",{body:r.at+" · "+sigT(sigM(r)),tag:"mj"+r.id,icon:"icon-192.png",requireInteraction:!!p});n.onclick=()=>{window.focus();openRow(r.id);n.close()}}}catch(e){}}
