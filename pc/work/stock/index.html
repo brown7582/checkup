@@ -89,7 +89,10 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .c1{color:var(--mute);font-size:.9em;white-space:nowrap;display:flex;align-items:center;gap:.3em}
 .sr.fe .c1{color:var(--fe)}
 .c2{min-width:0;color:var(--ink);font-weight:600;white-space:nowrap}
-.nmw{display:flex;align-items:center;gap:.2em;min-width:0}
+.nmw{display:flex;align-items:center;gap:.2em;min-width:0;position:relative}
+.nmw .ytip{display:none;position:absolute;left:0;top:calc(100% + .3em);z-index:30;white-space:nowrap;font-size:.82em;color:var(--ink);background:var(--card,var(--bg));border:1px solid color-mix(in srgb,var(--mute) 30%,transparent);border-radius:8px;padding:.35em .6em;box-shadow:0 8px 24px -12px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.nmw:hover .ytip{display:block}
+.selbar .ysum{color:var(--mute);font-variant-numeric:tabular-nums}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;text-align:left;border-radius:5px;padding:0 .15em;margin-left:-.15em;transition:color .2s,background .2s}
 .nm:hover{color:var(--acc)}
 .c2 .ed{width:1.5em;height:1.4em;opacity:0;flex:none}
@@ -233,14 +236,14 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div>
 
 <sc-if value="{{isStock}}" hint-placeholder-val="{{ true }}"><div>
-<sc-if value="{{hasGrp}}" hint-placeholder-val="{{ false }}"><div class="selbar"><b>{{grpName}} 전체</b><button class="chip" onClick="{{sendGrpReq}}">주문 요청</button><button class="chip" style="color: var(--fe)" onClick="{{sendGrpPlan}}">직접 주문<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button><button style="color: var(--mute)" onClick="{{clearGrp}}">선택 해제</button></div></sc-if>
+<sc-if value="{{hasGrp}}" hint-placeholder-val="{{ false }}"><div class="selbar"><b>{{grpName}} 전체</b><sc-if value="{{grpYr}}" hint-placeholder-val="{{ false }}"><span class="ysum">{{grpYr}}</span></sc-if><button class="chip" onClick="{{sendGrpReq}}">주문 요청</button><button class="chip" style="color: var(--fe)" onClick="{{sendGrpPlan}}">직접 주문<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button><button style="color: var(--mute)" onClick="{{clearGrp}}">선택 해제</button></div></sc-if>
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{g.headVc}}" hint-placeholder-val="{{ false }}"><div class="grid6 vc hd"><span>분류</span><span>제품</span><span>재고</span><span>유효기간</span><span>마지막 주문</span><span></span></div></sc-if><sc-if value="{{g.headPv}}" hint-placeholder-val="{{ false }}"><div class="grid6 hd hpv"><span>제품</span><span>재고</span><span>6개월 안</span><span>마지막 주문</span><span></span></div></sc-if>
 <div class="gh"><button data-on="{{g.on}}" title="누르면 이 묶음 전체를 골라 확인 요청" onClick="{{g.pick}}">{{g.title}}</button></div>
 <sc-for list="{{g.rows}}" as="p" hint-placeholder-count="3">
 <div class="sr grid6 {{p.gridCls}} {{p.cls}}" data-pid="{{p.pid}}">
 <span class="c1">{{p.cat}}<sc-if value="{{p.canAdd}}" hint-placeholder-val="{{ false }}"><button class="plusb" aria-label="이 분류에 제품 더하기" title="제품 더하기" onClick="{{p.addProd}}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></sc-if></span>
-<span class="c2"><sc-if value="{{p.naming}}" hint-placeholder-val="{{ false }}"><input id="{{p.nameId}}" class="nin" aria-label="제품 이름" placeholder="{{p.namePh}}" value="{{p.nameDraft}}" onChange="{{p.onName}}" onKeyDown="{{p.nameKey}}"></sc-if><sc-if value="{{p.showName}}" hint-placeholder-val="{{ true }}"><span class="nmw"><button class="nm" title="주문 수량 넣기" onClick="{{p.openOrd}}">{{p.name}}</button><button class="ed" aria-label="이름 바꾸기" title="이름 바꾸기" onClick="{{p.rename}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button></span></sc-if></span>
+<span class="c2"><sc-if value="{{p.naming}}" hint-placeholder-val="{{ false }}"><input id="{{p.nameId}}" class="nin" aria-label="제품 이름" placeholder="{{p.namePh}}" value="{{p.nameDraft}}" onChange="{{p.onName}}" onKeyDown="{{p.nameKey}}"></sc-if><sc-if value="{{p.showName}}" hint-placeholder-val="{{ true }}"><span class="nmw"><button class="nm" title="주문 수량 넣기" onClick="{{p.openOrd}}">{{p.name}}</button><sc-if value="{{p.yr}}" hint-placeholder-val="{{ false }}"><span class="ytip" role="tooltip">{{p.yr}}</span></sc-if><button class="ed" aria-label="이름 바꾸기" title="이름 바꾸기" onClick="{{p.rename}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"></path></svg></button></span></sc-if></span>
 <span class="c3"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="3"><span class="cell"><sc-if value="{{c.szEdit}}" hint-placeholder-val="{{ false }}"><input id="{{c.szId}}" class="nin szi" aria-label="사이즈 이름" value="{{c.szDraft}}" onChange="{{c.onSz}}" onKeyDown="{{c.szKey}}"></sc-if><sc-if value="{{c.szShow}}" hint-placeholder-val="{{ true }}"><button class="szb {{c.col}}" data-on="{{c.szOn}}" title="{{c.szTip}}" onClick="{{c.pickSize}}">{{c.label}}</button></sc-if><sc-if value="{{c.editing}}" hint-placeholder-val="{{ false }}"><input id="cell-in" class="cin" aria-label="센 개수" value="{{c.draft}}" onChange="{{c.onDraft}}" onKeyDown="{{c.key}}"></sc-if><sc-if value="{{c.show}}" hint-placeholder-val="{{ true }}"><button class="num {{c.cls}}" aria-label="{{c.aria}}" onClick="{{c.edit}}">{{c.n}}</button></sc-if><sc-if value="{{c.hasOrd}}" hint-placeholder-val="{{ false }}"><span class="ord" title="{{c.ordTip}}">주문 중 {{c.ordN}}</span></sc-if><sc-if value="{{c.minMode}}" hint-placeholder-val="{{ false }}"><input class="min" aria-label="최소 수량" placeholder="최소" value="{{c.min}}" onChange="{{c.onMin}}"></sc-if><sc-if value="{{c.hasTip}}" hint-placeholder-val="{{ false }}"><span class="tipbox" role="tooltip" data-wide="{{c.wide}}" data-r="{{c.tipR}}"><sc-if value="{{c.hasHead}}" hint-placeholder-val="{{ true }}"><span class="tt">{{c.tipHead}}</span></sc-if><sc-for list="{{c.lots}}" as="t" hint-placeholder-count="2"><span class="tl {{t.cls}}"><span>{{t.exp}}</span><b>{{t.n}}</b></span></sc-for><sc-if value="{{c.useT}}" hint-placeholder-val="{{ false }}"><span class="tu">{{c.useT}}</span></sc-if><sc-if value="{{c.hasBars}}" hint-placeholder-val="{{ false }}"><span class="spk" aria-label="작년 달마다 판매"><sc-for list="{{c.bars}}" as="b" hint-placeholder-count="12"><i style="{{b.st}}" title="{{b.t}}" data-now="{{b.now}}"><sc-if value="{{b.top}}" hint-placeholder-val="{{ false }}"><em>{{b.top}}</em></sc-if></i></sc-for></span><span class="spm"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></span></sc-if></span></sc-if></span></sc-for><sc-if value="{{p.hasUnit}}" hint-placeholder-val="{{ false }}"><span class="unit">{{p.unit}}</span></sc-if></span>
 <span class="c4 {{p.expCls}}">{{p.near}}<sc-if value="{{p.hasMore}}" hint-placeholder-val="{{ false }}"><small> 외 {{p.more}}</small></sc-if></span>
 <button class="c5" title="주문 기록 보기" onClick="{{p.showLog}}">{{p.last}}</button>
@@ -386,7 +389,11 @@ class Component extends DCLogic {
       keys.forEach((i) => { const arr = (cur[i] || Array(12).fill(0)).slice(); for (let m = a0; m <= a1; m++) arr[m] = (d[pid][i] || [])[m] || 0; cur[i] = arr; }); merged[pid] = cur; });
     let nRow = 0; Object.values(merged).forEach((o) => Object.values(o).forEach((arr) => arr.forEach((q) => { nRow += q; })));
     const nm = Object.keys(miss).length;
-    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow }, saleMiss: Object.keys(miss).slice(0, 8).join(', '), up: { s: 'busy', text: '올리는 중…' } });
+    const tots = (dd) => { const o = {}; Object.keys(dd || {}).forEach((pid) => { let t = 0; Object.keys(dd[pid] || {}).forEach((k) => { if (k !== 'g') (dd[pid][k] || []).forEach((q) => { t += q; }); }); if (t) o[pid] = t; }); return o; };
+    const yrs = { ...((this.state.base || {}).yrs || {}) };
+    if (this.state.base && this.state.base.y && this.state.base.y !== y) yrs[this.state.base.y] = tots(this.state.base.d); // 다른 해를 넣으면 전 해 합계는 남겨 둠
+    delete yrs[y];
+    this.setState({ base: { y, d: merged, at: Date.now(), n: nRow, yrs }, saleMiss: Object.keys(miss).slice(0, 8).join(', '), up: { s: 'busy', text: '올리는 중…' } });
     const res = await store.saveNow();
     if (res === 'ok' || res === 'local') { this.setState({ up: { s: 'ok', text: '✓ 업로드 성공 · ' + y + '년 내역 ' + yr.length + '줄' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') } }); this.ut = setTimeout(() => this.setState({ up: null }), 60000); return; }
     const why = { pin: 'PC 앱 비밀번호가 맞지 않습니다', nopin: 'PC 앱 비밀번호가 없습니다', conflict: '다른 PC와 동시에 저장되어 다시 넣어 주세요', big: '파일이 너무 큽니다', full: '이 PC 저장 공간이 찼습니다' }[res] || '시트에 연결하지 못했습니다 · 인터넷을 확인하고 다시 넣어 주세요';
@@ -577,6 +584,18 @@ class Component extends DCLogic {
       const iMx = v.indexOf(mx), iMn = v.indexOf(mn);
       return { short: line, text: line, bars: v.map((n, m) => ({ st: 'height:' + (n && mx ? Math.max(4, Math.round(n / mx * 100)) : 0) + '%', t: (m + 1) + '월 ' + n, top: (mx && m === iMx) || (mn > 0 && mn !== mx && m === iMn) ? String(n) : '', now: m === new Date().getMonth() && n ? '1' : '0' })) };
     };
+    // 한 해 합계: 지금 해는 base.d에서, 지난해들은 base.yrs(넣을 때마다 제품별 합계를 남김)에서. 관납(g)은 빼고 셉니다.
+    const yrTot = (pid) => {
+      const out = {}, b = st.base || {};
+      Object.keys(b.yrs || {}).forEach((y) => { const v = (b.yrs[y] || {})[pid]; if (v) out[y] = v; });
+      const cur = (b.d || {})[pid]; if (cur && b.y) { let t = 0; Object.keys(cur).forEach((k) => { if (k !== 'g') (cur[k] || []).forEach((q) => { t += q; }); }); if (t) out[b.y] = t; }
+      return out;
+    };
+    const yrLine = (pids, un) => {
+      const sum = {}; pids.forEach((pid) => { const o = yrTot(pid); Object.keys(o).forEach((y) => { sum[y] = (sum[y] || 0) + o[y]; }); });
+      const ys = Object.keys(sum).sort((a, b) => b - a); if (!ys.length) return '';
+      return ys.map((y, k) => y + '년 ' + (k ? '' : '합계 ') + Math.round(sum[y]).toLocaleString() + un).join(' · ');
+    };
     const useLine = (pid, i, sh) => {
       const b = baseOf(pid, i), u = useOf(pid, i);
       if (!b) return u ? (sh ? (u.per || u.text.split(' · ').pop()) : u.text) : '';
@@ -618,7 +637,7 @@ class Component extends DCLogic {
           cls: (isVac(g.id) ? '' : 'pv') + (p.fe ? ' fe' : '') + ((gOn || ordHere) ? ' sel' : ''),
           cat: first ? p.cat : '', canAdd: first,
           addProd: () => { const id = 'n' + seq(); const ps2 = [...this.state.prods]; const at = ps2.map((x) => x.cat + x.g).lastIndexOf(p.cat + p.g); ps2.splice(at + 1, 0, { id, g: p.g, cat: p.cat, name: '', sizes: [{ k: '', label: '', kg: '' }], lots: { 0: [{ n: 0, exp: null }] }, last: null }); this.setState({ prods: ps2 }); focus('nm-' + id); },
-          naming, showName: !naming, name: p.name, named: !!p.name,
+          naming, showName: !naming, name: p.name, named: !!p.name, yr: p.name ? yrLine([p.id], p.id === 'i1' ? '건' : '개') : '',
           nameId: 'nm-' + p.id, namePh: p.name ? '새 이름 · Enter' : '제품 이름 · Enter',
           nameDraft: st.naming[p.id] ?? (st.renaming === p.id ? p.name : ''),
           onName: (ev) => this.setState({ naming: { ...this.state.naming, [p.id]: ev.target.value } }),
@@ -787,7 +806,7 @@ class Component extends DCLogic {
       hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '',
       saleNote: st.base ? (st.base.y + '년 합계 ' + (st.base.n || 0) + '개 · 제품별 달 합계만 저장' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : '')) : '엑셀을 여러 개 한꺼번에 골라도 됩니다 · 환자 정보는 저장하지 않습니다',
       isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
-      hasGrp: !!grp, grpName: grp ? grp.title : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
+      hasGrp: !!grp, grpName: grp ? grp.title : '', grpYr: grp ? yrLine(st.prods.filter((x) => x.g === grp.id && x.name).map((x) => x.id), grp.id === 'ip' ? '건' : '개') : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
       groups, stockEmpty: groups.length === 0,
       soonOn: st.soon ? '1' : '0', toggleSoon: () => this.setState({ soon: !this.state.soon }),
       lots: lotRows, lotsEmpty: lotRows.length === 0,
