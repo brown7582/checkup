@@ -794,6 +794,8 @@ class Component extends DCLogic {
   }
 }
 const U = new URLSearchParams(location.search);
+/* PC 앱 밝기(1/2): 바탕 색을 PC 앱과 같게 */
+if (/^[0-9a-fA-F]{6}$/.test(U.get('bg') || '')) { const st = document.createElement('style'); st.textContent = '.root[data-theme]{--bg:#' + U.get('bg') + '!important}html,body{background:#' + U.get('bg') + '}'; document.head.appendChild(st); }
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
 let who = '접수실'; try { who = localStorage.getItem('chat_loc') || '접수실'; } catch (e) { }
 const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use', 'base'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods && !d.prods.some((p) => p.id === 'v3b')) { const i = d.prods.findIndex((p) => p.id === 'v3'); if (i >= 0) { const v3 = d.prods[i]; const add = { ...JSON.parse(JSON.stringify(v3)), id: 'v3b', name: '기관지염백신 (주사)', lots: { 0: [{ n: 0, exp: null }] } }; const np = d.prods.slice(); np[i] = v3.name ? v3 : { ...v3, name: '리콤비텍 오랄KC' }; np.splice(i + 1, 0, add); d = { ...d, prods: np }; } } if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });

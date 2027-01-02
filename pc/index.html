@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <title>브라운 PC앱</title>
-<script>/* 켤 때 옛 화면(기본 청록·밝은 바탕)이 잠깐 보이지 않게: 그리기 끝날 때까지 숨기고 바탕색만 먼저 */try{document.documentElement.classList.add("boot");if(localStorage.getItem("pc_theme")==="dark"&&!/[?&]chat=1/.test(location.search))document.documentElement.style.background="#0B1220"}catch(e){}setTimeout(function(){document.documentElement.classList.remove("boot")},1500)</script>
+<script>/* 켤 때 옛 화면(기본 청록·밝은 바탕)이 잠깐 보이지 않게: 그리기 끝날 때까지 숨기고 바탕색만 먼저 */try{document.documentElement.classList.add("boot");if(!/[?&]chat=1/.test(location.search)){var b0=localStorage.getItem("pc_bg");if(/^#[0-9a-f]{6}$/i.test(b0||""))document.documentElement.style.background=b0;else if(localStorage.getItem("pc_theme")==="dark")document.documentElement.style.background="#0B1220"}}catch(e){}setTimeout(function(){document.documentElement.classList.remove("boot")},1500)</script>
 <style>html.boot body{visibility:hidden}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -315,9 +315,9 @@ body[data-tab="lk"] main{grid-template-columns:1fr 1fr;grid-template-areas:"lk s
 #cpop[hidden]{display:none}
 #cpop button{height:34px;border:0;border-radius:8px;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px #0000001f}
 #cpop button.on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
-body.dark{--bg:#0B1220;--ink:#EEF2F8;--mute:#8E9AAE;--line:rgba(255,255,255,.11);--fill:rgba(255,255,255,.065);--soft:rgba(255,255,255,.05);--warn:#FF8A7A;background:#0B1220;color:var(--ink)}
+body.dark{--bg:#0B1220;--ink:#EEF2F8;--mute:#8E9AAE;--line:rgba(255,255,255,.11);--fill:rgba(255,255,255,.065);--soft:rgba(255,255,255,.05);--warn:#FF8A7A;background:var(--bg);color:var(--ink)}
 body.dark:not(.room){--brand:#3FB6BE}body.dark.room{--brand:#8C9EF0}
-body.dark header{background:rgba(11,18,32,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+body.dark header{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 body.dark input[type=text],body.dark input[type=password]{color:var(--ink)}
 body.dark input::placeholder{color:#6F7B8E}
 body.dark input[type=text]:focus,body.dark input[type=password]:focus{background:rgba(255,255,255,.09)}
@@ -389,13 +389,31 @@ body.dark #cpop .fxr button:hover,body.dark #cpop .fxr button.on{background:rgba
 /* 도구 화면 가득 (1/1 원장) */
 body.tlopen{overflow:hidden}html:has(body.tlopen){overflow:hidden}
 body.tlopen #tlv{position:fixed;left:0;right:0;top:var(--hh,64px);bottom:0;gap:0;background:var(--bg,#fff)}
-body.dark.tlopen #tlv{background:#0B1220}
+body.dark.tlopen #tlv{background:var(--bg)}
 body.tlopen .tlvb{padding:8px 24px 8px}
 body.tlopen #tlf{flex:1;width:100%;height:auto;min-height:0;border-radius:0;box-shadow:none;background:transparent}
 
 /* 앱 색 하나로 (1/1 원장): 맨 위 색 띠 없앰, 새 문진표 줄도 같은 색 */
 header{border-top:0!important}
 #mj li.new,body.room #mj li.new{background:var(--soft)}
+
+/* 밝기 끌어서 고르기 (1/2 원장): 해·달 버튼을 누르면 작은 창, 왼쪽 밝게 ~ 오른쪽 어둡게. 가운데를 넘으면 어두운 화면 */
+#lpop{position:fixed;z-index:61;width:224px;padding:12px 14px;border-radius:12px;background:#fff;box-shadow:0 14px 36px #0000002e,inset 0 0 0 1px var(--line);display:flex;align-items:center;gap:10px;color:var(--mute)}
+#lpop[hidden]{display:none}
+body.dark #lpop{background:#151D2C;box-shadow:0 14px 36px #00000066,inset 0 0 0 1px var(--line)}
+#lpop button{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer;padding:0;flex:none}
+#lpop button:hover{color:var(--ink);background:var(--fill)}
+.rng{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:22px;margin:0;background:transparent;cursor:pointer}
+.rng:focus{outline:none}
+.rng::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--trk,var(--line))}
+.rng::-moz-range-track{height:4px;border-radius:2px;background:var(--trk,var(--line))}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),0 0 12px color-mix(in srgb,var(--brand) 55%,transparent)}
+.rng::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),0 0 12px color-mix(in srgb,var(--brand) 55%,transparent)}
+body.dark .rng::-webkit-slider-thumb{border-color:#151D2C}body.dark .rng::-moz-range-thumb{border-color:#151D2C}
+#lrng{--trk:linear-gradient(90deg,#ffffff,#d9dee6 49%,#1b2538 51%,#04070d);box-shadow:none}
+#cpop .fxs{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 4px 0;color:var(--mute)}
+#cpop .fxs[data-off="1"]{opacity:.35;pointer-events:none}
+#cpop .fxs .rng{--trk:linear-gradient(90deg,color-mix(in srgb,var(--mute) 25%,transparent),var(--mute))}
 </style>
 </head>
 <body>
@@ -868,8 +886,8 @@ $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)re
  if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
 let toolCur=null;
 /* 도구 화면 판 번호: 도구 페이지를 고치면 올려서, 예전 도구 화면이 남아 보이지 않게 함 */
-const TOOLV="20270101j";
-function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)+(x.u.includes("/checkup/pc/work/")?"&v="+TOOLV:"")}
+const TOOLV="20270102a";
+function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)+"&bg="+lumBg().slice(1)+(x.u.includes("/checkup/pc/work/")?"&v="+TOOLV:"")}
 function toolOpen(x){toolCur=x;$("tlprev").hidden=true;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
 function toolClose(){if(!toolCur)return;toolCur=null;$("tlprev").hidden=true;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
 function toolRefresh(){if(toolCur){const n=toolSrc(toolCur);if($("tlf").getAttribute("src")!==n)$("tlf").src=n}}
@@ -901,49 +919,67 @@ document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",
 function tabAlert(){let a=0,b=0;try{a=unseen().length}catch(e){}try{b=aps.filter(apNew).length}catch(e){}[["mj","tcnt",a],["ck","tcnt2",b]].forEach(([t,id,u])=>{const c=$(id),x=document.querySelector('#tabs button[data-t="'+t+'"]');if(!c||!x)return;c.hidden=!u;c.textContent=u;x.classList.toggle("al",u>0&&curTab!==t)})}
 /* 밝게·어둡게, 진료·업무 색 (12/31 원장). 기본은 밝게, 진료 하늘·업무 보라 */
 const SW=[["하늘","#5EB1FF"],["보라","#B48CFF"],["네이비","#2F4FA8"],["코발트","#1F63C4"],["인디고","#4A3DB0"],["플럼","#7A3E9D"],["와인","#9C2F55"],["버건디","#8A2C2C"],["브론즈","#A0602A"],["올리브","#857532"],["딥청록","#1C7C84"],["블랙","k"]];
-let thm=LS.g("pc_theme")==="dark"?"dark":"light",tcs={};try{tcs=JSON.parse(LS.g("pc_tc")||"{}")||{}}catch(e){tcs={}}
+/* 밝기 (1/2 원장 "조금 드래그해서 어둡게 밝게를 선택"): 0 밝게 ~ 100 어둡게, 50부터 어두운 화면. 처음엔 지금과 같게(밝게 0, 어둡게 80) */
+let lum=(()=>{const v=parseInt(LS.g("pc_lum"),10);return v>=0&&v<=100?v:(LS.g("pc_theme")==="dark"?80:0)})();
+let thm=lum>=50?"dark":"light",tcs={};try{tcs=JSON.parse(LS.g("pc_tc")||"{}")||{}}catch(e){tcs={}}
 const hexMix=(h,to,t)=>{const n=parseInt(h.slice(1),16),a=[n>>16,(n>>8)&255,n&255];return"#"+a.map(c=>Math.round(c+(to-c)*t).toString(16).padStart(2,"0")).join("")};
+const mixHex=(a,b,t)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return"#"+[16,8,0].map(k=>Math.round(((x>>k)&255)+(((y>>k)&255)-((x>>k)&255))*t).toString(16).padStart(2,"0")).join("")};
+const lumBg=()=>lum<50?mixHex("#ffffff","#e3e7ed",lum/49):mixHex("#1b2538","#04070d",(lum-50)/50);
 const hexLum=h=>{const n=parseInt(h.slice(1),16);return(.2126*(n>>16)+.7152*((n>>8)&255)+.0722*(n&255))/255};
 function tcOf(t){const v=tcs[t],d=thm==="dark";if(v==="k")return d?"#D9DEE5":"#2A2E33";if(v)return v;return t==="up"?(d?"#B48CFF":"#7A4FD6"):(d?"#5EB1FF":"#2F7BD0")}
 function tctOf(c){const l=hexLum(c);return thm==="dark"?(l<.45?hexMix(c,255,.5):c):(l>.55?hexMix(c,0,.38):c)}
 /* 앱 색 (1/1 원장 "진한 녹색이 촌스러워", "바탕색에 맞추고 일관성 있게"): 접수실 청록·진료실 남색 대신 진료 탭에서 고른 색 하나. 창 제목 줄·맨 위는 바탕색 */
 function brandPaint(){const d=thm==="dark"&&!CHAT_ONLY,k=tcs.jin==="k",c=tcOf("jin");let b=k?(d?"#4A5568":"#2A2E33"):d?(hexLum(c)>.5?hexMix(c,0,.28):c):tctOf(c);
  const bs=document.body.style;bs.setProperty("--brand",b);if(d)bs.removeProperty("--soft");else bs.setProperty("--soft",hexMix(b,255,.92));
- const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0B1220":"#ffffff")}
-function themePaint(){brandPaint();document.body.classList.toggle("dark",thm==="dark"&&!CHAT_ONLY);document.documentElement.style.background=thm==="dark"&&!CHAT_ONLY?"#0B1220":"";
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",CHAT_ONLY?"#ffffff":lumBg())}
+function themePaint(){brandPaint();document.body.classList.toggle("dark",thm==="dark"&&!CHAT_ONLY);const bg=lumBg();if(CHAT_ONLY){document.body.style.removeProperty("--bg");document.documentElement.style.background=""}else{document.body.style.setProperty("--bg",bg);document.documentElement.style.background=bg;LS.s("pc_bg",bg)}
  $("thi").setAttribute("d",thm==="dark"?"M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
  ["jin","up"].forEach(t=>{const b=document.querySelector(`#tabs button[data-t="${t}"]`);if(b)b.style.setProperty("--tc",tcOf(t))});
  const tl=curTab==="jin"||curTab==="up";$("cpb").hidden=!tl;if(!tl)$("cpop").hidden=true;
  if(tl){const c=tcOf(curTab);$("tools").style.setProperty("--tc",c);$("tools").style.setProperty("--tct",tctOf(c));$("cpd").style.background=thm==="dark"&&tcs[curTab]==="k"?"#0A0B0D":c;
   $("cpop").innerHTML=SW.map(([n,h])=>`<button type="button" data-h="${h}" aria-label="${n}" title="${n}" class="${(tcs[curTab]||"")===h?"on":""}" style="background:${h==="k"?"#0A0B0D":h}"></button>`).join("")+fxRow()}}
 brandPaint();
-$("thb").addEventListener("click",()=>{thm=thm==="dark"?"light":"dark";LS.s("pc_theme",thm);themePaint();if(curTab==="jin"||curTab==="up")tlPaint(curTab);toolRefresh()});
+const lpop=document.createElement("div");lpop.id="lpop";lpop.hidden=true;lpop.setAttribute("role","dialog");lpop.setAttribute("aria-label","밝기");
+lpop.innerHTML='<button type="button" data-l="0" title="가장 밝게" aria-label="가장 밝게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg></button><input class="rng" id="lrng" type="range" min="0" max="100" step="1" aria-label="밝기"><button type="button" data-l="100" title="가장 어둡게" aria-label="가장 어둡게"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
+document.body.appendChild(lpop);
+function lumSet(v,done){lum=Math.max(0,Math.min(100,Math.round(v)));LS.s("pc_lum",String(lum));const t=lum>=50?"dark":"light",flip=t!==thm;thm=t;LS.s("pc_theme",thm);themePaint();if(flip&&(curTab==="jin"||curTab==="up"))tlPaint(curTab);if(flip)toolRefresh()}
+function lpopPlace(){const r=$("thb").getBoundingClientRect();lpop.style.top=Math.round(r.bottom+6)+"px";lpop.style.left=Math.round(Math.max(8,Math.min(innerWidth-232,r.right-224)))+"px"}
+$("thb").addEventListener("click",e=>{e.stopPropagation();if(lpop.hidden){$("lrng").value=lum;lpopPlace();lpop.hidden=false;$("lrng").focus()}else lpop.hidden=true});
+$("lrng").addEventListener("input",e=>lumSet(+e.target.value,false));
+$("lrng").addEventListener("change",e=>lumSet(+e.target.value,true));
+lpop.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button[data-l]");if(b){$("lrng").value=+b.dataset.l;lumSet(+b.dataset.l,true)}});
+document.addEventListener("click",()=>{if(!lpop.hidden)lpop.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!lpop.hidden){lpop.hidden=true;$("thb").focus()}});
+addEventListener("resize",()=>{if(!lpop.hidden)lpopPlace()});
 $("cpb").addEventListener("click",e=>{e.stopPropagation();const o=$("cpop").hidden;$("cpop").hidden=!o;$("cpb").setAttribute("aria-expanded",o)});
 $("cpop").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();if(b.dataset.fx){fxSet(b.dataset.fx);themePaint();return}tcs[curTab]=b.dataset.h;LS.s("pc_tc",JSON.stringify(tcs));$("cpop").hidden=true;$("cpb").setAttribute("aria-expanded","false");tlPaint(curTab);themePaint();toolRefresh()});
 /* 은은한 효과 (1/1 원장): 끄기 · 눈 · 비 · 별빛 · 반딧불. PC마다 기억, 처음엔 끄기. 붉은색은 쓰지 않는다(문진표 불씨와 헷갈리지 않게) */
 const FX=[["off","끄기",'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>'],["snow","눈",'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>'],["rain","비",'<path d="M8 4l-2 5M14 4l-2 5M11 12l-2 5M17 12l-2 5M8 18l-1.5 3M14 18l-1.5 3"/>'],["star","별빛",'<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/>'],["fly","반딧불",'<circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="6" opacity=".45"/><circle cx="18.5" cy="6" r="1.2"/><circle cx="6" cy="17.5" r="1"/>']];
 let fx=LS.g("pc_fx")||"off";if(!FX.some(f=>f[0]===fx))fx="off";
-function fxRow(){return '<div class="fxr">'+FX.map(([k,n,d])=>`<button type="button" data-fx="${k}" aria-label="${n}" title="${n}" class="${fx===k?"on":""}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`).join("")+"</div>"}
+/* 효과 세기 (1/2 원장 "효과도 조금 약해서 강약 조절"): 0.3~3배, 처음 1배. 개수·밝기·크기가 같이 바뀐다 */
+let fxs=(()=>{const v=parseFloat(LS.g("pc_fxs"));return v>=.3&&v<=3?v:1})();const fxA=a=>Math.min(.95,a*(.6+.4*fxs));
+function fxRow(){return '<div class="fxr">'+FX.map(([k,n,d])=>`<button type="button" data-fx="${k}" aria-label="${n}" title="${n}" class="${fx===k?"on":""}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`).join("")+"</div>"+`<div class="fxs" data-off="${fx==="off"?1:0}" title="효과 세기"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor" opacity=".6"/></svg><input class="rng" id="fxsr" type="range" min="30" max="300" step="10" value="${Math.round(fxs*100)}" aria-label="효과 세기"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg></div>`}
 const fxc=document.createElement("canvas");fxc.id="fxc";fxc.setAttribute("aria-hidden","true");fxc.hidden=true;document.body.prepend(fxc);
 const fxx=fxc.getContext("2d"),fxRM=matchMedia("(prefers-reduced-motion: reduce)"),fxr=(a,b)=>a+Math.random()*(b-a);let fxP=[],fxR=0,fxW=0,fxH=0;
 function fxSize(){const d=Math.min(devicePixelRatio||1,1.5);fxW=innerWidth;fxH=innerHeight;fxc.width=Math.round(fxW*d);fxc.height=Math.round(fxH*d);fxc.style.width=fxW+"px";fxc.style.height=fxH+"px";fxx.setTransform(d,0,0,d,0,0)}
 function fxMake(top){const W=fxW,H=fxH;
- if(fx==="snow")return{x:fxr(0,W),y:top?-4:fxr(0,H),r:fxr(.8,2.3),v:fxr(.25,.75),s:fxr(0,6.28),w:fxr(.004,.012),a:fxr(.3,.7)};
+ if(fx==="snow")return{x:fxr(0,W),y:top?-4:fxr(0,H),r:fxr(.8,2.3)*(.85+.15*fxs),v:fxr(.25,.75),s:fxr(0,6.28),w:fxr(.004,.012),a:fxr(.3,.7)};
  if(fx==="rain")return{x:fxr(-60,W),y:top?-20:fxr(0,H),l:fxr(9,17),v:fxr(5,8),a:fxr(.12,.26)};
- if(fx==="star")return{x:fxr(0,W),y:fxr(0,H),r:fxr(.5,1.4),s:fxr(0,6.28),w:fxr(.008,.025),b:Math.random()<.12};
- return{x:fxr(0,W),y:fxr(0,H),r:fxr(1.2,2.1),dx:fxr(-.25,.25),dy:fxr(-.2,.2),s:fxr(0,6.28),w:fxr(.01,.025)}}
-function fxInit(){fxSize();const A=fxW*fxH,n=fx==="fly"?16:fx==="star"?Math.min(90,A/16000|0):Math.min(70,A/25000|0);fxP=Array.from({length:n},()=>fxMake(false))}
+ if(fx==="star")return{x:fxr(0,W),y:fxr(0,H),r:fxr(.5,1.4)*(.85+.15*fxs),s:fxr(0,6.28),w:fxr(.008,.025),b:Math.random()<.12};
+ return{x:fxr(0,W),y:fxr(0,H),r:fxr(1.2,2.1)*(.85+.15*fxs),dx:fxr(-.25,.25),dy:fxr(-.2,.2),s:fxr(0,6.28),w:fxr(.01,.025)}}
+function fxInit(){fxSize();const A=fxW*fxH,n0=fx==="fly"?16:fx==="star"?Math.min(90,A/16000|0):Math.min(70,A/25000|0),n=Math.min(260,Math.round(n0*fxs));fxP=Array.from({length:n},()=>fxMake(false))}
 function fxCol(){const d=thm==="dark";return fx==="snow"?(d?"255,255,255":"140,160,188"):fx==="rain"?(d?"160,200,255":"120,146,178"):fx==="star"?(d?"255,255,255":"140,156,190"):(d?"225,245,150":"150,172,60")}
 function fxFrame(){fxR=0;if(fx==="off"||document.hidden)return;const c=fxCol(),W=fxW,H=fxH;fxx.clearRect(0,0,W,H);
  for(const p of fxP){
-  if(fx==="snow"){p.y+=p.v;p.s+=p.w;p.x+=Math.sin(p.s)*.35;if(p.y>H+4)Object.assign(p,fxMake(true));fxx.fillStyle=`rgba(${c},${p.a})`;fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,6.283);fxx.fill()}
-  else if(fx==="rain"){p.y+=p.v;p.x+=p.v*.18;if(p.y>H+20)Object.assign(p,fxMake(true));fxx.strokeStyle=`rgba(${c},${p.a})`;fxx.lineWidth=1;fxx.beginPath();fxx.moveTo(p.x,p.y);fxx.lineTo(p.x-p.l*.18,p.y-p.l);fxx.stroke()}
-  else if(fx==="star"){p.s+=p.w;const a=.12+.5*(.5+.5*Math.sin(p.s));fxx.fillStyle=`rgba(${c},${a})`;fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,6.283);fxx.fill();if(p.b){fxx.strokeStyle=`rgba(${c},${a*.55})`;fxx.lineWidth=.8;fxx.beginPath();fxx.moveTo(p.x-4,p.y);fxx.lineTo(p.x+4,p.y);fxx.moveTo(p.x,p.y-4);fxx.lineTo(p.x,p.y+4);fxx.stroke()}}
+  if(fx==="snow"){p.y+=p.v;p.s+=p.w;p.x+=Math.sin(p.s)*.35;if(p.y>H+4)Object.assign(p,fxMake(true));fxx.fillStyle=`rgba(${c},${fxA(p.a)})`;fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,6.283);fxx.fill()}
+  else if(fx==="rain"){p.y+=p.v;p.x+=p.v*.18;if(p.y>H+20)Object.assign(p,fxMake(true));fxx.strokeStyle=`rgba(${c},${fxA(p.a)})`;fxx.lineWidth=1;fxx.beginPath();fxx.moveTo(p.x,p.y);fxx.lineTo(p.x-p.l*.18,p.y-p.l);fxx.stroke()}
+  else if(fx==="star"){p.s+=p.w;const a=fxA(.12+.5*(.5+.5*Math.sin(p.s)));fxx.fillStyle=`rgba(${c},${a})`;fxx.beginPath();fxx.arc(p.x,p.y,p.r,0,6.283);fxx.fill();if(p.b){fxx.strokeStyle=`rgba(${c},${a*.55})`;fxx.lineWidth=.8;fxx.beginPath();fxx.moveTo(p.x-4,p.y);fxx.lineTo(p.x+4,p.y);fxx.moveTo(p.x,p.y-4);fxx.lineTo(p.x,p.y+4);fxx.stroke()}}
   else{p.s+=p.w;p.dx=Math.max(-.35,Math.min(.35,p.dx+fxr(-.02,.02)));p.dy=Math.max(-.3,Math.min(.3,p.dy+fxr(-.02,.02)));p.x+=p.dx;p.y+=p.dy;if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-12;if(p.y<-12)p.y=H+12;if(p.y>H+12)p.y=-12;
-   const a=.15+.55*(.5+.5*Math.sin(p.s)),g=fxx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*5);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);fxx.fillStyle=g;fxx.beginPath();fxx.arc(p.x,p.y,p.r*5,0,6.283);fxx.fill()}}
+   const a=fxA(.15+.55*(.5+.5*Math.sin(p.s))),g=fxx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*5);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);fxx.fillStyle=g;fxx.beginPath();fxx.arc(p.x,p.y,p.r*5,0,6.283);fxx.fill()}}
  fxR=requestAnimationFrame(fxFrame)}
 function fxStart(){cancelAnimationFrame(fxR);fxR=0;const on=fx!=="off"&&!CHAT_ONLY&&!fxRM.matches;fxc.hidden=!on;if(!on)return;fxInit();fxR=requestAnimationFrame(fxFrame)}
 function fxSet(k){fx=k;LS.s("pc_fx",k);fxStart()}
+$("cpop").addEventListener("input",e=>{if(e.target.id!=="fxsr")return;fxs=Math.max(.3,Math.min(3,e.target.value/100));LS.s("pc_fxs",String(fxs));if(fx!=="off"&&!fxc.hidden)fxInit()});
 addEventListener("resize",()=>{if(fx!=="off"&&!fxc.hidden)fxInit()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fx!=="off"&&!fxc.hidden&&!fxR)fxR=requestAnimationFrame(fxFrame)});
 fxStart();
