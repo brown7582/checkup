@@ -208,7 +208,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .szb[class*="cl-"]{font-weight:650}
 .szi{width:3.4em;font-size:.78em}
 </style>
-<script src="../dc.js?v=20270101j"></script>
+<script src="../dc.js?v=20270102a"></script>
 <script src="../api.js?v=20270101j"></script>
 <script src="../xls.js?v=20270101j"></script>
 </head>
@@ -237,6 +237,8 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 
 <sc-if value="{{isStock}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{hasGrp}}" hint-placeholder-val="{{ false }}"><div class="selbar"><b>{{grpName}} 전체</b><sc-if value="{{grpYr}}" hint-placeholder-val="{{ false }}"><span class="ysum">{{grpYr}}</span></sc-if><button class="chip" onClick="{{sendGrpReq}}">주문 요청</button><button class="chip" style="color: var(--fe)" onClick="{{sendGrpPlan}}">직접 주문<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg></button><button style="color: var(--mute)" onClick="{{clearGrp}}">선택 해제</button></div></sc-if>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: 1.2em .3em">불러오는 중입니다</div></sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <sc-if value="{{g.headVc}}" hint-placeholder-val="{{ false }}"><div class="grid6 vc hd"><span>분류</span><span>제품</span><span>재고</span><span>유효기간</span><span>마지막 주문</span><span></span></div></sc-if><sc-if value="{{g.headPv}}" hint-placeholder-val="{{ false }}"><div class="grid6 hd hpv"><span>제품</span><span>재고</span><span>6개월 안</span><span>마지막 주문</span><span></span></div></sc-if>
 <div class="gh"><button data-on="{{g.on}}" title="누르면 이 묶음 전체를 골라 확인 요청" onClick="{{g.pick}}">{{g.title}}</button></div>
@@ -263,6 +265,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 </div></sc-if>
 </sc-for>
 </sc-for>
+</sc-if>
 <sc-if value="{{stockEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">찾는 제품이 없습니다</div></sc-if>
 </div></sc-if>
 
@@ -788,6 +791,7 @@ class Component extends DCLogic {
     return {
       accent, theme: st.theme, stop, sboxStyle: st.tab === 'stock' ? 'margin-left: 1.1em' : '',
       __sum: { tbd: allReq.filter((x) => x.s === 'tbd').map((x) => x.r.text), nod: (() => { const o = []; st.prods.forEach((p) => undatedOf(p).forEach((u) => { if (u.l.inAt) o.push({ text: p.name + ' ' + (u.s.label ? u.s.label + ' ' : '') + u.l.n + unit(p), inAt: u.l.inAt }); })); return o; })(), open: st.reqs.filter((r) => r.status === 'req' || r.status === 'plan').map((r) => ({ text: r.text, at: r.at, st: r.status })) },
+      ready: !!st.loaded, notReady: !st.loaded && !st.note,
       hasNote: !!st.note, noteText: ({ pin: '시트에 넣은 비밀번호가 이 PC의 PC 앱 비밀번호와 다릅니다', nopin: '이 PC에 저장된 PC 앱 비밀번호가 없습니다', net: '연결하지 못했습니다 · 잠시 뒤 다시 저장합니다', conflict: '다른 자리에서 바뀐 내용을 불러왔습니다', local: '시트 연결 전 · 이 PC에만 저장됩니다' })[st.note] || '',
       themeIcon: dark ? 'M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6 19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4 19 5M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
       toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),

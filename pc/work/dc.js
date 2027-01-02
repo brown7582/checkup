@@ -144,7 +144,7 @@
     async function load(first) {
       if (!cfg.api) {
         try { const j = JSON.parse(localStorage.getItem(lsk) || 'null'); if (j && first) apply(j); } catch (e) { }
-        loaded = true; note(''); return;
+        loaded = true; ready(); note(''); return;
       }
       if (!pin()) { note('nopin'); return; }
       try {
@@ -152,9 +152,11 @@
         const j = await r.json();
         if (j.ok === false && j.why === 'pin') { pinBad = true; note('pin'); return; }
         if (j.ok && j.v !== ver) { ver = j.v; if (j.data) apply(j.data); }
-        loaded = true; note('');
+        loaded = true; ready(); note('');
       } catch (e) { note('net'); }
     }
+    // 시트에서 처음 불러온 뒤에만 화면에 목록을 보이게(그 전에는 기본 목록이 잠깐 보였음). loaded는 저장하지 않는 화면용 값입니다.
+    function ready() { if (!comp || comp.state.loaded) return; comp.__skipSave = true; comp.setState({ loaded: true }); comp.__skipSave = false; }
     function apply(data) { if (!comp) return; if (cfg.migrate && data) data = cfg.migrate(data); comp.__skipSave = true; comp.setState(data); comp.__skipSave = false; }
     let waiters = [];
     const done = (list, r) => { list.forEach((f) => f(r)); return r; };
