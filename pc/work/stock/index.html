@@ -631,8 +631,9 @@ class Component extends DCLogic {
     };
     const yrLine = (pids, un) => {
       const sum = {}; pids.forEach((pid) => { const o = yrTot(pid); Object.keys(o).forEach((y) => { sum[y] = (sum[y] || 0) + o[y]; }); });
-      const ys = Object.keys(sum).sort((a, b) => b - a); if (!ys.length) return '';
-      return ys.map((y, k) => y + '년 ' + (k ? '' : '합계 ') + Math.round(sum[y]).toLocaleString() + un).join(' · ');
+      // 재고 화면은 가장 최근 해 합계만(1/2). 여러 해 추이는 히스토리 탭에서.
+      const ly = (st.base || {}).y; if (!ly || !sum[ly]) return '';
+      return ly + '년 합계 ' + Math.round(sum[ly]).toLocaleString() + un;
     };
     const useLine = (pid, i, sh) => {
       const b = baseOf(pid, i), u = useOf(pid, i);
@@ -862,7 +863,7 @@ class Component extends DCLogic {
       hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '',
       saleNote: (() => { const b = st.base; if (!b || !b.y) return '엑셀을 여러 개 한꺼번에 넣을 수 있습니다 · 제품별 달 합계만 저장'; const ys = [b.y, ...Object.keys(b.ys || {}).map(Number), ...Object.keys(b.yrs || {}).map(Number)].sort((a, c) => a - c); return (ys.length > 1 ? ys[0] + '–' + ys[ys.length - 1] + '년' : ys[0] + '년') + ' 들어 있음 · 같은 해를 다시 넣으면 그 해만 바뀝니다' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : ''); })(),
       isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
-      hasGrp: !!grp, grpName: grp ? grp.title : '', grpYr: grp ? yrLine(st.prods.filter((x) => x.g === grp.id && x.name).map((x) => x.id), grp.id === 'ip' ? '건' : '개') : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
+      hasGrp: !!grp, grpName: grp ? grp.title : '', grpYr: grp ? yrLine(st.prods.filter((x) => x.g === grp.id && (x.name || x.cat)).map((x) => x.id), grp.id === 'ip' ? '건' : '개') : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
       groups, stockEmpty: groups.length === 0,
       soonOn: st.soon ? '1' : '0', toggleSoon: () => this.setState({ soon: !this.state.soon }),
       lots: lotRows, lotsEmpty: lotRows.length === 0,
