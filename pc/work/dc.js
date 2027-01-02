@@ -138,6 +138,9 @@
   window.DC.store = function (cfg) {
     const pin = () => { try { return localStorage.getItem('desk_pin') || ''; } catch (e) { return ''; } };
     const lsk = 'work_' + cfg.key;
+    // 시트에서 마지막으로 받은 내용을 이 PC에 두고, 켜자마자 그걸 보여 준 뒤 시트 내용으로 바꿉니다(1/2, 불러오기가 느려 보이던 것).
+    const csk = 'work_cache_' + cfg.key;
+    const keep = () => { try { if (comp) localStorage.setItem(csk, JSON.stringify(pick(comp.state))); } catch (e) { } };
     let ver = 0, timer = 0, busy = false, again = false, comp = null, loaded = false, pinBad = false;
     const pick = (st) => { const o = {}; cfg.keys.forEach((k) => { o[k] = st[k]; }); return o; };
     const note = (t) => { if (cfg.onStatus) cfg.onStatus(t); };
@@ -147,12 +150,14 @@
         loaded = true; ready(); note(''); return;
       }
       if (!pin()) { note('nopin'); return; }
+      if (first && !loaded) { try { const c = JSON.parse(localStorage.getItem(csk) || 'null'); if (c) { apply(c); ready(); } } catch (e) { } }
       try {
         const r = await fetch(cfg.api + '?act=load&key=' + cfg.key + '&pin=' + encodeURIComponent(pin()), { cache: 'no-store' });
         const j = await r.json();
         if (j.ok === false && j.why === 'pin') { pinBad = true; note('pin'); return; }
-        if (j.ok && j.v !== ver) { ver = j.v; if (j.data) apply(j.data); }
+        if (j.ok && j.v !== ver) { ver = j.v; if (j.data) apply(j.data); keep(); }
         loaded = true; ready(); note('');
+        if (cfg.afterLoad) cfg.afterLoad();
       } catch (e) { note('net'); }
     }
     // 시트에서 처음 불러온 뒤에만 화면에 목록을 보이게(그 전에는 기본 목록이 잠깐 보였음). loaded는 저장하지 않는 화면용 값입니다.
@@ -174,7 +179,7 @@
         const body = JSON.stringify({ act: 'save', key: cfg.key, pin: pin(), base: ver, data, sum: extra, events: comp.__events || [] });
         const r = await fetch(cfg.api, { method: 'POST', body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
         const j = await r.json();
-        if (j.ok) { res = 'ok'; ver = j.v; comp.__events = []; note(''); try { if (parent !== window && parent.upAlert) parent.upAlert(); } catch (e) { } }
+        if (j.ok) { res = 'ok'; ver = j.v; comp.__events = []; note(''); keep(); try { if (parent !== window && parent.upAlert) parent.upAlert(); } catch (e) { } }
         else if (j.why === 'conflict') { res = 'conflict'; ver = j.v; apply(j.data); comp.__events = []; note('conflict'); }
         else if (j.why === 'pin') { res = 'pin'; pinBad = true; note('pin'); }
         else { res = j.why === 'big' ? 'big' : 'net'; note('net'); }

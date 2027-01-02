@@ -208,7 +208,7 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .szb[class*="cl-"]{font-weight:650}
 .szi{width:3.4em;font-size:.78em}
 </style>
-<script src="../dc.js?v=20270102a"></script>
+<script src="../dc.js?v=20270102b"></script>
 <script src="../api.js?v=20270101j"></script>
 <script src="../xls.js?v=20270101j"></script>
 </head>
@@ -468,8 +468,7 @@ class Component extends DCLogic {
       const sizes = p.sizes.map((z, i) => { const t = sd[i] == null ? z.label : String(sd[i]).trim(); if (!z.label || !t || t === z.label) return z; chg.push(z.label + ' → ' + t); return { ...z, label: t }; });
       const prods = this.state.prods.map((x) => (x.id === p.id ? { ...x, name: v, sizes } : x));
       let hist = this.state.hist;
-      if (p.name && p.name !== v) hist = [{ id: 'h' + Date.now() + Math.random(), at: Date.now(), kind: 'name', text: p.name + ' → ' + v + ' · ' + WHO, pids: [p.id], rn: { id: p.id, from: p.name, to: v } }, ...hist];
-      if (chg.length) hist = [{ id: 'h' + Date.now() + Math.random(), at: Date.now(), kind: 'name', text: v + ' 사이즈 ' + chg.join(' · ') + ' · ' + WHO, pids: [p.id] }, ...hist];
+      // 이름·사이즈 바꾼 기록은 남기지 않음(1/2): 지금 이름이 기본
       this.setState({ naming: nm, renaming: null, szDraft: {}, prods, hist });
     };
 
@@ -828,7 +827,8 @@ const U = new URLSearchParams(location.search);
 if (/^[0-9a-fA-F]{6}$/.test(U.get('bg') || '')) { const st = document.createElement('style'); st.textContent = '.root[data-theme]{--bg:#' + U.get('bg') + '!important}html,body{background:#' + U.get('bg') + '}'; document.head.appendChild(st); }
 const tc = /^[0-9a-fA-F]{6}$/.test(U.get('tc') || '') ? '#' + U.get('tc') : '#7B6CF6';
 let who = '접수실'; try { who = localStorage.getItem('chat_loc') || '접수실'; } catch (e) { }
-const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use', 'base'], summary: (c) => c.renderVals().__sum, migrate: (d) => { if (d && d.prods && !d.prods.some((p) => p.id === 'v3b')) { const i = d.prods.findIndex((p) => p.id === 'v3'); if (i >= 0) { const v3 = d.prods[i]; const add = { ...JSON.parse(JSON.stringify(v3)), id: 'v3b', name: '기관지염백신 (주사)', lots: { 0: [{ n: 0, exp: null }] } }; const np = d.prods.slice(); np[i] = v3.name ? v3 : { ...v3, name: '리콤비텍 오랄KC' }; np.splice(i + 1, 0, add); d = { ...d, prods: np }; } } if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
+let dropName = false; // 시트에 남은 이름 바꾼 기록을 지운 뒤 한 번 저장
+const store = DC.store({ api: WORK_API, key: 'stock', keys: ['prods', 'mins', 'reqs', 'onOrder', 'hist', 'seq', 'use', 'base'], summary: (c) => c.renderVals().__sum, afterLoad: () => { if (dropName) { dropName = false; store.saveNow(); } }, migrate: (d) => { if (d && d.hist && d.hist.some((h) => h.kind === 'name')) { d = { ...d, hist: d.hist.filter((h) => h.kind !== 'name') }; dropName = true; } if (d && d.prods && !d.prods.some((p) => p.id === 'v3b')) { const i = d.prods.findIndex((p) => p.id === 'v3'); if (i >= 0) { const v3 = d.prods[i]; const add = { ...JSON.parse(JSON.stringify(v3)), id: 'v3b', name: '기관지염백신 (주사)', lots: { 0: [{ n: 0, exp: null }] } }; const np = d.prods.slice(); np[i] = v3.name ? v3 : { ...v3, name: '리콤비텍 오랄KC' }; np.splice(i + 1, 0, add); d = { ...d, prods: np }; } } if (d && d.prods) d = { ...d, prods: d.prods.map((p) => { if (p.id !== 'h1' || !p.sizes || p.sizes.map((z) => z.label).join() !== 'XS,S,M,L,XL') return p; const C = ['주황', '노랑', '초록', '보라', '빨강']; return { ...p, sizes: p.sizes.map((z, i) => ({ ...z, k: z.k || z.label, label: C[i] })) }; }) }; return d; }, onStatus: (t) => comp && comp.setState({ note: t || (WORK_API ? '' : 'local') }) });
 let comp = null;
 const nav = DC.nav(() => comp, ['tab', 'logFor']);
 comp = DC.mount({ template: 'tpl', host: 'app', Component, props: { accent: tc, who }, onChange: (a, b, c) => { nav.track(a, b); store.changed(a, b, c); } });
