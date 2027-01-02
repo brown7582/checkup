@@ -782,7 +782,7 @@ class Component extends DCLogic {
     const KIND = { order: ['주문 요청', 'order'], plan: ['직접 주문', 'staff'], staff: ['직원 주문', 'staff'], hold: ['보류', 'hold'], in: ['입고', 'in'], name: ['이름 바꿈', 'name'] };
     const hist = [...st.hist].sort((a, b) => b.at - a.at).filter((h) => !st.logFor || (h.pids || []).includes(st.logFor)).map((h) => ({
       when: when(h.at), kind: KIND[h.kind][0], kc: KIND[h.kind][1], text: h.text,
-      canUndo: h.kind === 'name' && !!h.rn && !h.undone,
+      canUndo: false, // 이름 바꾼 기록의 되돌리기는 뺌(1/2 원장 요청, 지금 이름이 기본)
       undo: () => { const rn = h.rn; this.setState({ prods: this.state.prods.map((p) => (p.id === rn.id ? { ...p, name: rn.from } : p)), hist: this.state.hist.map((x) => (x.id === h.id ? { ...x, undone: true, text: x.text + ' · 되돌림' } : x)) }); toast('이름을 되돌렸습니다'); }
     }));
     const logForP = st.prods.find((p) => p.id === st.logFor);
