@@ -189,6 +189,24 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 .eb.none{color:var(--faint)}
 .er5 .a{display:flex;justify-content:flex-end;gap:.9em;opacity:0;transition:opacity .2s}
 .er5:hover .a{opacity:1}
+.trd{margin:.2em 0 1.6em}
+.trc{display:flex;flex-wrap:wrap;gap:.25em .9em;margin-bottom:1.1em;font-size:.92em}
+.trc button{color:var(--mute);font-weight:600;padding:.15em 0;border-bottom:1.5px solid transparent;transition:color .2s,border-color .2s}
+.trc button:hover{color:var(--ink)}
+.trc button[data-on="1"]{color:var(--ink);border-bottom-color:var(--acc)}
+.trb{display:flex;align-items:flex-end;gap:1.4em;height:11em;padding:0 .3em;border-bottom:1px solid color-mix(in srgb,var(--mute) 45%,transparent)}
+.tb{flex:1;max-width:5.2em;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.tb i{width:100%;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--mute) 50%,transparent);transition:height .4s cubic-bezier(.2,.8,.2,1)}
+.tb[data-last="1"] i{background:var(--acc);box-shadow:0 0 14px -4px color-mix(in srgb,var(--acc) 70%,transparent)}
+.tb .tn{font-size:.88em;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.tb .tp{font-size:.74em;min-height:1.2em;margin-bottom:.25em}
+.tb .ty{position:absolute;top:100%;margin-top:.35em;font-size:.8em;color:var(--mute);font-variant-numeric:tabular-nums}
+.tp{color:var(--faint);font-weight:650;font-variant-numeric:tabular-nums}.tp.dn{color:var(--warn)}.tp.up{color:var(--fe)}
+.trt{margin-top:2.4em;font-size:.88em}
+.trr{display:grid;column-gap:.8em;padding:.42em .3em;border-bottom:1px solid var(--line);color:var(--txt);font-variant-numeric:tabular-nums}
+.trr span:not(.nm){text-align:right}
+.trr .nm{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trh{color:var(--faint);font-size:.9em;font-weight:600}
 .hr{display:grid;grid-template-columns:7.4em 6.6em minmax(0,1fr) auto;align-items:baseline;column-gap:1em;padding:.5em .3em;border-bottom:1px solid var(--line);font-size:.9em}
 .hr .d{color:var(--faint);font-size:.88em;font-variant-numeric:tabular-nums}
 .hr .k{font-size:.86em;font-weight:650}
@@ -283,9 +301,17 @@ main{flex:1;min-height:0;overflow-y:auto;padding:.4em 1.7em 1.4em;scrollbar-widt
 
 <sc-if value="{{isHist}}" hint-placeholder-val="{{ false }}"><div>
 <sc-if value="{{hasLogFor}}" hint-placeholder-val="{{ false }}"><div style="margin: -.1em 0 .6em"><button class="chip" onClick="{{clearLog}}">{{logForName}} <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button></div></sc-if>
+<sc-if value="{{hasTrend}}" hint-placeholder-val="{{ false }}"><div class="trd">
+<div class="trc"><sc-for list="{{trChips}}" as="c" hint-placeholder-count="3"><button data-on="{{c.on}}" onClick="{{c.pick}}">{{c.t}}</button></sc-for></div>
+<div class="trb"><sc-for list="{{trBars}}" as="b" hint-placeholder-count="3"><div class="tb" data-last="{{b.last}}"><span class="tn">{{b.n}}</span><span class="tp {{b.pcs}}">{{b.pc}}</span><i style="{{b.st}}"></i><span class="ty">{{b.y}}</span></div></sc-for></div>
+<div class="trt"><div class="trr trh" style="{{trCols}}"><span>제품 ({{trUn}})</span><sc-for list="{{trYears}}" as="y" hint-placeholder-count="3"><span>{{y}}</span></sc-for><span>전년 대비</span></div>
+<sc-for list="{{trRows}}" as="r" hint-placeholder-count="3"><div class="trr" style="{{trCols}}"><span class="nm">{{r.name}}</span><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><span>{{c.n}}</span></sc-for><span class="tp {{r.pcs}}">{{r.pc}}</span></div></sc-for></div>
+</div></sc-if>
+<sc-if value="{{noTrend}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .4em .3em 1em">과거 내역을 넣으면 해별 추이가 여기에 그려집니다</div></sc-if>
+<sc-if value="{{notLog}}" hint-placeholder-val="{{ false }}"><div class="sale" style="margin: 0 0 1.4em"><label class="salel" for="saleFile">과거 내역 넣기</label><span class="salem">{{saleNote}}</span><sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><span class="upst" data-s="{{upS}}">{{upText}}</span></sc-if></div></sc-if>
 <sc-for list="{{hist}}" as="h" hint-placeholder-count="4"><div class="hr"><span class="d">{{h.when}}</span><span class="k {{h.kc}}">{{h.kind}}</span><span class="t">{{h.text}}</span><span><sc-if value="{{h.canUndo}}" hint-placeholder-val="{{ false }}"><button class="sec" onClick="{{h.undo}}">되돌리기</button></sc-if></span></div></sc-for>
 <sc-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}"><div style="color: var(--faint); font-size: .9em; padding: .8em .3em">기록이 없습니다</div></sc-if>
-<div class="sale"><label class="salel" for="saleFile">과거 내역 넣기</label><input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden><span class="salem">{{saleNote}}</span><sc-if value="{{hasUp}}" hint-placeholder-val="{{ false }}"><span class="upst" data-s="{{upS}}">{{upText}}</span></sc-if></div>
+<input id="saleFile" type="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv" hidden>
 </div></sc-if>
 
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast">{{toastText}} <sc-if value="{{toastUndo}}" hint-placeholder-val="{{ false }}"><button class="pri" style="margin-left: .4em" onClick="{{undoToast}}">되돌리기</button></sc-if></div></sc-if>
@@ -349,7 +375,7 @@ class Component extends DCLogic {
       minMode: false, mins: {},
       naming: {}, renaming: null, szDraft: {}, cellEdit: null, cDraft: '',
       inOpen: null, inMode: 'in', inQ: {}, inE: {}, inRaw: {}, inMan: {}, inExpOpen: false,
-      ordOpen: null, ordFocus: null, ordQ: {}, grpSel: null, reqOpen: null,
+      ordOpen: null, ordFocus: null, ordQ: {}, grpSel: null, reqOpen: null, trendG: null,
       expEdit: null, eDraft: '', split: null, sN: '', sExp: '', logFor: null, toast: null, seq: 100, note: '',
       reqs: [],
       onOrder: {},
@@ -383,7 +409,9 @@ class Component extends DCLogic {
     clearTimeout(this.ut);
     if (!all.length) { this.setState({ up: { s: 'bad', text: '✕ 업로드 실패 · ' + (bad ? (this._why || '파일을 읽지 못했습니다') : '넣을 내역이 없습니다') } }); return; }
     const yc = {}; all.forEach((r) => { yc[r.y] = (yc[r.y] || 0) + 1; }); const y = +Object.keys(yc).sort((a, b) => yc[b] - yc[a])[0];
-    const old = (this.state.base && this.state.base.y === y) ? this.state.base.d : {}; const d = {};
+    // 해마다 달 합계를 따로 둠(1/2): 가장 최근 해는 base.y·base.d(재고 화면 기준), 그 전 해들은 base.ys[해].d
+    const b0 = this.state.base || {};
+    const old = b0.y === y ? (b0.d || {}) : (((b0.ys || {})[y] || {}).d || {}); const d = {};
     all.filter((r) => r.y === y).forEach((r) => { d[r.pid] = d[r.pid] || {}; d[r.pid][r.i] = d[r.pid][r.i] || Array(12).fill(0); d[r.pid][r.i][r.m] += r.q; });
     // 새로 넣은 제품은 그 파일에 든 달만 바꾸고(1–6월, 7–12월을 따로 넣어도 합쳐짐), 나머지 달·제품은 그대로
     const yr = all.filter((r) => r.y === y), months = {}; yr.forEach((r) => { months[r.pid] = months[r.pid] || [12, -1]; months[r.pid][0] = Math.min(months[r.pid][0], r.m); months[r.pid][1] = Math.max(months[r.pid][1], r.m); });
@@ -393,11 +421,16 @@ class Component extends DCLogic {
     let nRow = 0; Object.values(merged).forEach((o) => Object.values(o).forEach((arr) => arr.forEach((q) => { nRow += q; })));
     const nm = Object.keys(miss).length;
     const tots = (dd) => { const o = {}; Object.keys(dd || {}).forEach((pid) => { let t = 0; Object.keys(dd[pid] || {}).forEach((k) => { if (k !== 'g') (dd[pid][k] || []).forEach((q) => { t += q; }); }); if (t) o[pid] = t; }); return o; };
-    const yrs = { ...((this.state.base || {}).yrs || {}) };
-    if (this.state.base && this.state.base.y && this.state.base.y !== y) yrs[this.state.base.y] = tots(this.state.base.d); // 다른 해를 넣으면 전 해 합계는 남겨 둠
-    delete yrs[y];
+    const yrs = { ...(b0.yrs || {}) }; delete yrs[y]; // yrs는 예전 방식(합계만)으로 남은 해
+    const ys = { ...(b0.ys || {}) };
+    let nb;
+    if (!b0.y || b0.y === y) nb = { y, d: merged, at: Date.now(), n: nRow };
+    else if (y > b0.y) { ys[b0.y] = { d: b0.d || {}, n: b0.n || 0, at: b0.at || 0 }; delete yrs[b0.y]; nb = { y, d: merged, at: Date.now(), n: nRow }; }
+    else { ys[y] = { d: merged, n: nRow, at: Date.now() }; nb = { y: b0.y, d: b0.d, at: b0.at, n: b0.n }; }
+    delete ys[nb.y]; Object.keys(ys).forEach((k) => { delete yrs[k]; });
+    nb.ys = ys; nb.yrs = yrs; void tots;
     const saleH = { id: 'h' + Date.now() + Math.random(), at: Date.now(), kind: 'sale', text: y + '년 과거 내역 ' + yr.length + '건' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : ''), pids: [] };
-    this.setState({ hist: [saleH, ...(this.state.hist || [])], base: { y, d: merged, at: Date.now(), n: nRow, yrs }, saleMiss: Object.keys(miss).slice(0, 8).join(', '), up: { s: 'busy', text: '올리는 중…' } });
+    this.setState({ hist: [saleH, ...(this.state.hist || [])], base: nb, saleMiss: Object.keys(miss).slice(0, 8).join(', '), up: { s: 'busy', text: '올리는 중…' } });
     const res = await store.saveNow();
     if (res === 'ok' || res === 'local') { this.setState({ up: { s: 'ok', text: '✓ 업로드 성공 · ' + y + '년 내역 ' + yr.length + '줄' + (nm ? ' · 못 맞춘 항목 ' + nm + '가지' : '') } }); this.ut = setTimeout(() => this.setState({ up: null }), 60000); return; }
     const why = { pin: 'PC 앱 비밀번호가 맞지 않습니다', nopin: 'PC 앱 비밀번호가 없습니다', conflict: '다른 PC와 동시에 저장되어 다시 넣어 주세요', big: '파일이 너무 큽니다', full: '이 PC 저장 공간이 찼습니다' }[res] || '시트에 연결하지 못했습니다 · 인터넷을 확인하고 다시 넣어 주세요';
@@ -588,10 +621,12 @@ class Component extends DCLogic {
       return { short: line, text: line, bars: v.map((n, m) => ({ st: 'height:' + (n && mx ? Math.max(4, Math.round(n / mx * 100)) : 0) + '%', t: (m + 1) + '월 ' + n, top: (mx && m === iMx) || (mn > 0 && mn !== mx && m === iMn) ? String(n) : '', now: m === new Date().getMonth() && n ? '1' : '0' })) };
     };
     // 한 해 합계: 지금 해는 base.d에서, 지난해들은 base.yrs(넣을 때마다 제품별 합계를 남김)에서. 관납(g)은 빼고 셉니다.
+    // 해별 자료: 예전 합계만 있는 해(yrs) → 달 합계가 있는 지난 해(ys) → 가장 최근 해(y·d) 순으로 덮어씀
+    const yearMap = () => { const b = st.base || {}, o = {}; Object.keys(b.yrs || {}).forEach((y) => { o[y] = { tot: b.yrs[y] }; }); Object.keys(b.ys || {}).forEach((y) => { o[y] = { d: (b.ys[y] || {}).d || {} }; }); if (b.y && b.d) o[b.y] = { d: b.d }; return o; };
+    const pidTot = (e, pid) => { if (!e) return 0; if (!e.d) return (e.tot || {})[pid] || 0; const cur = e.d[pid]; let t = 0; if (cur) Object.keys(cur).forEach((k) => { if (k !== 'g') (cur[k] || []).forEach((q) => { t += q; }); }); return t; };
     const yrTot = (pid) => {
-      const out = {}, b = st.base || {};
-      Object.keys(b.yrs || {}).forEach((y) => { const v = (b.yrs[y] || {})[pid]; if (v) out[y] = v; });
-      const cur = (b.d || {})[pid]; if (cur && b.y) { let t = 0; Object.keys(cur).forEach((k) => { if (k !== 'g') (cur[k] || []).forEach((q) => { t += q; }); }); if (t) out[b.y] = t; }
+      const out = {}, ym = yearMap();
+      Object.keys(ym).forEach((y) => { const t = pidTot(ym[y], pid); if (t) out[y] = t; });
       return out;
     };
     const yrLine = (pids, un) => {
@@ -781,11 +816,27 @@ class Component extends DCLogic {
 
     // 히스토리(1/2): 과거 내역을 올린 기록과 입고만 보입니다. 주문 요청·이름 바꿈 등 다른 기록은 저장은 그대로 두고 보이지 않게.
     const KIND = { order: ['주문 요청', 'order'], plan: ['직접 주문', 'staff'], staff: ['직원 주문', 'staff'], hold: ['보류', 'hold'], in: ['입고', 'in'], name: ['이름 바꿈', 'name'], sale: ['과거 내역', 'in'] };
-    const hist = [...st.hist].sort((a, b) => b.at - a.at).filter((h) => (h.kind === 'in' || h.kind === 'sale') && (!st.logFor || (h.pids || []).includes(st.logFor))).map((h) => ({
+    const hist = [...st.hist].sort((a, b) => b.at - a.at).filter((h) => (st.logFor ? h.kind === 'in' && (h.pids || []).includes(st.logFor) : h.kind === 'sale')).map((h) => ({
       when: when(h.at), kind: KIND[h.kind][0], kc: KIND[h.kind][1], text: h.text,
       canUndo: false, // 이름 바꾼 기록의 되돌리기는 뺌(1/2 원장 요청, 지금 이름이 기본)
       undo: () => { const rn = h.rn; this.setState({ prods: this.state.prods.map((p) => (p.id === rn.id ? { ...p, name: rn.from } : p)), hist: this.state.hist.map((x) => (x.id === h.id ? { ...x, undone: true, text: x.text + ' · 되돌림' } : x)) }); toast('이름을 되돌렸습니다'); }
     }));
+    // 해별 추이(히스토리 탭): 묶음마다 해별 합계 막대와 전년 대비 증감, 아래에 제품별 해별 숫자
+    const trend = (() => {
+      const ym = yearMap(), years = Object.keys(ym).map(Number).sort((a, b) => a - b);
+      if (!years.length) return null;
+      const gs = GROUPS.map((g) => { const ps = st.prods.filter((x) => x.g === g.id && (x.name || x.cat)); const un = g.id === 'ip' ? '건' : '개'; const tot = years.map((y) => ps.reduce((a, x) => a + pidTot(ym[y], x.id), 0)); return { g, ps, un, tot }; }).filter((x) => x.tot.some((n) => n > 0));
+      if (!gs.length) return null;
+      const cur = gs.find((x) => x.g.id === st.trendG) || gs.find((x) => x.g.id === 'hw') || gs[0];
+      const pct = (a, b) => (b > 0 && a != null ? Math.round((a - b) / b * 100) : null);
+      const pcTxt = (v) => (v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%');
+      // 그 묶음 내역이 없는 해는 막대를 그리지 않고, 전년 대비는 바로 앞 해가 있을 때만
+      const gy = years.map((y, k) => ({ y, k, n: cur.tot[k] })).filter((x) => x.n > 0);
+      const mx = Math.max(...cur.tot, 1);
+      const bars = gy.map(({ y, k, n }, j) => { const pv = j && gy[j - 1].y === y - 1 ? gy[j - 1].n : null; const pc = pv ? pct(n, pv) : null; return { y: String(y), n: Math.round(n).toLocaleString(), st: 'height:' + (n ? Math.max(3, Math.round(n / mx * 100)) : 0) + '%', pc: pcTxt(pc), pcs: pc == null ? '' : pc < 0 ? 'dn' : pc > 0 ? 'up' : '', last: j === gy.length - 1 ? '1' : '0' }; });
+      const rows = cur.ps.map((x) => { const v = years.map((y) => pidTot(ym[y], x.id)); if (!v.some((n) => n > 0)) return null; const L = v.length; const pc = L > 1 && years[L - 1] - years[L - 2] === 1 && v[L - 2] > 0 && v[L - 1] > 0 ? pct(v[L - 1], v[L - 2]) : null; return { name: x.name || x.cat, cells: v.map((n) => ({ n: n ? Math.round(n).toLocaleString() : '–' })), pc: pcTxt(pc), pcs: pc == null ? '' : pc < 0 ? 'dn' : pc > 0 ? 'up' : '' }; }).filter(Boolean);
+      return { chips: gs.map((x) => ({ t: x.g.title, on: x === cur ? '1' : '0', pick: () => this.setState({ trendG: x.g.id }) })), bars, rows, years: years.map(String), un: cur.un, cols: 'grid-template-columns: minmax(8em,1.4fr) repeat(' + years.length + ', minmax(3.6em,1fr)) 4.2em' };
+    })();
     const logForP = st.prods.find((p) => p.id === st.logFor);
     const firstNod = nodItems[0];
 
@@ -807,15 +858,16 @@ class Component extends DCLogic {
       t1: st.tab === 'stock' ? '1' : '0', t2: st.tab === 'exp' ? '1' : '0', t3: st.tab === 'hist' ? '1' : '0',
       canBack: typeof nav !== 'undefined' && !nav.embedded && nav.can(), goBack: () => nav.back(), bkMl: st.tab === 'exp' ? '1.3em' : 'auto',
       goStock: () => this.setState({ tab: 'stock' }), goExp: () => this.setState({ tab: 'exp' }), goHist: () => this.setState({ tab: 'hist', logFor: null }),
-      nHist: st.hist.filter((h) => h.kind === 'in' || h.kind === 'sale').length,
+      nHist: st.hist.filter((h) => h.kind === 'sale').length,
       hasUp: !!st.up, upS: st.up ? st.up.s : '', upText: st.up ? st.up.text : '',
-      saleNote: st.base ? (st.base.y + '년 합계 ' + (st.base.n || 0) + '개 · 제품별 달 합계만 저장' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : '')) : '엑셀을 여러 개 한꺼번에 골라도 됩니다 · 환자 정보는 저장하지 않습니다',
+      saleNote: (() => { const b = st.base; if (!b || !b.y) return '엑셀을 여러 개 한꺼번에 넣을 수 있습니다 · 제품별 달 합계만 저장'; const ys = [b.y, ...Object.keys(b.ys || {}).map(Number), ...Object.keys(b.yrs || {}).map(Number)].sort((a, c) => a - c); return (ys.length > 1 ? ys[0] + '–' + ys[ys.length - 1] + '년' : ys[0] + '년') + ' 들어 있음 · 같은 해를 다시 넣으면 그 해만 바뀝니다' + (st.saleMiss ? ' · 못 맞춘 항목: ' + st.saleMiss : ''); })(),
       isStock: st.tab === 'stock', isExp: st.tab === 'exp', isHist: st.tab === 'hist',
       hasGrp: !!grp, grpName: grp ? grp.title : '', grpYr: grp ? yrLine(st.prods.filter((x) => x.g === grp.id && x.name).map((x) => x.id), grp.id === 'ip' ? '건' : '개') : '', sendGrpReq: () => sendGrp('req'), sendGrpPlan: () => sendGrp('plan'), clearGrp: () => this.setState({ grpSel: null }),
       groups, stockEmpty: groups.length === 0,
       soonOn: st.soon ? '1' : '0', toggleSoon: () => this.setState({ soon: !this.state.soon }),
       lots: lotRows, lotsEmpty: lotRows.length === 0,
       hist, histEmpty: hist.length === 0,
+      hasTrend: !!trend && !st.logFor, noTrend: !trend && !st.logFor, trChips: trend ? trend.chips : [], trBars: trend ? trend.bars : [], trRows: trend ? trend.rows : [], trYears: trend ? trend.years : [], trUn: trend ? trend.un : '', trCols: trend ? trend.cols : '', notLog: !st.logFor,
       hasLogFor: !!logForP, logForName: logForP ? (logForP.name || logForP.cat) : '', clearLog: () => this.setState({ logFor: null }),
       hasToast: !!st.toast, toastText: st.toast ? st.toast.text : '', toastUndo: !!(st.toast && st.toast.undo),
       undoToast: () => { const u = this.state.toast && this.state.toast.undo; if (u) u(); clearTimeout(this.tt); }
