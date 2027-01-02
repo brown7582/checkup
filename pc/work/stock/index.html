@@ -318,8 +318,10 @@ const saleAgg = (rows) => {
   const out = [], miss = {};
   for (let r = hi + 1; r < rows.length; r++) {
     const c = rows[r]; const d = String(c[ci.d] || ''); const mm = d.match(/(20\d\d)[.\-/]\s*(\d{1,2})/); if (!mm) continue;
-    const q = parseInt(c[ci.q], 10) || 0; if (!q) continue;
-    const hit = SALE_MAP(c[ci.n]); if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q; continue; }
+    // 수량은 0.5처럼 소수일 수 있어 parseFloat로 읽습니다(예전엔 parseInt라 0.5정이 0으로 빠졌음). 드론탈은 정 수 대신 건수로 셉니다(한 줄 = 1건).
+    const q0 = parseFloat(String(c[ci.q] == null ? '' : c[ci.q]).replace(/,/g, '')) || 0; if (!(q0 > 0)) continue;
+    const hit = SALE_MAP(c[ci.n]); if (!hit) { const k = String(c[ci.n]).replace(/\[Home\]/gi, '').trim(); miss[k] = (miss[k] || 0) + q0; continue; }
+    const q = hit[0] === 'i1' ? 1 : q0;
     out.push({ y: +mm[1], m: +mm[2] - 1, pid: hit[0], i: hit[1], q });
   }
   return { out, miss };
