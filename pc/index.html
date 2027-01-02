@@ -410,7 +410,8 @@ body.dark #lpop{background:#151D2C;box-shadow:0 14px 36px #00000066,inset 0 0 0 
 .rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),0 0 12px color-mix(in srgb,var(--brand) 55%,transparent)}
 .rng::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),0 0 12px color-mix(in srgb,var(--brand) 55%,transparent)}
 body.dark .rng::-webkit-slider-thumb{border-color:#151D2C}body.dark .rng::-moz-range-thumb{border-color:#151D2C}
-#lrng{--trk:linear-gradient(90deg,#ffffff,#d9dee6 49%,#1b2538 51%,#04070d);box-shadow:none}
+#lrng{--trk:linear-gradient(90deg,#ffffff,#a3acb9 49%,#4a5568 51%,#04070d);box-shadow:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:ease}
 #cpop .fxs{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 4px 0;color:var(--mute)}
 #cpop .fxs[data-off="1"]{opacity:.35;pointer-events:none}
 #cpop .fxs .rng{--trk:linear-gradient(90deg,color-mix(in srgb,var(--mute) 25%,transparent),var(--mute))}
@@ -886,7 +887,7 @@ $("tlg").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b)re
  if(x.u){toolOpen(x);return}const g=b.querySelector(".gt");if(g){g.textContent="곧 연결됩니다";clearTimeout(b._t);b._t=setTimeout(()=>{g.textContent="열기"},1600)}});
 let toolCur=null;
 /* 도구 화면 판 번호: 도구 페이지를 고치면 올려서, 예전 도구 화면이 남아 보이지 않게 함 */
-const TOOLV="20270102a";
+const TOOLV="20270102b";
 function toolSrc(x){return x.u+(x.u.includes("?")?"&":"?")+"pc=1&theme="+thm+"&tc="+tcOf(curTab).slice(1)+"&bg="+lumBg().slice(1)+(x.u.includes("/checkup/pc/work/")?"&v="+TOOLV:"")}
 function toolOpen(x){toolCur=x;$("tlprev").hidden=true;$("tlvn").textContent=curTab==="jin"?x.e:x.n;$("tlbk").textContent=curTab==="up"?"업무":"진료";$("tlvo").href=x.u;$("tlf").src=toolSrc(x);$("tlv").hidden=false;$("tools").classList.add("open");tlSize();document.body.classList.add("tlopen")}
 function toolClose(){if(!toolCur)return;toolCur=null;$("tlprev").hidden=true;$("tlv").hidden=true;$("tools").classList.remove("open");document.body.classList.remove("tlopen");$("tlf").removeAttribute("src")}
@@ -924,7 +925,7 @@ let lum=(()=>{const v=parseInt(LS.g("pc_lum"),10);return v>=0&&v<=100?v:(LS.g("p
 let thm=lum>=50?"dark":"light",tcs={};try{tcs=JSON.parse(LS.g("pc_tc")||"{}")||{}}catch(e){tcs={}}
 const hexMix=(h,to,t)=>{const n=parseInt(h.slice(1),16),a=[n>>16,(n>>8)&255,n&255];return"#"+a.map(c=>Math.round(c+(to-c)*t).toString(16).padStart(2,"0")).join("")};
 const mixHex=(a,b,t)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return"#"+[16,8,0].map(k=>Math.round(((x>>k)&255)+(((y>>k)&255)-((x>>k)&255))*t).toString(16).padStart(2,"0")).join("")};
-const lumBg=()=>lum<50?mixHex("#ffffff","#e3e7ed",lum/49):mixHex("#1b2538","#04070d",(lum-50)/50);
+const lumBg=()=>lum<50?mixHex("#ffffff","#a3acb9",lum/49):mixHex("#4a5568","#04070d",(lum-50)/50);
 const hexLum=h=>{const n=parseInt(h.slice(1),16);return(.2126*(n>>16)+.7152*((n>>8)&255)+.0722*(n&255))/255};
 function tcOf(t){const v=tcs[t],d=thm==="dark";if(v==="k")return d?"#D9DEE5":"#2A2E33";if(v)return v;return t==="up"?(d?"#B48CFF":"#7A4FD6"):(d?"#5EB1FF":"#2F7BD0")}
 function tctOf(c){const l=hexLum(c);return thm==="dark"?(l<.45?hexMix(c,255,.5):c):(l>.55?hexMix(c,0,.38):c)}
@@ -942,7 +943,7 @@ brandPaint();
 const lpop=document.createElement("div");lpop.id="lpop";lpop.hidden=true;lpop.setAttribute("role","dialog");lpop.setAttribute("aria-label","밝기");
 lpop.innerHTML='<button type="button" data-l="0" title="가장 밝게" aria-label="가장 밝게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8"/></svg></button><input class="rng" id="lrng" type="range" min="0" max="100" step="1" aria-label="밝기"><button type="button" data-l="100" title="가장 어둡게" aria-label="가장 어둡게"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
 document.body.appendChild(lpop);
-function lumSet(v,done){lum=Math.max(0,Math.min(100,Math.round(v)));LS.s("pc_lum",String(lum));const t=lum>=50?"dark":"light",flip=t!==thm;thm=t;LS.s("pc_theme",thm);themePaint();if(flip&&(curTab==="jin"||curTab==="up"))tlPaint(curTab);if(flip)toolRefresh()}
+function lumSet(v,done){lum=Math.max(0,Math.min(100,Math.round(v)));LS.s("pc_lum",String(lum));const t=lum>=50?"dark":"light",flip=t!==thm;thm=t;LS.s("pc_theme",thm);const go=()=>{themePaint();if(flip&&(curTab==="jin"||curTab==="up"))tlPaint(curTab)};if(flip&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(go);else go();if(flip)toolRefresh()}
 function lpopPlace(){const r=$("thb").getBoundingClientRect();lpop.style.top=Math.round(r.bottom+6)+"px";lpop.style.left=Math.round(Math.max(8,Math.min(innerWidth-232,r.right-224)))+"px"}
 $("thb").addEventListener("click",e=>{e.stopPropagation();if(lpop.hidden){$("lrng").value=lum;lpopPlace();lpop.hidden=false;$("lrng").focus()}else lpop.hidden=true});
 $("lrng").addEventListener("input",e=>lumSet(+e.target.value,false));
